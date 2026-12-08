@@ -8,7 +8,7 @@ Every feature and component carries exactly one label:
 - **Scaffold**: structure only (folder, config, empty shell), no behaviour yet.
 - **Planned**: designed in the docs, no code yet.
 
-Last updated: 2026-11-16. Phase 0 is complete: PR #1 was merged into `main` as `23cdac5`, so
+Last updated: 2026-12-08. Phase 0 is complete: PR #1 was merged into `main` as `23cdac5`, so
 "Complete" below is final. See [phase-0-closeout.md](phase-0-closeout.md).
 
 ## Phase 0
@@ -42,6 +42,21 @@ Criterion-by-criterion acceptance status: [phase-0-acceptance.md](phase-0-accept
 | Local Postgres 17                                                           | Docker Compose and CI use Postgres 17; the code is tested on 16 and 17                                | The build environment for this pull request had Postgres 16 available, not Docker                                                                                                                         |
 | `CODEOWNERS` naming the owner as required reviewer                          | `* @patchworkeducation-lab`, with code-owner review not mandatory                                     | Owner decision (2026-11-08): one maintainer, so mandatory code-owner review would deadlock self-authored pull requests                                                                                    |
 | Mobile variants selected by `APP_ENV` in `app.config.ts`                    | Selected by `APP_VARIANT` (development, staging, production); `APP_ENV` stays the API's setting       | Device testing on 2026-11-13 showed the shared name breaks the mobile config when `.env` is loaded; renamed with owner approval on 2026-11-16                                                             |
+
+## App shell and design system (owner-approved, ahead of Phase 1)
+
+Built on 2026-12-08 at the owner's request while D7 testing is deferred. No sign-in, accounts,
+uploads, user data or paid services.
+
+| Component                                                                                                              | Label     | Notes                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
+| Design system (`packages/ui`): colour, spacing, radius and type tokens; WCAG contrast utilities; CSS variables for web | Prototype | Every text colour pair tested at WCAG AA in light and dark; placeholder brand values until D3                    |
+| Shared app sections (Discover, Opportunities, Messages, Profile)                                                       | Scaffold  | One definition drives both apps' navigation and placeholder copy                                                 |
+| Mobile tab navigation and components (Screen, Text, Heading, Button, Card, EmptyState, ListRow)                        | Prototype | Tests cover tab order, labels, icons, contrast and the developer-tools gate; not yet checked on physical devices |
+| Mobile section screens                                                                                                 | Scaffold  | Empty states until each feature phase (4, 6, 7)                                                                  |
+| Mobile developer tools (API status, Phase 0 test screens)                                                              | Prototype | Moved under Profile; shown in development builds only                                                            |
+| Web layout: top navigation on wide screens, bottom tab bar on phones, skip link, landmarks, light and dark             | Prototype | Automated WCAG 2.2 AA scan (axe) on every page in both modes and at phone width                                  |
+| Web section pages and `/status`                                                                                        | Scaffold  | `/status` replaces the old home page's API check                                                                 |
 
 ## Later phases
 
