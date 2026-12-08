@@ -55,6 +55,7 @@ describe('RootLayout', () => {
     async (scheme) => {
       const rn = jest.requireActual('react-native');
       const spy = jest.spyOn(rn, 'useColorScheme').mockReturnValue(scheme);
+      // The root stack also hosts the tabs group and the developer screens.
       const { default: RootLayout } = jest.requireActual('../../app/_layout');
       await render(<RootLayout />);
       expect(mockStack).toHaveBeenLastCalledWith(stackScreenOptions(scheme));

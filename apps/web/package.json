@@ -19,6 +19,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
     "@film/config": "workspace:*",
     "@playwright/test": "^1.65.0",
     "@testing-library/jest-dom": "^7.0.1",
