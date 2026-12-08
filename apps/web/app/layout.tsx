@@ -1,16 +1,44 @@
-import type { Metadata } from 'next';
+import { cssVariables } from '@film/ui';
+import type { Metadata, Viewport } from 'next';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { AppNav } from '../components/AppNav';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Film Platform',
-  description: 'Film Platform web app (Phase 0 scaffold).',
+  title: { default: 'Film Platform', template: '%s · Film Platform' },
+  description: 'Find filmmakers, crew, projects and opportunities.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body style={{ fontFamily: 'system-ui, sans-serif', margin: 0, padding: 24 }}>
-        {children}
+      <head>
+        {/* Design tokens from @film/ui, the same source the mobile app uses. */}
+        <style>{cssVariables()}</style>
+      </head>
+      <body>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <header className="site-header">
+          <Link href="/" className="brand">
+            Film Platform
+          </Link>
+          <AppNav />
+        </header>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <footer className="site-footer">
+          <Link href="/status">System status</Link>
+        </footer>
       </body>
     </html>
   );

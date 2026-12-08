@@ -1,4 +1,3 @@
-import { colors } from '@film/ui';
 import type { ApiStatus } from '../lib/api';
 
 export function ApiStatusBadge({ status }: { status: ApiStatus }) {
@@ -7,7 +6,7 @@ export function ApiStatusBadge({ status }: { status: ApiStatus }) {
     <p
       role="status"
       aria-live="polite"
-      style={{ color: ok ? colors.light.success : colors.light.danger, fontWeight: 600 }}
+      className={ok ? 'status status--ok' : 'status status--down'}
     >
       API: {ok ? 'ok' : 'unavailable'}
     </p>
