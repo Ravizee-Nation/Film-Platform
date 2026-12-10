@@ -6,6 +6,7 @@ export const testEnv: BuildAppOptions['env'] = {
   CORS_ORIGINS: ['http://allowed.test'],
   LOG_LEVEL: 'silent',
   MIN_CLIENT_VERSION: '0.1.0',
+  DEMO_CONTENT: 'on',
 };
 
 export function fakeDatabase(overrides: Partial<DatabaseHandle> = {}): DatabaseHandle {
@@ -16,10 +17,11 @@ export function createTestApp(
   options: {
     database?: DatabaseHandle;
     register?: (app: FastifyInstance) => void | Promise<void>;
+    env?: Partial<BuildAppOptions['env']>;
   } = {},
 ) {
   return buildApp({
-    env: testEnv,
+    env: { ...testEnv, ...options.env },
     database: options.database ?? fakeDatabase(),
     register: options.register,
   });

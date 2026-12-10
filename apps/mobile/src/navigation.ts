@@ -39,9 +39,9 @@ export function tabScreenOptions(scheme: ColorScheme) {
   };
 }
 
-/** Expo Router route name for a section (Discover is the index route). */
+/** Expo Router route name for a section (Home is the index route). */
 export function tabRouteName(section: AppSection): string {
-  return section.key === 'discover' ? 'index' : section.key;
+  return section.key === 'home' ? 'index' : section.key;
 }
 
 /** Per-tab options: title, accessible label and icon from the shared sections. */

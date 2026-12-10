@@ -7,7 +7,7 @@ const pathname = vi.hoisted(() => ({ value: '/' }));
 vi.mock('next/navigation', () => ({ usePathname: () => pathname.value }));
 
 describe('AppNav', () => {
-  it('is a labelled navigation landmark with the four sections in order', () => {
+  it('is a labelled navigation landmark with the five sections in order, Home first', () => {
     render(<AppNav />);
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const links = within(nav).getAllByRole('link');
@@ -30,7 +30,7 @@ describe('AppNav', () => {
   it('keeps icons out of the accessible name', () => {
     pathname.value = '/';
     render(<AppNav />);
-    expect(screen.getByRole('link', { name: 'Discover' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
     for (const svg of document.querySelectorAll('svg'))
       expect(svg).toHaveAttribute('aria-hidden', 'true');
   });

@@ -58,6 +58,20 @@ uploads, user data or paid services.
 | Web layout: top navigation on wide screens, bottom tab bar on phones, skip link, landmarks, light and dark             | Prototype | Automated WCAG 2.2 AA scan (axe) on every page in both modes and at phone width                                  |
 | Web section pages and `/status`                                                                                        | Scaffold  | `/status` replaces the old home page's API check                                                                 |
 
+## Slice 1: Home feed and five-section shell (2026-12-10)
+
+First slice under the Full Platform Development Authorization. Per-screen status is in
+[screen-inventory.md](screen-inventory.md); the map to code is in
+[implementation-matrix.md](implementation-matrix.md).
+
+| Component                                                                   | Label     | Notes                                                                                                   |
+| --------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| Feed contract, filters and state logic (`packages/domain`)                  | Complete  | One copy shared by API, web and mobile                                                                  |
+| `GET /v1/feed`                                                              | Mock      | Serves synthetic content only, behind `DEMO_CONTENT`; stands in for the database-backed feed of Phase 5 |
+| Home feed on web and mobile                                                 | Prototype | Loading, empty, error, load-more failure and filter states tested; read-only until accounts exist       |
+| Five-section navigation with Home first; Notifications behind a header bell | Prototype | Blueprint defaults BD-1 and BD-2, pending owner approval                                                |
+| Notifications screen                                                        | Scaffold  | Empty state only                                                                                        |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

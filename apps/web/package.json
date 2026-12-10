@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@film/contracts": "workspace:*",
+    "@film/domain": "workspace:*",
     "@film/ui": "workspace:*",
     "next": "16.4.5",
     "react": "19.3.0",

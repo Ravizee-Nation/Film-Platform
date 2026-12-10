@@ -12,19 +12,40 @@ const commaList = z
   );
 
 /** Server environment. The API refuses to start if this does not parse. */
-export const apiEnvSchema = z.object({
-  APP_ENV: appEnvSchema,
-  HOST: z.string().default('0.0.0.0'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  CORS_ORIGINS: commaList,
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-  MIN_CLIENT_VERSION: z
-    .string()
-    .regex(/^\d+\.\d+\.\d+$/)
-    .default('0.1.0'),
-});
-export type ApiEnv = z.infer<typeof apiEnvSchema>;
+export const apiEnvSchema = z
+  .object({
+    APP_ENV: appEnvSchema,
+    HOST: z.string().default('0.0.0.0'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    CORS_ORIGINS: commaList,
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    MIN_CLIENT_VERSION: z
+      .string()
+      .regex(/^\d+\.\d+\.\d+$/)
+      .default('0.1.0'),
+    /**
+     * Serve synthetic demonstration content (feed, people, opportunities) while real
+     * accounts are not live. Defaults to on for local and test, off elsewhere, and is
+     * refused in production so demo data can never be presented as real.
+     */
+    DEMO_CONTENT: z.enum(['on', 'off']).optional(),
+  })
+  .transform((env, ctx) => {
+    const demoContent =
+      env.DEMO_CONTENT ?? (env.APP_ENV === 'local' || env.APP_ENV === 'test' ? 'on' : 'off');
+    if (env.APP_ENV === 'production' && demoContent === 'on') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['DEMO_CONTENT'],
+        message: 'must be off in production',
+      });
+    }
+    return { ...env, DEMO_CONTENT: demoContent };
+  });
+export type ApiEnv = z.output<typeof apiEnvSchema>;
 
 export class EnvValidationError extends Error {
   constructor(public readonly issues: string[]) {

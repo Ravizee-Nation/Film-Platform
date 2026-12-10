@@ -20,3 +20,8 @@ export async function fetchApiStatus(
     return 'unavailable';
   }
 }
+
+/** Server-only API client (API_URL never reaches the browser). */
+export function serverApiClient(fetchImpl: typeof fetch = fetch) {
+  return createApiClient(apiBaseUrl(), { fetch: fetchImpl });
+}

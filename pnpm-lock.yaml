@@ -99,6 +99,9 @@ importers:
       '@film/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@film/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@film/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -160,6 +163,9 @@ importers:
       '@film/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@film/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@film/ui':
         specifier: workspace:*
         version: link:../../packages/ui

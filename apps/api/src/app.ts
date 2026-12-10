@@ -14,6 +14,7 @@ import type { ApiEnv } from '@film/domain';
 import packageJson from '../package.json' with { type: 'json' };
 import { registerAccessPolicy } from './access';
 import { registerErrorHandling } from './errors';
+import { feedRoutes } from './routes/feed';
 import { systemRoutes } from './routes/system';
 
 export interface DatabaseHandle {
@@ -22,7 +23,8 @@ export interface DatabaseHandle {
 }
 
 export interface BuildAppOptions {
-  env: Pick<ApiEnv, 'APP_ENV' | 'CORS_ORIGINS' | 'LOG_LEVEL' | 'MIN_CLIENT_VERSION'>;
+  env: Pick<ApiEnv, 'APP_ENV' | 'CORS_ORIGINS' | 'LOG_LEVEL' | 'MIN_CLIENT_VERSION'> &
+    Partial<Pick<ApiEnv, 'DEMO_CONTENT'>>;
   database: DatabaseHandle;
   /** Extra routes, used by tests to exercise the access policy. */
   register?: (app: FastifyInstance) => void | Promise<void>;
@@ -84,6 +86,8 @@ export async function buildApp({ env, database, register }: BuildAppOptions) {
     minimumClientVersion: env.MIN_CLIENT_VERSION,
     pingDatabase: () => database.ping(),
   });
+
+  await app.register(feedRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
 
   if (register) await register(app);
 

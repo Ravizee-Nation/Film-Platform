@@ -1,9 +1,9 @@
-// The app's four top-level sections, shared so web and mobile show the same names,
+// The app's five top-level sections, shared so web and mobile show the same names,
 // order and placeholder copy. Each section is a Scaffold until its feature phase
 // ships; `planned` records which roadmap phase brings it (not shown to users).
 
 export interface AppSection {
-  key: 'discover' | 'opportunities' | 'messages' | 'profile';
+  key: 'home' | 'discover' | 'opportunities' | 'messages' | 'profile';
   label: string;
   /** Web path; the mobile tab route uses the same name. */
   path: string;
@@ -17,9 +17,20 @@ export interface AppSection {
 
 export const appSections: readonly AppSection[] = [
   {
+    key: 'home',
+    label: 'Home',
+    path: '/',
+    summary: 'Industry news, opportunities and updates from across the network.',
+    empty: {
+      title: 'Nothing here yet',
+      body: 'News, casting calls, jobs and updates will appear here as they are published.',
+    },
+    planned: 'Phase 5: social graph, feed, safety (synthetic feed live now)',
+  },
+  {
     key: 'discover',
     label: 'Discover',
-    path: '/',
+    path: '/discover',
     summary: 'Find filmmakers, crew and projects.',
     empty: {
       title: 'Browsing is coming soon',
@@ -67,3 +78,18 @@ export function sectionByKey(key: AppSection['key']): AppSection {
   if (!found) throw new Error(`Unknown section ${key}`);
   return found;
 }
+
+/**
+ * Destinations reached from the header rather than a tab (blueprint decision UX-2:
+ * notifications are a bell in the header, not a sixth tab).
+ */
+export const notificationsDestination = {
+  label: 'Notifications',
+  path: '/notifications',
+  summary: 'Updates on your applications, messages and connections.',
+  empty: {
+    title: 'No notifications yet',
+    body: 'You will be told here when an application changes status, someone replies, or a saved search has new matches.',
+  },
+  planned: 'Phase 6: messaging and push notifications',
+} as const;

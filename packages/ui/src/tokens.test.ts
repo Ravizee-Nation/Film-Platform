@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   appSections,
+  notificationsDestination,
   colors,
   contrastRatio,
   cssVariables,
@@ -68,14 +69,17 @@ describe('typography', () => {
 });
 
 describe('app sections', () => {
-  it('are the four tabs in order, with unique paths', () => {
+  it('are the five tabs in order, Home first, with unique paths', () => {
     expect(appSections.map((section) => section.label)).toEqual([
+      'Home',
       'Discover',
       'Opportunities',
       'Messages',
       'Profile',
     ]);
-    expect(new Set(appSections.map((section) => section.path)).size).toBe(4);
+    expect(new Set(appSections.map((section) => section.path)).size).toBe(5);
+    expect(appSections[0]).toMatchObject({ key: 'home', path: '/' });
+    expect(notificationsDestination.path).toBe('/notifications');
   });
 
   it('can be looked up by key', () => {
