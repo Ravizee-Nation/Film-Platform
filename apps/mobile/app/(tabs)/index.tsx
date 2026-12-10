@@ -1,5 +1,5 @@
-import { SectionScreen } from '../../src/screens/SectionScreen';
+import { HomeScreen } from '../../src/screens/HomeScreen';
 
-export default function DiscoverTab() {
-  return <SectionScreen section="discover" />;
+export default function HomeTab() {
+  return <HomeScreen />;
 }

@@ -1,0 +1,191 @@
+# Screen inventory
+
+Every screen in the Master UI/UX Blueprint (draft v0.1), with its real status in the code. Updated in
+the same pull request as the work that changes a status. A screen existing is not the same as it
+being complete: the statuses below are cumulative and strict.
+
+| Status     | Meaning                                                                              |
+| ---------- | ------------------------------------------------------------------------------------ |
+| Designed   | In the blueprint only; no code                                                       |
+| Scaffolded | Route and shell exist, showing an empty state; no behaviour                          |
+| Mocked     | Interactive with synthetic data held in the client; no API                           |
+| Functional | Works end to end against the API (the data may still be synthetic; the note says so) |
+| Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
+| Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
+
+Last updated: 2026-12-10 (slice 1). Counts: Designed 95, Tested 1, Scaffolded 6, Accepted 0. Total 102.
+
+Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
+Full Platform Development Authorization (2026-12-10).
+
+## Public
+
+| ID     | Screen                                    | Who      | Surface  | Phase | Workstream | Status   | Notes |
+| ------ | ----------------------------------------- | -------- | -------- | ----- | ---------- | -------- | ----- |
+| PUB-01 | Welcome and landing                       | Visitor  | App, web | 1     | 1          | Designed |       |
+| PUB-02 | Public profile (shared link)              | Visitor  | Web, app | 4     | 1          | Designed |       |
+| PUB-03 | Public opportunity (shared link)          | Visitor  | Web, app | 7     | 1          | Designed |       |
+| PUB-04 | Agency, policies and community guidelines | Everyone | Web      | 1     | 1          | Designed |       |
+
+## Sign up and sign in
+
+| ID      | Screen                          | Who     | Surface  | Phase | Workstream   | Status   | Notes |
+| ------- | ------------------------------- | ------- | -------- | ----- | ------------ | -------- | ----- |
+| AUTH-01 | Sign up: email only             | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
+| AUTH-02 | Check your email                | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
+| AUTH-03 | Set your password from the link | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
+| AUTH-04 | Sign in                         | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
+| AUTH-05 | Forgot password                 | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
+| AUTH-06 | Continue with Apple or Google   | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
+| AUTH-07 | Age and terms confirmation      | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
+
+## Onboarding
+
+| ID     | Screen                                           | Who        | Surface  | Phase | Workstream | Status   | Notes |
+| ------ | ------------------------------------------------ | ---------- | -------- | ----- | ---------- | -------- | ----- |
+| ONB-01 | What brings you here                             | New member | App, web | 1     | 2          | Designed |       |
+| ONB-02 | Professional roles (choose several, one primary) | New member | App, web | 4     | 2          | Designed |       |
+| ONB-03 | Disciplines, skills and experience level         | New member | App, web | 4     | 2          | Designed |       |
+| ONB-04 | Professional interests                           | New member | App, web | 4     | 2          | Designed |       |
+| ONB-05 | Location and availability                        | New member | App, web | 4     | 2          | Designed |       |
+| ONB-06 | Name, headline and photo                         | New member | App, web | 4     | 2          | Designed |       |
+| ONB-07 | Privacy defaults and notifications               | New member | App, web | 4     | 2          | Designed |       |
+| ONB-08 | Your next steps checklist                        | New member | App, web | 4     | 2          | Designed |       |
+| ONB-09 | Register an organization                         | Member     | Web, app | 7*    | 2          | Designed |       |
+| ONB-10 | Request investor status                          | Member     | Web      | New*  | 2          | Designed |       |
+
+## Home
+
+| ID      | Screen              | Who                           | Surface  | Phase | Workstream | Status   | Notes                                                                                                          |
+| ------- | ------------------- | ----------------------------- | -------- | ----- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| HOME-01 | Home feed           | Member                        | App, web | 5     | 2          | Tested   | Functional on web and mobile against `GET /v1/feed`; synthetic data only; read-only (no posting or engagement) |
+| HOME-02 | Agency news article | Member, visitor (public news) | App, web | 5*    | 2          | Designed |                                                                                                                |
+| HOME-03 | Post and comments   | Member                        | App, web | 5     | 2          | Designed |                                                                                                                |
+| HOME-04 | Create a post       | Member                        | App, web | 5     | 2          | Designed |                                                                                                                |
+
+## Discover
+
+| ID      | Screen                                          | Who    | Surface  | Phase | Workstream | Status     | Notes             |
+| ------- | ----------------------------------------------- | ------ | -------- | ----- | ---------- | ---------- | ----------------- |
+| DISC-01 | Discover                                        | Member | App, web | 4     | 2          | Scaffolded | Empty-state shell |
+| DISC-02 | Search results: people, projects, organizations | Member | App, web | 4     | 2          | Designed   |                   |
+| DISC-03 | Filters                                         | Member | App, web | 4     | 2          | Designed   |                   |
+| DISC-04 | Saved searches                                  | Member | App, web | 4     | 2          | Designed   |                   |
+
+## Opportunities
+
+| ID     | Screen                          | Who    | Surface  | Phase | Workstream | Status     | Notes             |
+| ------ | ------------------------------- | ------ | -------- | ----- | ---------- | ---------- | ----------------- |
+| OPP-01 | Opportunities                   | Member | App, web | 7     | 3          | Scaffolded | Empty-state shell |
+| OPP-02 | Opportunity detail              | Member | App, web | 7     | 3          | Designed   |                   |
+| OPP-03 | Apply and submit                | Member | App, web | 7     | 3          | Designed   |                   |
+| OPP-04 | Submission confirmed            | Member | App, web | 7     | 3          | Designed   |                   |
+| OPP-05 | Saved opportunities             | Member | App, web | 7     | 3          | Designed   |                   |
+| OPP-06 | My applications tracker         | Member | App, web | 7     | 3          | Designed   |                   |
+| OPP-07 | Application detail and timeline | Member | App, web | 7     | 3          | Designed   |                   |
+| OPP-08 | Events and RSVP                 | Member | App, web | 7     | 3          | Designed   |                   |
+
+## Messages
+
+| ID     | Screen           | Who    | Surface  | Phase | Workstream | Status     | Notes             |
+| ------ | ---------------- | ------ | -------- | ----- | ---------- | ---------- | ----------------- |
+| MSG-01 | Inbox            | Member | App, web | 6     | 2          | Scaffolded | Empty-state shell |
+| MSG-02 | Conversation     | Member | App, web | 6     | 2          | Designed   |                   |
+| MSG-03 | Message requests | Member | App, web | 6     | 2          | Designed   |                   |
+
+## Notifications
+
+| ID     | Screen                | Who    | Surface  | Phase | Workstream | Status     | Notes                                    |
+| ------ | --------------------- | ------ | -------- | ----- | ---------- | ---------- | ---------------------------------------- |
+| NTF-01 | Notifications         | Member | App, web | 6     | 2          | Scaffolded | Empty-state shell behind the header bell |
+| NTF-02 | Notification settings | Member | App, web | 6     | 2          | Designed   |                                          |
+
+## Profile
+
+| ID     | Screen                           | Who    | Surface  | Phase | Workstream | Status     | Notes                                  |
+| ------ | -------------------------------- | ------ | -------- | ----- | ---------- | ---------- | -------------------------------------- |
+| PRO-01 | My profile                       | Member | App, web | 4     | 2          | Scaffolded | Empty-state shell with a Settings card |
+| PRO-02 | Member profile, as others see it | Member | App, web | 4     | 2          | Designed   |                                        |
+| PRO-03 | Connections and followers        | Member | App, web | 5     | 2          | Designed   |                                        |
+| PRO-04 | Edit profile                     | Member | App, web | 4     | 2          | Designed   |                                        |
+
+## Creator Studio
+
+| ID     | Screen                                                   | Who    | Surface  | Phase | Workstream | Status   | Notes |
+| ------ | -------------------------------------------------------- | ------ | -------- | ----- | ---------- | -------- | ----- |
+| STU-01 | Creator Studio overview                                  | Member | App, web | 4     | 2          | Designed |       |
+| STU-02 | Roles and disciplines                                    | Member | App, web | 4     | 2          | Designed |       |
+| STU-03 | Media library: headshots, reels, music, artwork, samples | Member | App, web | 4     | 2          | Designed |       |
+| STU-04 | Upload with rights confirmation                          | Member | App, web | 4     | 2          | Designed |       |
+| STU-05 | Media item editor                                        | Member | App, web | 4     | 2          | Designed |       |
+| STU-06 | Résumé and credits                                       | Member | App, web | 4     | 2          | Designed |       |
+| STU-07 | Skills and experience                                    | Member | App, web | 4     | 2          | Designed |       |
+| STU-08 | Written works: screenplays, scripts, pitch decks         | Member | Web, app | 4     | 2          | Designed |       |
+| STU-09 | Project editor: logline, team, materials, access         | Member | Web, app | 4     | 2          | Designed |       |
+| STU-10 | My submissions and shares                                | Member | App, web | 7     | 2          | Designed |       |
+| STU-11 | Visibility and access requests                           | Member | App, web | 4     | 2          | Designed |       |
+
+## Settings
+
+| ID     | Screen                         | Who    | Surface  | Phase | Workstream | Status     | Notes                                            |
+| ------ | ------------------------------ | ------ | -------- | ----- | ---------- | ---------- | ------------------------------------------------ |
+| SET-01 | Settings                       | Member | App, web | 1     | 2          | Scaffolded | Appearance and version rows only, inside Profile |
+| SET-02 | Account, security and devices  | Member | App, web | 1     | 2          | Designed   |                                                  |
+| SET-03 | Privacy and blocking           | Member | App, web | 5     | 2          | Designed   |                                                  |
+| SET-04 | Your data and account deletion | Member | App, web | 1     | 2          | Designed   |                                                  |
+| SET-05 | Help and report a problem      | Member | App, web | 5     | 2          | Designed   |                                                  |
+
+## Partner workspace
+
+| ID     | Screen                              | Who              | Surface  | Phase | Workstream | Status   | Notes |
+| ------ | ----------------------------------- | ---------------- | -------- | ----- | ---------- | -------- | ----- |
+| ORG-01 | Partner dashboard                   | All seats        | Web, app | 7     | 4          | Designed |       |
+| ORG-02 | Organization profile and editor     | Admin, Owner     | Web      | 7     | 4          | Designed |       |
+| ORG-03 | Verification status                 | Admin, Owner     | Web, app | 7*    | 4          | Designed |       |
+| ORG-04 | Team and seats                      | Admin, Owner     | Web      | 7*    | 4          | Designed |       |
+| ORG-05 | Listings                            | Recruiter, Admin | Web, app | 7     | 4          | Designed |       |
+| ORG-06 | Listing editor and submission terms | Recruiter, Admin | Web      | 7     | 4          | Designed |       |
+| ORG-07 | Applicant review board              | Recruiter, Admin | Web, app | 7     | 4          | Designed |       |
+| ORG-08 | Applicant detail                    | Recruiter, Admin | Web, app | 7     | 4          | Designed |       |
+| ORG-09 | Shortlists and team notes           | All seats        | Web, app | 7     | 4          | Designed |       |
+| ORG-10 | Talent search                       | Recruiter, Admin | Web, app | 7     | 4          | Designed |       |
+| ORG-11 | Organization inbox                  | Recruiter, Admin | Web, app | 6     | 4          | Designed |       |
+| ORG-12 | Reports                             | Admin, Owner     | Web      | 7     | 4          | Designed |       |
+| ORG-13 | Plan and invoices                   | Owner            | Web      | 8     | 4          | Designed |       |
+| ORG-14 | Single sign-on settings             | Owner            | Web      | 8     | 4          | Designed |       |
+
+## Investor
+
+| ID     | Screen                                       | Who           | Surface  | Phase | Workstream    | Status   | Notes |
+| ------ | -------------------------------------------- | ------------- | -------- | ----- | ------------- | -------- | ----- |
+| INV-01 | Investor status                              | Investor      | Web, app | New*  | 5 (needs D12) | Designed |       |
+| INV-02 | Discover projects                            | Investor      | Web, app | New*  | 5 (needs D12) | Designed |       |
+| INV-03 | Project overview                             | Investor      | Web, app | New*  | 5 (needs D12) | Designed |       |
+| INV-04 | Request pitch access                         | Investor      | Web, app | New*  | 5 (needs D12) | Designed |       |
+| INV-05 | My access requests                           | Investor      | Web, app | New*  | 5 (needs D12) | Designed |       |
+| INV-06 | Document room                                | Investor      | Web      | New*  | 5 (needs D12) | Designed |       |
+| INV-07 | Request an introduction                      | Investor      | Web, app | New*  | 5 (needs D12) | Designed |       |
+| INV-08 | Investor requests on my project (owner side) | Project owner | Web, app | New*  | 5 (needs D12) | Designed |       |
+
+## Agency admin
+
+| ID     | Screen                             | Who                                 | Surface   | Phase | Workstream | Status   | Notes |
+| ------ | ---------------------------------- | ----------------------------------- | --------- | ----- | ---------- | -------- | ----- |
+| ADM-01 | Staff sign-in with two-factor      | Agency staff                        | Admin web | 1–2*  | 6          | Designed |       |
+| ADM-02 | Overview and queues                | Agency staff                        | Admin web | 1–2*  | 6          | Designed |       |
+| ADM-03 | People                             | Support, Moderator                  | Admin web | 1–2*  | 6          | Designed |       |
+| ADM-04 | Person detail and actions          | Support, Moderator                  | Admin web | 1–2*  | 6          | Designed |       |
+| ADM-05 | Organization verification queue    | Verification                        | Admin web | 7*    | 6          | Designed |       |
+| ADM-06 | Verification review                | Verification                        | Admin web | 7*    | 6          | Designed |       |
+| ADM-07 | Partner seat management            | Verification, Support               | Admin web | 7*    | 6          | Designed |       |
+| ADM-08 | Listing approval queue             | Moderator, Verification             | Admin web | 7     | 6          | Designed |       |
+| ADM-09 | Listing review                     | Moderator, Verification             | Admin web | 7     | 6          | Designed |       |
+| ADM-10 | Reports queue                      | Moderator                           | Admin web | 5     | 6          | Designed |       |
+| ADM-11 | Report review and action           | Moderator                           | Admin web | 5     | 6          | Designed |       |
+| ADM-12 | Appeals                            | Moderator (a different one)         | Admin web | 5     | 6          | Designed |       |
+| ADM-13 | Submission oversight and takedowns | Moderator                           | Admin web | 7     | 6          | Designed |       |
+| ADM-14 | Agency news publishing             | Editor permission                   | Admin web | 5*    | 6          | Designed |       |
+| ADM-15 | Investor status review             | Verification                        | Admin web | New*  | 6          | Designed |       |
+| ADM-16 | Insights                           | Analyst                             | Admin web | 9     | 6          | Designed |       |
+| ADM-17 | Audit log                          | Super admin; own actions for others | Admin web | 1–2*  | 6          | Designed |       |
+| ADM-18 | Staff roles and access             | Super admin                         | Admin web | 1–2*  | 6          | Designed |       |
