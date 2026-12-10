@@ -72,6 +72,16 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Five-section navigation with Home first; Notifications behind a header bell | Prototype | Blueprint defaults BD-1 and BD-2, pending owner approval                                                |
 | Notifications screen                                                        | Scaffold  | Empty state only                                                                                        |
 
+## Slice 2: Discover and public profiles (2026-12-10)
+
+| Component                                                                                                           | Label     | Notes                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Directory contract: disciplines, search query, result and profile types; paged-list state logic (`packages/domain`) | Complete  | One copy shared by API, web and mobile                                                                                                 |
+| `GET /v1/discover`, `GET /v1/people/:id`                                                                            | Mock      | Synthetic directory behind `DEMO_CONTENT`: 16 people across all six discipline groups, 6 projects, 6 organizations                     |
+| Discover on web and mobile                                                                                          | Prototype | Text search, type, discipline, location and availability filters, counts, paging, every state tested; web searches are shareable links |
+| Public profile on web and mobile                                                                                    | Prototype | Multiple disciplines with one primary, about, skills, credits, public portfolio previews; read-only                                    |
+| Web 404 page                                                                                                        | Complete  | Unknown or private profiles return a real 404                                                                                          |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

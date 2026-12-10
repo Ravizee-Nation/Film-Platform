@@ -240,6 +240,517 @@
         },
         "required": ["items", "demo"]
       },
+      "PersonSummaryInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "person"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "headline": {
+            "type": "string"
+          },
+          "primaryDiscipline": {
+            "type": "string",
+            "enum": [
+              "actor",
+              "voice_artist",
+              "dancer",
+              "choreographer",
+              "stunt_performer",
+              "comedian",
+              "musician",
+              "vocalist",
+              "composer",
+              "music_producer",
+              "sound_designer",
+              "screenwriter",
+              "playwright",
+              "script_editor",
+              "director",
+              "producer",
+              "assistant_director",
+              "cinematographer",
+              "editor",
+              "production_designer",
+              "costume_designer",
+              "makeup_artist",
+              "gaffer",
+              "sound_recordist",
+              "vfx_artist",
+              "casting_director",
+              "talent_agent",
+              "publicist"
+            ]
+          },
+          "disciplines": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "location": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["available", "limited", "unavailable"]
+          },
+          "experience": {
+            "type": "string",
+            "enum": ["emerging", "established", "veteran"]
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "skills": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "creditsCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "portfolioCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "headline",
+          "primaryDiscipline",
+          "disciplines",
+          "location",
+          "availability",
+          "experience",
+          "verified",
+          "skills",
+          "creditsCount",
+          "portfolioCount",
+          "synthetic"
+        ]
+      },
+      "ProjectSummaryInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "project"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": ["Development", "Pre-production", "Production", "Post-production", "Released"]
+          },
+          "logline": {
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "seeking": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "title",
+          "format",
+          "stage",
+          "logline",
+          "ownerName",
+          "location",
+          "seeking",
+          "synthetic"
+        ]
+      },
+      "OrganizationSummaryInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "organization"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "openOpportunities": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "kind",
+          "location",
+          "about",
+          "verified",
+          "openOpportunities",
+          "synthetic"
+        ]
+      },
+      "DiscoverResponseInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PersonSummaryInput"
+                },
+                {
+                  "$ref": "#/components/schemas/ProjectSummaryInput"
+                },
+                {
+                  "$ref": "#/components/schemas/OrganizationSummaryInput"
+                }
+              ]
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["items", "total", "locations", "demo"]
+      },
+      "PersonProfileInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "headline": {
+            "type": "string"
+          },
+          "primaryDiscipline": {
+            "type": "string",
+            "enum": [
+              "actor",
+              "voice_artist",
+              "dancer",
+              "choreographer",
+              "stunt_performer",
+              "comedian",
+              "musician",
+              "vocalist",
+              "composer",
+              "music_producer",
+              "sound_designer",
+              "screenwriter",
+              "playwright",
+              "script_editor",
+              "director",
+              "producer",
+              "assistant_director",
+              "cinematographer",
+              "editor",
+              "production_designer",
+              "costume_designer",
+              "makeup_artist",
+              "gaffer",
+              "sound_recordist",
+              "vfx_artist",
+              "casting_director",
+              "talent_agent",
+              "publicist"
+            ]
+          },
+          "disciplines": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "location": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["available", "limited", "unavailable"]
+          },
+          "experience": {
+            "type": "string",
+            "enum": ["emerging", "established", "veteran"]
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "skills": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "creditsCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "portfolioCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "about": {
+            "type": "string"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "credits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "format": {
+                  "type": "string"
+                }
+              },
+              "required": ["title", "role", "year", "format"]
+            }
+          },
+          "portfolio": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["image", "video", "audio", "document"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["id", "title", "kind", "alt"]
+            }
+          },
+          "restrictedPortfolioCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "headline",
+          "primaryDiscipline",
+          "disciplines",
+          "location",
+          "availability",
+          "experience",
+          "verified",
+          "skills",
+          "creditsCount",
+          "portfolioCount",
+          "synthetic",
+          "about",
+          "languages",
+          "credits",
+          "portfolio",
+          "restrictedPortfolioCount"
+        ]
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -484,6 +995,524 @@
         },
         "required": ["items", "demo"],
         "additionalProperties": false
+      },
+      "PersonSummary": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "person"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "headline": {
+            "type": "string"
+          },
+          "primaryDiscipline": {
+            "type": "string",
+            "enum": [
+              "actor",
+              "voice_artist",
+              "dancer",
+              "choreographer",
+              "stunt_performer",
+              "comedian",
+              "musician",
+              "vocalist",
+              "composer",
+              "music_producer",
+              "sound_designer",
+              "screenwriter",
+              "playwright",
+              "script_editor",
+              "director",
+              "producer",
+              "assistant_director",
+              "cinematographer",
+              "editor",
+              "production_designer",
+              "costume_designer",
+              "makeup_artist",
+              "gaffer",
+              "sound_recordist",
+              "vfx_artist",
+              "casting_director",
+              "talent_agent",
+              "publicist"
+            ]
+          },
+          "disciplines": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "location": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["available", "limited", "unavailable"]
+          },
+          "experience": {
+            "type": "string",
+            "enum": ["emerging", "established", "veteran"]
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "skills": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "creditsCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "portfolioCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "headline",
+          "primaryDiscipline",
+          "disciplines",
+          "location",
+          "availability",
+          "experience",
+          "verified",
+          "skills",
+          "creditsCount",
+          "portfolioCount",
+          "synthetic"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectSummary": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "project"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": ["Development", "Pre-production", "Production", "Post-production", "Released"]
+          },
+          "logline": {
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "seeking": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "title",
+          "format",
+          "stage",
+          "logline",
+          "ownerName",
+          "location",
+          "seeking",
+          "synthetic"
+        ],
+        "additionalProperties": false
+      },
+      "OrganizationSummary": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "organization"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "openOpportunities": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "kind",
+          "location",
+          "about",
+          "verified",
+          "openOpportunities",
+          "synthetic"
+        ],
+        "additionalProperties": false
+      },
+      "DiscoverResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PersonSummary"
+                },
+                {
+                  "$ref": "#/components/schemas/ProjectSummary"
+                },
+                {
+                  "$ref": "#/components/schemas/OrganizationSummary"
+                }
+              ]
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["items", "total", "locations", "demo"],
+        "additionalProperties": false
+      },
+      "PersonProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "headline": {
+            "type": "string"
+          },
+          "primaryDiscipline": {
+            "type": "string",
+            "enum": [
+              "actor",
+              "voice_artist",
+              "dancer",
+              "choreographer",
+              "stunt_performer",
+              "comedian",
+              "musician",
+              "vocalist",
+              "composer",
+              "music_producer",
+              "sound_designer",
+              "screenwriter",
+              "playwright",
+              "script_editor",
+              "director",
+              "producer",
+              "assistant_director",
+              "cinematographer",
+              "editor",
+              "production_designer",
+              "costume_designer",
+              "makeup_artist",
+              "gaffer",
+              "sound_recordist",
+              "vfx_artist",
+              "casting_director",
+              "talent_agent",
+              "publicist"
+            ]
+          },
+          "disciplines": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "location": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["available", "limited", "unavailable"]
+          },
+          "experience": {
+            "type": "string",
+            "enum": ["emerging", "established", "veteran"]
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "skills": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "creditsCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "portfolioCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "about": {
+            "type": "string"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "credits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "format": {
+                  "type": "string"
+                }
+              },
+              "required": ["title", "role", "year", "format"],
+              "additionalProperties": false
+            }
+          },
+          "portfolio": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["image", "video", "audio", "document"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["id", "title", "kind", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "restrictedPortfolioCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "headline",
+          "primaryDiscipline",
+          "disciplines",
+          "location",
+          "availability",
+          "experience",
+          "verified",
+          "skills",
+          "creditsCount",
+          "portfolioCount",
+          "synthetic",
+          "about",
+          "languages",
+          "credits",
+          "portfolio",
+          "restrictedPortfolioCount"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -668,6 +1697,164 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FeedResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/discover": {
+      "get": {
+        "operationId": "discover",
+        "summary": "Search people, projects or organizations. Synthetic while DEMO_CONTENT is on.",
+        "tags": ["discover"],
+        "parameters": [
+          {
+            "schema": {
+              "default": "people",
+              "type": "string",
+              "enum": ["people", "projects", "organizations"]
+            },
+            "in": "query",
+            "name": "type",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["performance", "music", "writing", "directing", "crew", "business"]
+            },
+            "in": "query",
+            "name": "group",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "in": "query",
+            "name": "location",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            },
+            "in": "query",
+            "name": "available",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 12,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoverResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}": {
+      "get": {
+        "operationId": "getPersonProfile",
+        "summary": "A public profile: public portfolio items only, plus a count of restricted ones.",
+        "tags": ["discover"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonProfile"
                 }
               }
             }
