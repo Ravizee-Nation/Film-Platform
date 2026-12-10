@@ -10,10 +10,14 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
+import type { AuditStore } from '@film/db';
 import type { ApiEnv } from '@film/domain';
 import packageJson from '../package.json' with { type: 'json' };
 import { registerAccessPolicy } from './access';
+import { recordAudit } from './admin/audit';
+import { resolvePreviewStaff } from './admin/preview';
 import { registerErrorHandling } from './errors';
+import { adminRoutes } from './routes/admin';
 import { discoverRoutes } from './routes/discover';
 import { feedRoutes } from './routes/feed';
 import { systemRoutes } from './routes/system';
@@ -25,8 +29,10 @@ export interface DatabaseHandle {
 
 export interface BuildAppOptions {
   env: Pick<ApiEnv, 'APP_ENV' | 'CORS_ORIGINS' | 'LOG_LEVEL' | 'MIN_CLIENT_VERSION'> &
-    Partial<Pick<ApiEnv, 'DEMO_CONTENT'>>;
+    Partial<Pick<ApiEnv, 'DEMO_CONTENT' | 'ADMIN_PREVIEW'>>;
   database: DatabaseHandle;
+  /** Where staff actions are recorded. PostgreSQL in every deployed environment. */
+  audit: AuditStore;
   /** Extra routes, used by tests to exercise the access policy. */
   register?: (app: FastifyInstance) => void | Promise<void>;
 }
@@ -35,7 +41,7 @@ export const API_VERSION = packageJson.version;
 export const BODY_LIMIT_BYTES = 1_048_576;
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
-export async function buildApp({ env, database, register }: BuildAppOptions) {
+export async function buildApp({ env, database, audit, register }: BuildAppOptions) {
   const app = Fastify({
     bodyLimit: BODY_LIMIT_BYTES,
     requestIdHeader: false,
@@ -67,7 +73,22 @@ export async function buildApp({ env, database, register }: BuildAppOptions) {
   // @fastify/cors adds an internal `OPTIONS *` preflight route, so it is
   // registered before the access policy starts checking route declarations.
   await app.register(cors, { origin: env.CORS_ORIGINS.length > 0 ? env.CORS_ORIGINS : false });
-  registerAccessPolicy(app);
+  registerAccessPolicy(app, {
+    // Staff identities: preview mode only, until staff sign-in is built. With preview
+    // off there is no resolver, so every admin route answers 401.
+    resolveStaff: env.ADMIN_PREVIEW === 'on' ? resolvePreviewStaff : undefined,
+    onStaffDenied: async (request, staff, permission) => {
+      try {
+        await recordAudit(audit, request, staff, {
+          action: 'access.denied',
+          outcome: 'denied',
+          details: { permission, route: `${request.method} ${request.routeOptions.url ?? ''}` },
+        });
+      } catch (error) {
+        request.log.error({ err: error }, 'could not audit a denied admin request');
+      }
+    },
+  });
   await app.register(swagger, {
     openapi: {
       openapi: '3.1.0',
@@ -90,6 +111,7 @@ export async function buildApp({ env, database, register }: BuildAppOptions) {
 
   await app.register(feedRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(discoverRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
+  await app.register(adminRoutes, { audit, demoContent: env.DEMO_CONTENT ?? 'off' });
 
   if (register) await register(app);
 

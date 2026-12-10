@@ -6,9 +6,9 @@ module.exports = {
   forbidden: [
     {
       name: 'clients-only-through-contracts',
-      comment: 'Web and mobile reach the backend only through @film/contracts over HTTPS.',
+      comment: 'Web, mobile and admin reach the backend only through @film/contracts over HTTPS.',
       severity: 'error',
-      from: { path: '^apps/(web|mobile)/' },
+      from: { path: '^apps/(web|mobile|admin)/' },
       to: { path: '^(packages/db|apps/api)/' },
     },
     {

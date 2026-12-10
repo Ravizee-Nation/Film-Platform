@@ -106,6 +106,91 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/v1/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in staff member and their permissions. */
+    get: operations['adminGetMe'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Queue sizes and waiting times, limited to queues the role may work. */
+    get: operations['adminGetOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/verification-cases': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Organization verification queue, longest-waiting first. */
+    get: operations['adminListVerificationCases'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/verification-cases/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve or deny an organization. A reason is required and the decision is audited. */
+    post: operations['adminDecideVerificationCase'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/audit-log': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audit records, newest first. Roles without audit.read_all see only their own actions. */
+    get: operations['adminListAuditLog'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -136,6 +221,7 @@ export interface components {
           | 'UNAUTHENTICATED'
           | 'FORBIDDEN'
           | 'NOT_FOUND'
+          | 'CONFLICT'
           | 'RATE_LIMITED'
           | 'SERVICE_UNAVAILABLE'
           | 'INTERNAL_ERROR';
@@ -429,6 +515,112 @@ export interface components {
       }[];
       restrictedPortfolioCount: number;
     };
+    StaffIdentityInput: {
+      id: string;
+      name: string;
+      /** @enum {string} */
+      role:
+        | 'owner'
+        | 'administrator'
+        | 'verification_officer'
+        | 'moderator'
+        | 'support_agent'
+        | 'analyst'
+        | 'editor';
+      permissions: (
+        | 'overview.read'
+        | 'people.read'
+        | 'people.act'
+        | 'profiles.review'
+        | 'organizations.verify'
+        | 'seats.manage'
+        | 'listings.review'
+        | 'submissions.oversee'
+        | 'reports.review'
+        | 'ip.review'
+        | 'news.publish'
+        | 'support.handle'
+        | 'security.read'
+        | 'insights.read'
+        | 'system.read'
+        | 'audit.read_own'
+        | 'audit.read_all'
+        | 'staff.manage'
+        | 'settings.manage'
+      )[];
+      preview: boolean;
+    };
+    AuditEntryInput: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      at: string;
+      actor: {
+        id: string;
+        name: string;
+        role: string;
+      };
+      action: string;
+      target?: {
+        type: string;
+        id: string;
+        label: string;
+      };
+      reason?: string;
+      /** @enum {string} */
+      outcome: 'allowed' | 'denied';
+      requestId: string;
+      details?: {
+        [key: string]: string;
+      };
+    };
+    AuditResponseInput: {
+      items: components['schemas']['AuditEntryInput'][];
+      nextCursor?: string;
+      /** @enum {string} */
+      scope: 'all' | 'own';
+    };
+    VerificationCaseInput: {
+      id: string;
+      organization: {
+        id: string;
+        name: string;
+        kind: string;
+        location: string;
+      };
+      /** Format: date-time */
+      submittedAt: string;
+      /** @enum {string} */
+      status: 'pending' | 'approved' | 'denied';
+      checks: {
+        name: string;
+        /** @enum {string} */
+        result: 'pass' | 'warn' | 'fail';
+        note: string;
+      }[];
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    VerificationListInput: {
+      items: components['schemas']['VerificationCaseInput'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    VerificationDecisionInput: {
+      /** @enum {string} */
+      decision: 'approve' | 'deny';
+      reason: string;
+    };
+    AdminOverviewInput: {
+      queues: {
+        module: string;
+        label: string;
+        waiting: number;
+        oldestHours: number;
+        targetHours: number;
+      }[];
+      demo: boolean;
+    };
     HealthResponse: {
       /** @constant */
       status: 'ok';
@@ -455,6 +647,7 @@ export interface components {
           | 'UNAUTHENTICATED'
           | 'FORBIDDEN'
           | 'NOT_FOUND'
+          | 'CONFLICT'
           | 'RATE_LIMITED'
           | 'SERVICE_UNAVAILABLE'
           | 'INTERNAL_ERROR';
@@ -748,6 +941,112 @@ export interface components {
       }[];
       restrictedPortfolioCount: number;
     };
+    StaffIdentity: {
+      id: string;
+      name: string;
+      /** @enum {string} */
+      role:
+        | 'owner'
+        | 'administrator'
+        | 'verification_officer'
+        | 'moderator'
+        | 'support_agent'
+        | 'analyst'
+        | 'editor';
+      permissions: (
+        | 'overview.read'
+        | 'people.read'
+        | 'people.act'
+        | 'profiles.review'
+        | 'organizations.verify'
+        | 'seats.manage'
+        | 'listings.review'
+        | 'submissions.oversee'
+        | 'reports.review'
+        | 'ip.review'
+        | 'news.publish'
+        | 'support.handle'
+        | 'security.read'
+        | 'insights.read'
+        | 'system.read'
+        | 'audit.read_own'
+        | 'audit.read_all'
+        | 'staff.manage'
+        | 'settings.manage'
+      )[];
+      preview: boolean;
+    };
+    AuditEntry: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      at: string;
+      actor: {
+        id: string;
+        name: string;
+        role: string;
+      };
+      action: string;
+      target?: {
+        type: string;
+        id: string;
+        label: string;
+      };
+      reason?: string;
+      /** @enum {string} */
+      outcome: 'allowed' | 'denied';
+      requestId: string;
+      details?: {
+        [key: string]: string;
+      };
+    };
+    AuditResponse: {
+      items: components['schemas']['AuditEntry'][];
+      nextCursor?: string;
+      /** @enum {string} */
+      scope: 'all' | 'own';
+    };
+    VerificationCase: {
+      id: string;
+      organization: {
+        id: string;
+        name: string;
+        kind: string;
+        location: string;
+      };
+      /** Format: date-time */
+      submittedAt: string;
+      /** @enum {string} */
+      status: 'pending' | 'approved' | 'denied';
+      checks: {
+        name: string;
+        /** @enum {string} */
+        result: 'pass' | 'warn' | 'fail';
+        note: string;
+      }[];
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    VerificationList: {
+      items: components['schemas']['VerificationCase'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    VerificationDecision: {
+      /** @enum {string} */
+      decision: 'approve' | 'deny';
+      reason: string;
+    };
+    AdminOverview: {
+      queues: {
+        module: string;
+        label: string;
+        waiting: number;
+        oldestHours: number;
+        targetHours: number;
+      }[];
+      demo: boolean;
+    };
   };
   responses: never;
   parameters: never;
@@ -987,6 +1286,205 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PersonProfile'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminGetMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffIdentity'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminGetOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminOverview'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListVerificationCases: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VerificationList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminDecideVerificationCase: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VerificationDecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VerificationCase'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListAuditLog: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AuditResponse'];
         };
       };
       /** @description Default Response */

@@ -1,4 +1,4 @@
-import { createDatabase } from '@film/db';
+import { createAuditStore, createDatabase } from '@film/db';
 import { EnvValidationError, parseApiEnv } from '@film/domain';
 import { buildApp } from './app';
 
@@ -13,7 +13,8 @@ try {
   throw error;
 }
 
-const app = await buildApp({ env, database: createDatabase(env.DATABASE_URL) });
+const database = createDatabase(env.DATABASE_URL);
+const app = await buildApp({ env, database, audit: createAuditStore(database.db) });
 
 const shutdown = async (signal: string) => {
   app.log.info({ signal }, 'shutting down');
