@@ -19,12 +19,13 @@ jest.mock('expo-router', () => {
 });
 
 describe('tab navigation', () => {
-  it('has the four sections as tabs, in order, with Discover as the home route', async () => {
+  it('has the five sections as tabs, in order, with Home as the index route', async () => {
     mockTabScreens.length = 0;
     const { default: TabsLayout } = jest.requireActual('../../app/(tabs)/_layout');
     await render(<TabsLayout />);
     expect(mockTabScreens.map((tab) => [tab.name, tab.options.title])).toEqual([
-      ['index', 'Discover'],
+      ['index', 'Home'],
+      ['discover', 'Discover'],
       ['opportunities', 'Opportunities'],
       ['messages', 'Messages'],
       ['profile', 'Profile'],
@@ -40,7 +41,7 @@ describe('tab navigation', () => {
       const selected = options.tabBarIcon({ color: '#000000', size: 24, focused: true });
       expect(idle.props.name).toMatch(/-outline$/);
       expect(selected.props.name).not.toMatch(/-outline$/);
-      expect(tabRouteName(section)).toBe(section.key === 'discover' ? 'index' : section.key);
+      expect(tabRouteName(section)).toBe(section.key === 'home' ? 'index' : section.key);
     },
   );
 
@@ -58,15 +59,16 @@ describe('tab navigation', () => {
 });
 
 describe('section screens', () => {
-  it.each(appSections.map((section) => [section.label, section] as const))(
-    '%s shows its summary and an empty state with a heading',
-    async (_label, section) => {
-      await render(<SectionScreen section={section.key} />);
-      expect(screen.getByText(section.summary)).toBeOnTheScreen();
-      expect(screen.getByRole('header', { name: section.empty.title })).toBeOnTheScreen();
-      expect(screen.getByText(section.empty.body)).toBeOnTheScreen();
-    },
-  );
+  it.each(
+    appSections
+      .filter((section) => section.key !== 'home')
+      .map((section) => [section.label, section] as const),
+  )('%s shows its summary and an empty state with a heading', async (_label, section) => {
+    await render(<SectionScreen section={section.key} />);
+    expect(screen.getByText(section.summary)).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: section.empty.title })).toBeOnTheScreen();
+    expect(screen.getByText(section.empty.body)).toBeOnTheScreen();
+  });
 });
 
 describe('profile and developer tools', () => {

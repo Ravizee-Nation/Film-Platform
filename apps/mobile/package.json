@@ -17,6 +17,7 @@
     "@expo/metro-runtime": "~58.0.17",
     "@expo/vector-icons": "^15.1.1",
     "@film/contracts": "workspace:*",
+    "@film/domain": "workspace:*",
     "@film/ui": "workspace:*",
     "@shopify/flash-list": "2.3.2",
     "expo": "~58.0.23",

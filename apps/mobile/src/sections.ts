@@ -6,6 +6,7 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 
 /** Tab icons: outline when idle, filled when selected. */
 export const sectionIcons: Record<AppSection['key'], { idle: IconName; selected: IconName }> = {
+  home: { idle: 'home-outline', selected: 'home' },
   discover: { idle: 'compass-outline', selected: 'compass' },
   opportunities: { idle: 'briefcase-outline', selected: 'briefcase' },
   messages: { idle: 'chatbubbles-outline', selected: 'chatbubbles' },

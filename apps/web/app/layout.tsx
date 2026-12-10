@@ -1,8 +1,9 @@
-import { cssVariables } from '@film/ui';
+import { cssVariables, notificationsDestination } from '@film/ui';
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { AppNav } from '../components/AppNav';
+import { BellIcon } from '../components/icons';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -32,6 +33,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             Film Platform
           </Link>
           <AppNav />
+          <Link
+            href={notificationsDestination.path}
+            className="icon-link"
+            aria-label={notificationsDestination.label}
+          >
+            <BellIcon />
+          </Link>
         </header>
         <main id="main" tabIndex={-1}>
           {children}

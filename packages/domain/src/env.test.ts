@@ -32,4 +32,18 @@ describe('parseApiEnv', () => {
       EnvValidationError,
     );
   });
+
+  it('serves demo content by default only in local and test', () => {
+    expect(parseApiEnv(valid).DEMO_CONTENT).toBe('on');
+    expect(parseApiEnv({ ...valid, APP_ENV: 'local' }).DEMO_CONTENT).toBe('on');
+    expect(parseApiEnv({ ...valid, APP_ENV: 'staging' }).DEMO_CONTENT).toBe('off');
+    expect(parseApiEnv({ ...valid, APP_ENV: 'production' }).DEMO_CONTENT).toBe('off');
+    expect(parseApiEnv({ ...valid, DEMO_CONTENT: 'off' }).DEMO_CONTENT).toBe('off');
+  });
+
+  it('refuses demo content in production', () => {
+    expect(() => parseApiEnv({ ...valid, APP_ENV: 'production', DEMO_CONTENT: 'on' })).toThrow(
+      /DEMO_CONTENT/,
+    );
+  });
 });
