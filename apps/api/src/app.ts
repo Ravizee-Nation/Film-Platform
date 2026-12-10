@@ -14,6 +14,7 @@ import type { ApiEnv } from '@film/domain';
 import packageJson from '../package.json' with { type: 'json' };
 import { registerAccessPolicy } from './access';
 import { registerErrorHandling } from './errors';
+import { discoverRoutes } from './routes/discover';
 import { feedRoutes } from './routes/feed';
 import { systemRoutes } from './routes/system';
 
@@ -88,6 +89,7 @@ export async function buildApp({ env, database, register }: BuildAppOptions) {
   });
 
   await app.register(feedRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
+  await app.register(discoverRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
 
   if (register) await register(app);
 
