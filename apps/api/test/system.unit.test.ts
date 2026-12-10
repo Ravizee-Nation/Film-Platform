@@ -60,6 +60,11 @@ describe('system routes', () => {
       components: { schemas: Record<string, unknown> };
     };
     expect(Object.keys(spec.paths).sort()).toEqual([
+      '/admin/v1/audit-log',
+      '/admin/v1/me',
+      '/admin/v1/overview',
+      '/admin/v1/verification-cases',
+      '/admin/v1/verification-cases/{id}/decision',
       '/health',
       '/ready',
       '/v1/discover',

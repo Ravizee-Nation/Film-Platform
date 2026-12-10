@@ -13,7 +13,7 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-10 (slice 2). Counts: Tested 6, Scaffolded 5, Designed 91, Accepted 0. Total 102.
+Last updated: 2026-12-10 (slice 3). Counts: Tested 10, Scaffolded 12, Designed 80, Accepted 0. Total 102.
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
@@ -169,23 +169,23 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Agency admin
 
-| ID     | Screen                             | Who                                 | Surface   | Phase | Workstream | Status   | Notes |
-| ------ | ---------------------------------- | ----------------------------------- | --------- | ----- | ---------- | -------- | ----- |
-| ADM-01 | Staff sign-in with two-factor      | Agency staff                        | Admin web | 1–2*  | 6          | Designed |       |
-| ADM-02 | Overview and queues                | Agency staff                        | Admin web | 1–2*  | 6          | Designed |       |
-| ADM-03 | People                             | Support, Moderator                  | Admin web | 1–2*  | 6          | Designed |       |
-| ADM-04 | Person detail and actions          | Support, Moderator                  | Admin web | 1–2*  | 6          | Designed |       |
-| ADM-05 | Organization verification queue    | Verification                        | Admin web | 7*    | 6          | Designed |       |
-| ADM-06 | Verification review                | Verification                        | Admin web | 7*    | 6          | Designed |       |
-| ADM-07 | Partner seat management            | Verification, Support               | Admin web | 7*    | 6          | Designed |       |
-| ADM-08 | Listing approval queue             | Moderator, Verification             | Admin web | 7     | 6          | Designed |       |
-| ADM-09 | Listing review                     | Moderator, Verification             | Admin web | 7     | 6          | Designed |       |
-| ADM-10 | Reports queue                      | Moderator                           | Admin web | 5     | 6          | Designed |       |
-| ADM-11 | Report review and action           | Moderator                           | Admin web | 5     | 6          | Designed |       |
-| ADM-12 | Appeals                            | Moderator (a different one)         | Admin web | 5     | 6          | Designed |       |
-| ADM-13 | Submission oversight and takedowns | Moderator                           | Admin web | 7     | 6          | Designed |       |
-| ADM-14 | Agency news publishing             | Editor permission                   | Admin web | 5*    | 6          | Designed |       |
-| ADM-15 | Investor status review             | Verification                        | Admin web | New*  | 6          | Designed |       |
-| ADM-16 | Insights                           | Analyst                             | Admin web | 9     | 6          | Designed |       |
-| ADM-17 | Audit log                          | Super admin; own actions for others | Admin web | 1–2*  | 6          | Designed |       |
-| ADM-18 | Staff roles and access             | Super admin                         | Admin web | 1–2*  | 6          | Designed |       |
+| ID     | Screen                             | Who                                 | Surface   | Phase | Workstream | Status     | Notes                                                                                                                               |
+| ------ | ---------------------------------- | ----------------------------------- | --------- | ----- | ---------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| ADM-01 | Staff sign-in with two-factor      | Agency staff                        | Admin web | 1–2*  | 6          | Designed   | Not built. Preview mode stands in for staff sign-in in local and test only; with it off every admin route is 401                    |
+| ADM-02 | Overview and queues                | Agency staff                        | Admin web | 1–2*  | 6          | Tested     | Functional in `apps/admin` against `GET /admin/v1/overview`; queues limited to the role; synthetic counts                           |
+| ADM-03 | People                             | Support, Moderator                  | Admin web | 1–2*  | 6          | Scaffolded | Module page in `apps/admin` with a planned-state message; permission-aware; no behaviour                                            |
+| ADM-04 | Person detail and actions          | Support, Moderator                  | Admin web | 1–2*  | 6          | Designed   |                                                                                                                                     |
+| ADM-05 | Organization verification queue    | Verification                        | Admin web | 7*    | 6          | Tested     | Functional against `GET /admin/v1/verification-cases`; longest-waiting first, with checks as evidence; synthetic organizations      |
+| ADM-06 | Verification review                | Verification                        | Admin web | 7*    | 6          | Tested     | Decision in the queue card: approve or deny with a required reason, audited before it applies; synthetic cases reset on API restart |
+| ADM-07 | Partner seat management            | Verification, Support               | Admin web | 7*    | 6          | Designed   |                                                                                                                                     |
+| ADM-08 | Listing approval queue             | Moderator, Verification             | Admin web | 7     | 6          | Scaffolded | Module page in `apps/admin` with a planned-state message; permission-aware; no behaviour                                            |
+| ADM-09 | Listing review                     | Moderator, Verification             | Admin web | 7     | 6          | Designed   |                                                                                                                                     |
+| ADM-10 | Reports queue                      | Moderator                           | Admin web | 5     | 6          | Scaffolded | Module page in `apps/admin` with a planned-state message; permission-aware; no behaviour                                            |
+| ADM-11 | Report review and action           | Moderator                           | Admin web | 5     | 6          | Designed   |                                                                                                                                     |
+| ADM-12 | Appeals                            | Moderator (a different one)         | Admin web | 5     | 6          | Designed   |                                                                                                                                     |
+| ADM-13 | Submission oversight and takedowns | Moderator                           | Admin web | 7     | 6          | Scaffolded | Module page in `apps/admin` with a planned-state message; permission-aware; no behaviour                                            |
+| ADM-14 | Agency news publishing             | Editor permission                   | Admin web | 5*    | 6          | Scaffolded | Module page in `apps/admin` with a planned-state message; permission-aware; no behaviour                                            |
+| ADM-15 | Investor status review             | Verification                        | Admin web | New*  | 6          | Designed   |                                                                                                                                     |
+| ADM-16 | Insights                           | Analyst                             | Admin web | 9     | 6          | Scaffolded | Module page in `apps/admin` with a planned-state message; permission-aware; no behaviour                                            |
+| ADM-17 | Audit log                          | Super admin; own actions for others | Admin web | 1–2*  | 6          | Tested     | Functional against `GET /admin/v1/audit-log` on a real append-only PostgreSQL table; own-records or all-records scope by role       |
+| ADM-18 | Staff roles and access             | Super admin                         | Admin web | 1–2*  | 6          | Scaffolded | Roles and permissions are defined and enforced in code; the management screen is a planned-state page                               |

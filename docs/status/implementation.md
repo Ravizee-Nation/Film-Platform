@@ -82,6 +82,18 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Public profile on web and mobile                                                                                    | Prototype | Multiple disciplines with one primary, about, skills, credits, public portfolio previews; read-only                                    |
 | Web 404 page                                                                                                        | Complete  | Unknown or private profiles return a real 404                                                                                          |
 
+## Slice 3: Admin foundation (2026-12-10)
+
+| Component                                                                   | Label     | Notes                                                                             |
+| --------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------- |
+| Staff roles, permissions, admin modules, audit contract (`packages/domain`) | Complete  | 7 roles, 19 permissions, 16 modules; least privilege, tested                      |
+| Staff access level in the route policy                                      | Complete  | Server-enforced; admin routes cannot be declared without it                       |
+| `audit_log` table and store (`packages/db`, migration 0001)                 | Complete  | Append-only at the database; first real product table                             |
+| Admin API: me, overview, verification queue and decision, audit log         | Prototype | Permission matrix tested for every role and route; verification data is synthetic |
+| Staff identity                                                              | Mock      | Preview mode stands in for staff sign-in (local and test only; refused elsewhere) |
+| Admin app (`apps/admin`): overview, verification, audit                     | Prototype | Browser-tested with accessibility scans                                           |
+| Admin app: 13 other modules                                                 | Scaffold  | Planned-state pages, permission-aware                                             |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

@@ -32,10 +32,18 @@ export const apiEnvSchema = z
      * refused in production so demo data can never be presented as real.
      */
     DEMO_CONTENT: z.enum(['on', 'off']).optional(),
+    /**
+     * Admin preview mode: staff identities come from a request header instead of real
+     * staff sign-in, so the admin app and its permission rules can be reviewed before
+     * staff sign-in exists. It is NOT security. Defaults to on for local and test only,
+     * and is refused in staging and production. With it off every /admin route is 401.
+     */
+    ADMIN_PREVIEW: z.enum(['on', 'off']).optional(),
   })
   .transform((env, ctx) => {
-    const demoContent =
-      env.DEMO_CONTENT ?? (env.APP_ENV === 'local' || env.APP_ENV === 'test' ? 'on' : 'off');
+    const local = env.APP_ENV === 'local' || env.APP_ENV === 'test';
+    const demoContent = env.DEMO_CONTENT ?? (local ? 'on' : 'off');
+    const adminPreview = env.ADMIN_PREVIEW ?? (local ? 'on' : 'off');
     if (env.APP_ENV === 'production' && demoContent === 'on') {
       ctx.addIssue({
         code: 'custom',
@@ -43,7 +51,14 @@ export const apiEnvSchema = z
         message: 'must be off in production',
       });
     }
-    return { ...env, DEMO_CONTENT: demoContent };
+    if (!local && adminPreview === 'on') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ADMIN_PREVIEW'],
+        message: 'is only allowed in local and test environments',
+      });
+    }
+    return { ...env, DEMO_CONTENT: demoContent, ADMIN_PREVIEW: adminPreview };
   });
 export type ApiEnv = z.output<typeof apiEnvSchema>;
 

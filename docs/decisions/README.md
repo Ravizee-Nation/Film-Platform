@@ -7,7 +7,7 @@ same pull request as the code that makes or depends on a decision. Architecture 
 Status values: **Open** (needs a decision), **Approved**, **Conditionally approved**,
 **In progress** (being actioned outside the code), **Done**, **Superseded**.
 
-Last updated: 2026-12-10 (D12 added; full platform development authorized in reviewable slices; draft-blueprint defaults recorded in [blueprint-defaults.md](blueprint-defaults.md)).
+Last updated: 2026-12-10 (ADR 0006 proposed for the admin access model; D12 added; full platform development authorized in reviewable slices; draft-blueprint defaults recorded in [blueprint-defaults.md](blueprint-defaults.md)).
 
 ## Decisions requiring the owner's approval
 
