@@ -59,7 +59,14 @@ describe('system routes', () => {
       paths: Record<string, unknown>;
       components: { schemas: Record<string, unknown> };
     };
-    expect(Object.keys(spec.paths).sort()).toEqual(['/health', '/ready', '/v1/feed', '/v1/meta']);
+    expect(Object.keys(spec.paths).sort()).toEqual([
+      '/health',
+      '/ready',
+      '/v1/discover',
+      '/v1/feed',
+      '/v1/meta',
+      '/v1/people/{id}',
+    ]);
     expect(spec.components.schemas).toHaveProperty('ErrorResponse');
   });
 

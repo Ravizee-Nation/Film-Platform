@@ -11,6 +11,7 @@ export default function RootLayout() {
       <Stack screenOptions={stackScreenOptions(scheme)}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+        <Stack.Screen name="people/[id]" options={{ title: 'Profile' }} />
         <Stack.Screen name="dev/status" options={{ title: 'Developer tools' }} />
         <Stack.Screen name="poc/feed" options={{ title: 'Feed scroll test' }} />
         <Stack.Screen name="poc/form" options={{ title: 'Form accessibility test' }} />

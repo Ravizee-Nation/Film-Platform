@@ -6,8 +6,8 @@ import Link from 'next/link';
 const linkPaths: Record<NonNullable<FeedItem['link']>['type'], string> = {
   opportunity: '/opportunities',
   event: '/opportunities',
-  project: '/discover',
-  organization: '/discover',
+  project: '/discover?type=projects',
+  organization: '/discover?type=organizations',
   resource: '/discover',
 };
 
@@ -31,7 +31,11 @@ export function FeedCard({ item, now }: { item: FeedItem; now: Date }) {
         </span>
         <div>
           <p className="feed-card__author" id={headingId}>
-            {item.author.name}
+            {item.author.type === 'member' ? (
+              <Link href={`/people/${item.author.id}`}>{item.author.name}</Link>
+            ) : (
+              item.author.name
+            )}
             {item.author.verified ? <span className="verified"> ✓ Verified</span> : null}
           </p>
           <p className="muted small">

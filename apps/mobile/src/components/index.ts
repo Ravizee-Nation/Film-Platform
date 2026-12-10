@@ -4,6 +4,8 @@ export { Chip, Pill } from './Chip';
 export { EmptyState } from './EmptyState';
 export { FeedCard } from './FeedCard';
 export { ListRow } from './ListRow';
+export { ResultCard } from './ResultCards';
 export { Screen } from './Screen';
+export { SearchField } from './SearchField';
 export { LoadingState, StateMessage } from './StateViews';
 export { Heading, Text } from './Text';

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApiClient, fetchFeedPage } from './index';
+import { createApiClient, fetchDiscoverPage, fetchFeedPage, fetchPersonProfile } from './index';
 
 describe('createApiClient', () => {
   it('calls the typed health route on the given base URL', async () => {
@@ -52,5 +52,77 @@ describe('fetchFeedPage', () => {
       },
     });
     expect(await fetchFeedPage(offline)).toEqual({ ok: false });
+  });
+});
+
+describe('fetchDiscoverPage and fetchPersonProfile', () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  const error = (code: string, status: number) =>
+    json({ error: { code, message: 'x', requestId: 'r' } }, status);
+
+  it('sends the search filters and returns the page', async () => {
+    const page = { items: [], total: 0, locations: [], demo: true };
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        const url = new URL(request.url);
+        expect(url.pathname).toBe('/v1/discover');
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+          type: 'people',
+          q: 'dp',
+          group: 'crew',
+          available: 'true',
+        });
+        return json(page);
+      },
+    });
+    expect(
+      await fetchDiscoverPage(client, {
+        type: 'people',
+        q: 'dp',
+        group: 'crew',
+        available: 'true',
+      }),
+    ).toEqual({
+      ok: true,
+      page,
+    });
+  });
+
+  it('search failures return ok: false', async () => {
+    const client = createApiClient('http://api.test', {
+      fetch: async () => error('INTERNAL_ERROR', 500),
+    });
+    expect(await fetchDiscoverPage(client)).toEqual({ ok: false });
+  });
+
+  it('a profile distinguishes not found from unavailable', async () => {
+    const missing = createApiClient('http://api.test', {
+      fetch: async () => error('NOT_FOUND', 404),
+    });
+    expect(await fetchPersonProfile(missing, 'mem-x')).toEqual({ ok: false, reason: 'not_found' });
+    const broken = createApiClient('http://api.test', {
+      fetch: async () => error('INTERNAL_ERROR', 500),
+    });
+    expect(await fetchPersonProfile(broken, 'mem-x')).toEqual({ ok: false, reason: 'unavailable' });
+    const offline = createApiClient('http://api.test', {
+      fetch: async () => {
+        throw new TypeError('offline');
+      },
+    });
+    expect(await fetchPersonProfile(offline, 'mem-x')).toEqual({
+      ok: false,
+      reason: 'unavailable',
+    });
+  });
+
+  it('a profile request encodes the id in the path', async () => {
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        expect(new URL(request.url).pathname).toBe('/v1/people/mem-amara');
+        return json({ id: 'mem-amara' });
+      },
+    });
+    expect(await fetchPersonProfile(client, 'mem-amara')).toMatchObject({ ok: true });
   });
 });

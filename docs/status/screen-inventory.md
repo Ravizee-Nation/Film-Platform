@@ -13,19 +13,19 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-10 (slice 1). Counts: Designed 95, Tested 1, Scaffolded 6, Accepted 0. Total 102.
+Last updated: 2026-12-10 (slice 2). Counts: Tested 6, Scaffolded 5, Designed 91, Accepted 0. Total 102.
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
 
 ## Public
 
-| ID     | Screen                                    | Who      | Surface  | Phase | Workstream | Status   | Notes |
-| ------ | ----------------------------------------- | -------- | -------- | ----- | ---------- | -------- | ----- |
-| PUB-01 | Welcome and landing                       | Visitor  | App, web | 1     | 1          | Designed |       |
-| PUB-02 | Public profile (shared link)              | Visitor  | Web, app | 4     | 1          | Designed |       |
-| PUB-03 | Public opportunity (shared link)          | Visitor  | Web, app | 7     | 1          | Designed |       |
-| PUB-04 | Agency, policies and community guidelines | Everyone | Web      | 1     | 1          | Designed |       |
+| ID     | Screen                                    | Who      | Surface  | Phase | Workstream | Status   | Notes                                                                                |
+| ------ | ----------------------------------------- | -------- | -------- | ----- | ---------- | -------- | ------------------------------------------------------------------------------------ |
+| PUB-01 | Welcome and landing                       | Visitor  | App, web | 1     | 1          | Designed |                                                                                      |
+| PUB-02 | Public profile (shared link)              | Visitor  | Web, app | 4     | 1          | Tested   | Web `/people/[id]`: public items only, real 404 for unknown profiles; synthetic data |
+| PUB-03 | Public opportunity (shared link)          | Visitor  | Web, app | 7     | 1          | Designed |                                                                                      |
+| PUB-04 | Agency, policies and community guidelines | Everyone | Web      | 1     | 1          | Designed |                                                                                      |
 
 ## Sign up and sign in
 
@@ -65,12 +65,12 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Discover
 
-| ID      | Screen                                          | Who    | Surface  | Phase | Workstream | Status     | Notes             |
-| ------- | ----------------------------------------------- | ------ | -------- | ----- | ---------- | ---------- | ----------------- |
-| DISC-01 | Discover                                        | Member | App, web | 4     | 2          | Scaffolded | Empty-state shell |
-| DISC-02 | Search results: people, projects, organizations | Member | App, web | 4     | 2          | Designed   |                   |
-| DISC-03 | Filters                                         | Member | App, web | 4     | 2          | Designed   |                   |
-| DISC-04 | Saved searches                                  | Member | App, web | 4     | 2          | Designed   |                   |
+| ID      | Screen                                          | Who    | Surface  | Phase | Workstream | Status   | Notes                                                                                                                                    |
+| ------- | ----------------------------------------------- | ------ | -------- | ----- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| DISC-01 | Discover                                        | Member | App, web | 4     | 2          | Tested   | Functional on web and mobile against `GET /v1/discover`; synthetic data                                                                  |
+| DISC-02 | Search results: people, projects, organizations | Member | App, web | 4     | 2          | Tested   | People, projects and organizations; text search, counts, paging; people open profiles; project and organization detail screens not built |
+| DISC-03 | Filters                                         | Member | App, web | 4     | 2          | Tested   | Discipline group, location, availability; inline controls (no separate sheet yet)                                                        |
+| DISC-04 | Saved searches                                  | Member | App, web | 4     | 2          | Designed |                                                                                                                                          |
 
 ## Opportunities
 
@@ -102,12 +102,12 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Profile
 
-| ID     | Screen                           | Who    | Surface  | Phase | Workstream | Status     | Notes                                  |
-| ------ | -------------------------------- | ------ | -------- | ----- | ---------- | ---------- | -------------------------------------- |
-| PRO-01 | My profile                       | Member | App, web | 4     | 2          | Scaffolded | Empty-state shell with a Settings card |
-| PRO-02 | Member profile, as others see it | Member | App, web | 4     | 2          | Designed   |                                        |
-| PRO-03 | Connections and followers        | Member | App, web | 5     | 2          | Designed   |                                        |
-| PRO-04 | Edit profile                     | Member | App, web | 4     | 2          | Designed   |                                        |
+| ID     | Screen                           | Who    | Surface  | Phase | Workstream | Status     | Notes                                                                                                                    |
+| ------ | -------------------------------- | ------ | -------- | ----- | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+| PRO-01 | My profile                       | Member | App, web | 4     | 2          | Scaffolded | Empty-state shell with a Settings card                                                                                   |
+| PRO-02 | Member profile, as others see it | Member | App, web | 4     | 2          | Tested     | Functional on web and mobile against `GET /v1/people/:id`; read-only: no connect or message actions until accounts exist |
+| PRO-03 | Connections and followers        | Member | App, web | 5     | 2          | Designed   |                                                                                                                          |
+| PRO-04 | Edit profile                     | Member | App, web | 4     | 2          | Designed   |                                                                                                                          |
 
 ## Creator Studio
 

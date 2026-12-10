@@ -72,6 +72,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/discover': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Search people, projects or organizations. Synthetic while DEMO_CONTENT is on. */
+    get: operations['discover'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/people/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A public profile: public portfolio items only, plus a count of restricted ones. */
+    get: operations['getPersonProfile'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -161,6 +195,240 @@ export interface components {
       nextCursor?: string;
       demo: boolean;
     };
+    PersonSummaryInput: {
+      /** @constant */
+      type: 'person';
+      id: string;
+      name: string;
+      headline: string;
+      /** @enum {string} */
+      primaryDiscipline:
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist';
+      disciplines: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      location: string;
+      /** @enum {string} */
+      availability: 'available' | 'limited' | 'unavailable';
+      /** @enum {string} */
+      experience: 'emerging' | 'established' | 'veteran';
+      verified: boolean;
+      skills: string[];
+      creditsCount: number;
+      portfolioCount: number;
+      synthetic: boolean;
+    };
+    ProjectSummaryInput: {
+      /** @constant */
+      type: 'project';
+      id: string;
+      title: string;
+      format: string;
+      /** @enum {string} */
+      stage: 'Development' | 'Pre-production' | 'Production' | 'Post-production' | 'Released';
+      logline: string;
+      ownerName: string;
+      location: string;
+      seeking: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      synthetic: boolean;
+    };
+    OrganizationSummaryInput: {
+      /** @constant */
+      type: 'organization';
+      id: string;
+      name: string;
+      kind: string;
+      location: string;
+      about: string;
+      verified: boolean;
+      openOpportunities: number;
+      synthetic: boolean;
+    };
+    DiscoverResponseInput: {
+      items: (
+        | components['schemas']['PersonSummaryInput']
+        | components['schemas']['ProjectSummaryInput']
+        | components['schemas']['OrganizationSummaryInput']
+      )[];
+      total: number;
+      nextCursor?: string;
+      locations: string[];
+      demo: boolean;
+    };
+    PersonProfileInput: {
+      id: string;
+      name: string;
+      headline: string;
+      /** @enum {string} */
+      primaryDiscipline:
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist';
+      disciplines: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      location: string;
+      /** @enum {string} */
+      availability: 'available' | 'limited' | 'unavailable';
+      /** @enum {string} */
+      experience: 'emerging' | 'established' | 'veteran';
+      verified: boolean;
+      skills: string[];
+      creditsCount: number;
+      portfolioCount: number;
+      synthetic: boolean;
+      about: string;
+      languages: string[];
+      credits: {
+        title: string;
+        role: string;
+        year: number;
+        format: string;
+      }[];
+      portfolio: {
+        id: string;
+        title: string;
+        /** @enum {string} */
+        kind: 'image' | 'video' | 'audio' | 'document';
+        alt: string;
+      }[];
+      restrictedPortfolioCount: number;
+    };
     HealthResponse: {
       /** @constant */
       status: 'ok';
@@ -245,6 +513,240 @@ export interface components {
       items: components['schemas']['FeedItem'][];
       nextCursor?: string;
       demo: boolean;
+    };
+    PersonSummary: {
+      /** @constant */
+      type: 'person';
+      id: string;
+      name: string;
+      headline: string;
+      /** @enum {string} */
+      primaryDiscipline:
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist';
+      disciplines: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      location: string;
+      /** @enum {string} */
+      availability: 'available' | 'limited' | 'unavailable';
+      /** @enum {string} */
+      experience: 'emerging' | 'established' | 'veteran';
+      verified: boolean;
+      skills: string[];
+      creditsCount: number;
+      portfolioCount: number;
+      synthetic: boolean;
+    };
+    ProjectSummary: {
+      /** @constant */
+      type: 'project';
+      id: string;
+      title: string;
+      format: string;
+      /** @enum {string} */
+      stage: 'Development' | 'Pre-production' | 'Production' | 'Post-production' | 'Released';
+      logline: string;
+      ownerName: string;
+      location: string;
+      seeking: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      synthetic: boolean;
+    };
+    OrganizationSummary: {
+      /** @constant */
+      type: 'organization';
+      id: string;
+      name: string;
+      kind: string;
+      location: string;
+      about: string;
+      verified: boolean;
+      openOpportunities: number;
+      synthetic: boolean;
+    };
+    DiscoverResponse: {
+      items: (
+        | components['schemas']['PersonSummary']
+        | components['schemas']['ProjectSummary']
+        | components['schemas']['OrganizationSummary']
+      )[];
+      total: number;
+      nextCursor?: string;
+      locations: string[];
+      demo: boolean;
+    };
+    PersonProfile: {
+      id: string;
+      name: string;
+      headline: string;
+      /** @enum {string} */
+      primaryDiscipline:
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist';
+      disciplines: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      location: string;
+      /** @enum {string} */
+      availability: 'available' | 'limited' | 'unavailable';
+      /** @enum {string} */
+      experience: 'emerging' | 'established' | 'veteran';
+      verified: boolean;
+      skills: string[];
+      creditsCount: number;
+      portfolioCount: number;
+      synthetic: boolean;
+      about: string;
+      languages: string[];
+      credits: {
+        title: string;
+        role: string;
+        year: number;
+        format: string;
+      }[];
+      portfolio: {
+        id: string;
+        title: string;
+        /** @enum {string} */
+        kind: 'image' | 'video' | 'audio' | 'document';
+        alt: string;
+      }[];
+      restrictedPortfolioCount: number;
     };
   };
   responses: never;
@@ -399,6 +901,92 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['FeedResponse'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  discover: {
+    parameters: {
+      query?: {
+        type?: 'people' | 'projects' | 'organizations';
+        q?: string;
+        group?: 'performance' | 'music' | 'writing' | 'directing' | 'crew' | 'business';
+        location?: string;
+        available?: 'true' | 'false';
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DiscoverResponse'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getPersonProfile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonProfile'];
         };
       };
       /** @description Default Response */
