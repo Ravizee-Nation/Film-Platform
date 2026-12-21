@@ -1,0 +1,4 @@
+# Test fixture, not a credential: the expected reset token in the "reset codes" test,
+# built from a literal code in the same test. The commit is on poc/d7-better-auth and
+# stays in scanned history, so the finding is ignored by fingerprint.
+d1015a89174347ae7becb268787c9fe34d192f7e:apps/mobile/src/__tests__/auth-client.test.ts:generic-api-key:214
