@@ -28,12 +28,21 @@ describe('talent search by seat', () => {
   it('every seat sees shortlists; only seats that may search see talent search', () => {
     const keys = (role: Parameters<typeof sectionsFor>[0]) => sectionsFor(role).map((s) => s.key);
     expect(keys('reviewer')).toEqual(['dashboard', 'listings', 'shortlists', 'profile']);
-    expect(keys('recruiter')).toEqual(['dashboard', 'listings', 'shortlists', 'talent', 'profile']);
+    expect(keys('recruiter')).toEqual([
+      'dashboard',
+      'listings',
+      'shortlists',
+      'talent',
+      'inbox',
+      'profile',
+    ]);
     expect(keys('owner')).toEqual([
       'dashboard',
       'listings',
       'shortlists',
       'talent',
+      'inbox',
+      'reports',
       'profile',
       'verification',
       'team',

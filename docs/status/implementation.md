@@ -179,6 +179,19 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Saving a person from talent search, messaging them                                     | Planned   | Needs accounts, messaging safeguards (R22) and limits on bulk contact (R29)                                                                                                                                        |
 | Talent search on mobile                                                                | Planned   | The Discover tab already searches the same public profiles                                                                                                                                                         |
 
+## Slice 11: Organization inbox and reports (2026-12-21)
+
+| Component                                                                     | Label     | Notes                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inbox rules (`packages/domain/src/org-inbox.ts`)                              | Complete  | Conversation statuses, filters and counts, ordering (what needs a reply first), who may read the inbox                                                                                                           |
+| Report rules (`packages/domain/src/reports.ts`)                               | Complete  | A listing's counts from its applicants' stages, totals, share looked at, who may read reports                                                                                                                    |
+| `GET /v1/workspace/sample/{organizationId}/inbox` and `/{threadId}`           | Prototype | Invented conversations behind `DEMO_CONTENT`. Served only to seats that may contact people. One "not found" for no seat, a seat without the inbox, an unknown conversation and another organization's. Read-only |
+| `GET /v1/workspace/sample/{organizationId}/reports`                           | Prototype | Counts only, from the same applicants the review boards list. Served only to Admin and Owner seats                                                                                                               |
+| Web and mobile: organization inbox and one conversation                       | Prototype | Browser-tested (web) with accessibility scans in light and dark mode and at 320px; component-tested (mobile), not yet run on a phone or simulator                                                                |
+| Web: reports                                                                  | Prototype | Totals and a per-listing table that scrolls inside its own region on a narrow screen                                                                                                                             |
+| Replying, starting a conversation, closing one, assigning it to a seat holder | Planned   | Needs partner accounts (D7), stored conversations and the messaging safeguards in R22 and R29                                                                                                                    |
+| Report date ranges, downloads, time-to-review figures                         | Planned   | Needs stored applications with timestamps; downloads need an owner decision on what may leave the platform                                                                                                       |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

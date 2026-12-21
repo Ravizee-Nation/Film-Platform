@@ -310,6 +310,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/workspace/sample/{organizationId}/inbox': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One fictional organization’s conversations with people. Demonstration content only. */
+    get: operations['getSampleOrganizationInbox'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/workspace/sample/{organizationId}/inbox/{threadId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One fictional conversation between an organization and a person. */
+    get: operations['getSampleOrganizationThread'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/workspace/sample/{organizationId}/reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Counts for one fictional organization’s listings. Numbers only. Demonstration content only. */
+    get: operations['getSampleWorkspaceReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/v1/me': {
     parameters: {
       query?: never;
@@ -1597,6 +1648,194 @@ export interface components {
         notes: number;
       }[];
     };
+    OrganizationInboxInput: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'talent.search'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      /** @constant */
+      synthetic: true;
+      threads: {
+        id: string;
+        person: {
+          name: string;
+          headline: string;
+          profileId: string | null;
+        };
+        topic:
+          | {
+              /** @constant */
+              kind: 'application';
+              title: string;
+              listingId: string;
+              applicantId: string;
+            }
+          | {
+              /** @constant */
+              kind: 'enquiry';
+              title: string;
+            };
+        /** @enum {string} */
+        status: 'needs_reply' | 'waiting' | 'request_pending' | 'closed';
+        handledBy: string;
+        /** Format: date-time */
+        lastMessageAt: string;
+        preview: string;
+        messages: number;
+      }[];
+    };
+    OrganizationThreadInput: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'talent.search'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      /** @constant */
+      synthetic: true;
+      thread: {
+        id: string;
+        person: {
+          name: string;
+          headline: string;
+          profileId: string | null;
+        };
+        topic:
+          | {
+              /** @constant */
+              kind: 'application';
+              title: string;
+              listingId: string;
+              applicantId: string;
+            }
+          | {
+              /** @constant */
+              kind: 'enquiry';
+              title: string;
+            };
+        /** @enum {string} */
+        status: 'needs_reply' | 'waiting' | 'request_pending' | 'closed';
+        handledBy: string;
+        /** Format: date-time */
+        lastMessageAt: string;
+        preview: string;
+        messages: number;
+      };
+      messages: {
+        id: string;
+        /** @enum {string} */
+        from: 'organization' | 'person';
+        author: string;
+        body: string;
+        /** Format: date-time */
+        sentAt: string;
+      }[];
+    };
+    WorkspaceReportInput: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'talent.search'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      /** @constant */
+      synthetic: true;
+      /** Format: date-time */
+      generatedAt: string;
+      totals: {
+        listings: number;
+        applications: number;
+        awaiting: number;
+        reviewed: number;
+        shortlisted: number;
+        declined: number;
+      };
+      listings: {
+        listingId: string;
+        title: string;
+        /** @enum {string} */
+        state: 'draft' | 'in_review' | 'published' | 'closed';
+        applications: number;
+        awaiting: number;
+        reviewed: number;
+        shortlisted: number;
+        declined: number;
+      }[];
+    };
     HealthResponse: {
       /** @constant */
       status: 'ok';
@@ -2795,6 +3034,194 @@ export interface components {
         notes: number;
       }[];
     };
+    OrganizationInbox: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'talent.search'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      /** @constant */
+      synthetic: true;
+      threads: {
+        id: string;
+        person: {
+          name: string;
+          headline: string;
+          profileId: string | null;
+        };
+        topic:
+          | {
+              /** @constant */
+              kind: 'application';
+              title: string;
+              listingId: string;
+              applicantId: string;
+            }
+          | {
+              /** @constant */
+              kind: 'enquiry';
+              title: string;
+            };
+        /** @enum {string} */
+        status: 'needs_reply' | 'waiting' | 'request_pending' | 'closed';
+        handledBy: string;
+        /** Format: date-time */
+        lastMessageAt: string;
+        preview: string;
+        messages: number;
+      }[];
+    };
+    OrganizationThread: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'talent.search'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      /** @constant */
+      synthetic: true;
+      thread: {
+        id: string;
+        person: {
+          name: string;
+          headline: string;
+          profileId: string | null;
+        };
+        topic:
+          | {
+              /** @constant */
+              kind: 'application';
+              title: string;
+              listingId: string;
+              applicantId: string;
+            }
+          | {
+              /** @constant */
+              kind: 'enquiry';
+              title: string;
+            };
+        /** @enum {string} */
+        status: 'needs_reply' | 'waiting' | 'request_pending' | 'closed';
+        handledBy: string;
+        /** Format: date-time */
+        lastMessageAt: string;
+        preview: string;
+        messages: number;
+      };
+      messages: {
+        id: string;
+        /** @enum {string} */
+        from: 'organization' | 'person';
+        author: string;
+        body: string;
+        /** Format: date-time */
+        sentAt: string;
+      }[];
+    };
+    WorkspaceReport: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'talent.search'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      /** @constant */
+      synthetic: true;
+      /** Format: date-time */
+      generatedAt: string;
+      totals: {
+        listings: number;
+        applications: number;
+        awaiting: number;
+        reviewed: number;
+        shortlisted: number;
+        declined: number;
+      };
+      listings: {
+        listingId: string;
+        title: string;
+        /** @enum {string} */
+        state: 'draft' | 'in_review' | 'published' | 'closed';
+        applications: number;
+        awaiting: number;
+        reviewed: number;
+        shortlisted: number;
+        declined: number;
+      }[];
+    };
   };
   responses: never;
   parameters: never;
@@ -3527,6 +3954,133 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Shortlist'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleOrganizationInbox: {
+    parameters: {
+      query?: {
+        as?: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      };
+      header?: never;
+      path: {
+        organizationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrganizationInbox'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleOrganizationThread: {
+    parameters: {
+      query?: {
+        as?: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      };
+      header?: never;
+      path: {
+        organizationId: string;
+        threadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrganizationThread'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleWorkspaceReport: {
+    parameters: {
+      query?: {
+        as?: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      };
+      header?: never;
+      path: {
+        organizationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WorkspaceReport'];
         };
       };
       /** @description Default Response */

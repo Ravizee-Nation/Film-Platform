@@ -326,4 +326,66 @@ export async function fetchSampleShortlist(
   }
 }
 
+export type OrganizationInbox = ApiSchemas['OrganizationInbox'];
+export type OrganizationThread = ApiSchemas['OrganizationThread'];
+export type WorkspaceReport = ApiSchemas['WorkspaceReport'];
+export type SampleOrganizationInboxResult = { ok: true; inbox: OrganizationInbox } | Missing;
+export type SampleOrganizationThreadResult = { ok: true; detail: OrganizationThread } | Missing;
+export type SampleWorkspaceReportResult = { ok: true; report: WorkspaceReport } | Missing;
+
+/** Loads one fictional organization's conversations. Never throws. */
+export async function fetchSampleOrganizationInbox(
+  client: ApiClient,
+  organizationId: string,
+  as?: WorkspaceSeatRole,
+  signal?: AbortSignal,
+): Promise<SampleOrganizationInboxResult> {
+  try {
+    const { data, response } = await client.GET('/v1/workspace/sample/{organizationId}/inbox', {
+      params: { path: { organizationId }, query: as ? { as } : {} },
+      signal,
+    });
+    return data ? { ok: true, inbox: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Loads one fictional conversation between an organization and a person. Never throws. */
+export async function fetchSampleOrganizationThread(
+  client: ApiClient,
+  organizationId: string,
+  threadId: string,
+  as?: WorkspaceSeatRole,
+  signal?: AbortSignal,
+): Promise<SampleOrganizationThreadResult> {
+  try {
+    const { data, response } = await client.GET(
+      '/v1/workspace/sample/{organizationId}/inbox/{threadId}',
+      { params: { path: { organizationId, threadId }, query: as ? { as } : {} }, signal },
+    );
+    return data ? { ok: true, detail: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Loads one fictional organization's report. Never throws. */
+export async function fetchSampleWorkspaceReport(
+  client: ApiClient,
+  organizationId: string,
+  as?: WorkspaceSeatRole,
+  signal?: AbortSignal,
+): Promise<SampleWorkspaceReportResult> {
+  try {
+    const { data, response } = await client.GET('/v1/workspace/sample/{organizationId}/reports', {
+      params: { path: { organizationId }, query: as ? { as } : {} },
+      signal,
+    });
+    return data ? { ok: true, report: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export * from './admin';

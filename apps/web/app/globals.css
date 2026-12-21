@@ -1059,6 +1059,11 @@ textarea.input {
 }
 
 /* Organization workspace */
+/* Listing titles stay readable while the table scrolls inside its region. */
+.report-table th[scope='row'] {
+  min-width: 200px;
+}
+
 .figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));

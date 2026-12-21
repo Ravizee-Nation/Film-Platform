@@ -92,6 +92,8 @@ export const workspaceSections = [
   { key: 'listings', label: 'Listings', permission: 'listings.read' },
   { key: 'shortlists', label: 'Shortlists', permission: 'applicants.read' },
   { key: 'talent', label: 'Talent search', permission: 'talent.search' },
+  { key: 'inbox', label: 'Inbox', permission: 'candidates.message' },
+  { key: 'reports', label: 'Reports', permission: 'reports.read' },
   { key: 'profile', label: 'Organization profile', permission: 'profile.read' },
   { key: 'verification', label: 'Verification', permission: 'verification.read' },
   { key: 'team', label: 'Team and seats', permission: 'team.read' },

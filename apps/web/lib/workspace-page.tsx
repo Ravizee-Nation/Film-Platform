@@ -61,9 +61,19 @@ export async function WorkspacePage({
     );
   }
   const { workspace } = result;
-  // Shortlists and talent search have pages of their own.
-  if (section === 'shortlists' || section === 'talent') notFound();
-  const body: Record<Exclude<WorkspaceSectionKey, 'shortlists' | 'talent'>, React.ReactNode> = {
+  // These sections have pages of their own.
+  if (
+    section === 'shortlists' ||
+    section === 'talent' ||
+    section === 'inbox' ||
+    section === 'reports'
+  ) {
+    notFound();
+  }
+  const body: Record<
+    Exclude<WorkspaceSectionKey, 'shortlists' | 'talent' | 'inbox' | 'reports'>,
+    React.ReactNode
+  > = {
     dashboard: <Dashboard workspace={workspace} />,
     listings: <Listings workspace={workspace} now={new Date()} />,
     profile: <OrganizationProfile workspace={workspace} />,

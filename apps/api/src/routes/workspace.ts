@@ -4,9 +4,12 @@ import {
   applicantDetailSchema,
   buildError,
   membershipsResponseSchema,
+  organizationInboxSchema,
+  organizationThreadSchema,
   shortlistDetailSchema,
   shortlistsResponseSchema,
   workspaceQuerySchema,
+  workspaceReportSchema,
   workspaceSchema,
 } from '@film/domain';
 import { z } from 'zod';
@@ -15,9 +18,12 @@ import {
   demoApplicantBoard,
   demoApplicantDetail,
   demoMemberships,
+  demoOrganizationInbox,
+  demoOrganizationThread,
   demoShortlist,
   demoShortlists,
   demoWorkspace,
+  demoWorkspaceReport,
 } from '../demo/workspace';
 import { withErrorResponses } from '../schemas';
 
@@ -206,6 +212,88 @@ export const workspaceRoutes: FastifyPluginAsyncZod<WorkspaceRouteOptions> = asy
           .send(buildError('NOT_FOUND', 'That shortlist does not exist.', request.id));
       }
       return shortlist;
+    },
+  );
+
+  app.get(
+    '/v1/workspace/sample/:organizationId/inbox',
+    {
+      config: { access: 'public' },
+      schema: {
+        operationId: 'getSampleOrganizationInbox',
+        tags: ['workspace'],
+        summary:
+          'One fictional organization’s conversations with people. Demonstration content only.',
+        params: z.object({ organizationId: id }),
+        querystring: workspaceQuerySchema,
+        response: withErrorResponses({ 200: organizationInboxSchema }),
+      },
+    },
+    async (request, reply) => {
+      const inbox = off
+        ? undefined
+        : demoOrganizationInbox(request.params.organizationId, request.query.as, now());
+      if (!inbox) {
+        // One answer for an unknown organization, no seat, and a seat that may not contact people.
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'That inbox does not exist.', request.id));
+      }
+      return inbox;
+    },
+  );
+
+  app.get(
+    '/v1/workspace/sample/:organizationId/inbox/:threadId',
+    {
+      config: { access: 'public' },
+      schema: {
+        operationId: 'getSampleOrganizationThread',
+        tags: ['workspace'],
+        summary: 'One fictional conversation between an organization and a person.',
+        params: z.object({ organizationId: id, threadId: z.string().min(1).max(128) }),
+        querystring: workspaceQuerySchema,
+        response: withErrorResponses({ 200: organizationThreadSchema }),
+      },
+    },
+    async (request, reply) => {
+      const { organizationId, threadId } = request.params;
+      const found = off
+        ? undefined
+        : demoOrganizationThread(organizationId, threadId, request.query.as, now());
+      if (!found) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'That conversation does not exist.', request.id));
+      }
+      return found;
+    },
+  );
+
+  app.get(
+    '/v1/workspace/sample/:organizationId/reports',
+    {
+      config: { access: 'public' },
+      schema: {
+        operationId: 'getSampleWorkspaceReport',
+        tags: ['workspace'],
+        summary:
+          'Counts for one fictional organization’s listings. Numbers only. Demonstration content only.',
+        params: z.object({ organizationId: id }),
+        querystring: workspaceQuerySchema,
+        response: withErrorResponses({ 200: workspaceReportSchema }),
+      },
+    },
+    async (request, reply) => {
+      const report = off
+        ? undefined
+        : demoWorkspaceReport(request.params.organizationId, request.query.as, now());
+      if (!report) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'That report does not exist.', request.id));
+      }
+      return report;
     },
   );
 };

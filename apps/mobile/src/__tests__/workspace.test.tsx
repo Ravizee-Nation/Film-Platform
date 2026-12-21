@@ -120,6 +120,7 @@ describe('WorkspaceOrganizationScreen', () => {
     onOpenOpportunity: jest.fn(),
     onOpenApplicants: jest.fn(),
     onOpenShortlists: jest.fn(),
+    onOpenInbox: jest.fn(),
   };
   const load = jest.fn(async (_id: string, as?: SeatRole): Promise<SampleWorkspaceResult> => ({
     ok: true,
@@ -131,6 +132,18 @@ describe('WorkspaceOrganizationScreen', () => {
     props.onOpenOpportunity.mockClear();
     props.onOpenApplicants.mockClear();
     props.onOpenShortlists.mockClear();
+    props.onOpenInbox.mockClear();
+  });
+
+  it('offers the inbox only to a seat that may contact people', async () => {
+    await render(<WorkspaceOrganizationScreen {...props} load={load} />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Inbox' }));
+    expect(props.onOpenInbox).toHaveBeenLastCalledWith(undefined);
+    await fireEvent.press(screen.getByText('Reviewer'));
+    expect(
+      await screen.findByText(/A Reviewer seat does not include the organization inbox/),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Inbox' })).toBeNull();
   });
 
   it('opens the shortlists as the seat being shown', async () => {
