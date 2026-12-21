@@ -39,11 +39,14 @@ export function WorkspaceOrganizationScreen({
   load = loadWorkspace,
   onBack,
   onOpenOpportunity,
+  onOpenApplicants,
 }: {
   id: string;
   load?: WorkspaceLoader;
   onBack: () => void;
   onOpenOpportunity: (opportunityId: string) => void;
+  /** Opens a listing's applicants, as the seat this screen is showing. */
+  onOpenApplicants: (listingId: string, as: SeatRole | undefined) => void;
 }) {
   // Undefined means the seat the person really holds.
   const [as, setAs] = useState<SeatRole | undefined>(undefined);
@@ -138,9 +141,8 @@ export function WorkspaceOrganizationScreen({
       ) : (
         listings.map((listing) => {
           const opportunityId = listing.opportunityId;
-          return (
+          const row = (
             <MessageRow
-              key={listing.id}
               title={listing.title}
               meta={[
                 listingStateLabels[listing.state],
@@ -157,6 +159,19 @@ export function WorkspaceOrganizationScreen({
               unread={false}
               onPress={opportunityId ? () => onOpenOpportunity(opportunityId) : undefined}
             />
+          );
+          return (
+            <View key={listing.id} style={styles.listing}>
+              {row}
+              {opportunityId && listing.applicants ? (
+                <Button
+                  variant="secondary"
+                  label="Review applicants"
+                  accessibilityHint={listing.title}
+                  onPress={() => onOpenApplicants(listing.id, as)}
+                />
+              ) : null}
+            </View>
           );
         })
       )}
@@ -186,4 +201,5 @@ export function WorkspaceOrganizationScreen({
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   strong: { fontWeight: '600' },
+  listing: { gap: spacing.sm },
 });

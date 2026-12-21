@@ -14,9 +14,9 @@ import {
 import { WorkspaceShell } from '../components/workspace/WorkspaceShell';
 import { loadWorkspace } from './workspace';
 
-export type WorkspaceSearch = Promise<{ as?: string | string[] }>;
+export type WorkspaceSearch = Promise<{ as?: string | string[]; filter?: string | string[] }>;
 
-async function viewpoint(searchParams: WorkspaceSearch) {
+export async function viewpoint(searchParams: WorkspaceSearch) {
   const requested = (await searchParams).as;
   return typeof requested === 'string' && isSeatRole(requested) ? requested : undefined;
 }
@@ -72,5 +72,21 @@ export async function WorkspacePage({
     <WorkspaceShell workspace={workspace} current={section}>
       {body[section]}
     </WorkspaceShell>
+  );
+}
+
+/** Shown when a workspace page could not be loaded. */
+export function WorkspaceLoadError() {
+  return (
+    <StateMessage
+      tone="error"
+      title="We couldn't load this page"
+      body="Check your connection and try again."
+      action={
+        <Link className="button button--secondary" href="/workspace">
+          Back to your organizations
+        </Link>
+      }
+    />
   );
 }

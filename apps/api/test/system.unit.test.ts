@@ -79,6 +79,8 @@ describe('system routes', () => {
       '/v1/studio/sample',
       '/v1/workspace/sample',
       '/v1/workspace/sample/{organizationId}',
+      '/v1/workspace/sample/{organizationId}/listings/{listingId}/applicants',
+      '/v1/workspace/sample/{organizationId}/listings/{listingId}/applicants/{applicantId}',
     ]);
     expect(spec.components.schemas).toHaveProperty('ErrorResponse');
   });

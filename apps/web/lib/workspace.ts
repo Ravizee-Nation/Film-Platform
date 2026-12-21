@@ -1,4 +1,6 @@
 import {
+  fetchSampleApplicant,
+  fetchSampleApplicants,
   fetchSampleMemberships,
   fetchSampleWorkspace,
   type WorkspaceSeatRole,
@@ -12,4 +14,18 @@ export const loadMemberships = cache(() => fetchSampleMemberships(serverApiClien
 /** One workspace per request and viewpoint, shared by the page and its metadata. */
 export const loadWorkspace = cache((organizationId: string, as?: WorkspaceSeatRole) =>
   fetchSampleWorkspace(serverApiClient(), organizationId, as, timeout()),
+);
+
+export const loadApplicants = cache(
+  (organizationId: string, listingId: string, as?: WorkspaceSeatRole) =>
+    fetchSampleApplicants(serverApiClient(), { organizationId, listingId, as }, timeout()),
+);
+export const loadApplicant = cache(
+  (organizationId: string, listingId: string, applicantId: string, as?: WorkspaceSeatRole) =>
+    fetchSampleApplicant(
+      serverApiClient(),
+      { organizationId, listingId, as },
+      applicantId,
+      timeout(),
+    ),
 );

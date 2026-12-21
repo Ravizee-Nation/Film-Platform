@@ -17,7 +17,7 @@ import {
 } from '@film/domain';
 import Link from 'next/link';
 import { StateMessage } from '../StateViews';
-import { workspaceHref } from './WorkspaceShell';
+import { withViewpoint, workspaceHref } from './WorkspaceShell';
 
 const listingPill: Record<ListingState, string> = {
   draft: 'pill',
@@ -114,52 +114,86 @@ export function Dashboard({ workspace }: { workspace: Workspace }) {
 }
 
 export function Listings({ workspace, now }: { workspace: Workspace; now: Date }) {
+  const { organization, viewingAs, seat } = workspace;
+  const base = `/workspace/${encodeURIComponent(organization.id)}/listings`;
+  const write = workspace.permissions.includes('listings.edit') ? (
+    <div className="actions">
+      <Link
+        className="button button--secondary"
+        href={withViewpoint(`${base}/new`, viewingAs, seat)}
+      >
+        Write a listing
+      </Link>
+    </div>
+  ) : null;
   if (workspace.listings.length === 0) {
     return (
       <StateMessage
         title="No listings yet"
         body="Casting calls, jobs and other opportunities this organization writes will appear here."
+        action={write ?? undefined}
       />
     );
   }
   return (
-    <ul className="rows" aria-label="Listings">
-      {workspace.listings.map((listing) => {
-        const ruling = listingRuling(listing, workspace.viewingAs, workspace.organization.verified);
-        return (
-          <li key={listing.id} className="card row">
-            <div className="row__head">
-              {listing.opportunityId ? (
-                <Link className="row__title" href={`/opportunities/${listing.opportunityId}`}>
-                  {listing.title}
-                </Link>
+    <>
+      {write}
+      <ul className="rows" aria-label="Listings">
+        {workspace.listings.map((listing) => {
+          const ruling = listingRuling(
+            listing,
+            workspace.viewingAs,
+            workspace.organization.verified,
+          );
+          return (
+            <li key={listing.id} className="card row">
+              <div className="row__head">
+                {listing.opportunityId ? (
+                  <Link className="row__title" href={`/opportunities/${listing.opportunityId}`}>
+                    {listing.title}
+                  </Link>
+                ) : (
+                  <span className="row__title">{listing.title}</span>
+                )}
+                <span className="muted small">
+                  Updated {formatRelativeTime(listing.updatedAt, now)}
+                </span>
+              </div>
+              <ul className="facts" aria-label={`About ${listing.title}`}>
+                <li className={listingPill[listing.state]}>{listingStateLabels[listing.state]}</li>
+                <li className="pill">{opportunityKindLabel(listing.kind)}</li>
+                {listing.deadline ? (
+                  <li className="pill">{formatDeadline(listing.deadline, now)}</li>
+                ) : null}
+              </ul>
+              {listing.applicants ? (
+                <p>
+                  {listing.applicants.total} applicants · {listing.applicants.unreviewed} to review
+                  · {listing.applicants.shortlisted} shortlisted
+                </p>
               ) : (
-                <span className="row__title">{listing.title}</span>
+                <p className="muted">Applicant numbers are not shown to your seat.</p>
               )}
-              <span className="muted small">
-                Updated {formatRelativeTime(listing.updatedAt, now)}
-              </span>
-            </div>
-            <ul className="facts" aria-label={`About ${listing.title}`}>
-              <li className={listingPill[listing.state]}>{listingStateLabels[listing.state]}</li>
-              <li className="pill">{opportunityKindLabel(listing.kind)}</li>
-              {listing.deadline ? (
-                <li className="pill">{formatDeadline(listing.deadline, now)}</li>
+              <p className="muted small">{ruling.note}</p>
+              {listing.applicants && listing.opportunityId ? (
+                <p>
+                  <Link
+                    href={withViewpoint(
+                      `${base}/${encodeURIComponent(listing.id)}/applicants`,
+                      viewingAs,
+                      seat,
+                    )}
+                    aria-label={`Review applicants for ${listing.title}`}
+                  >
+                    Review applicants
+                  </Link>
+                </p>
               ) : null}
-            </ul>
-            {listing.applicants ? (
-              <p>
-                {listing.applicants.total} applicants · {listing.applicants.unreviewed} to review ·{' '}
-                {listing.applicants.shortlisted} shortlisted
-              </p>
-            ) : (
-              <p className="muted">Applicant numbers are not shown to your seat.</p>
-            )}
-            <p className="muted small">{ruling.note}</p>
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }
 

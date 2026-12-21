@@ -114,7 +114,12 @@ describe('WorkspaceScreen', () => {
 });
 
 describe('WorkspaceOrganizationScreen', () => {
-  const props = { id: 'org-harbor-lane', onBack: jest.fn(), onOpenOpportunity: jest.fn() };
+  const props = {
+    id: 'org-harbor-lane',
+    onBack: jest.fn(),
+    onOpenOpportunity: jest.fn(),
+    onOpenApplicants: jest.fn(),
+  };
   const load = jest.fn(async (_id: string, as?: SeatRole): Promise<SampleWorkspaceResult> => ({
     ok: true,
     workspace: workspaceFor(as ?? 'admin'),
@@ -123,6 +128,7 @@ describe('WorkspaceOrganizationScreen', () => {
     load.mockClear();
     props.onBack.mockClear();
     props.onOpenOpportunity.mockClear();
+    props.onOpenApplicants.mockClear();
   });
 
   it('shows the dashboard, verification and listings for the seat held', async () => {
@@ -151,6 +157,19 @@ describe('WorkspaceOrganizationScreen', () => {
     await fireEvent.press(screen.getByText('Admin (your seat)'));
     expect(await screen.findByText('Verified by the agency.')).toBeOnTheScreen();
     expect(load).toHaveBeenLastCalledWith('org-harbor-lane', undefined);
+  });
+
+  it('opens applicants for a published listing, as the seat being shown', async () => {
+    await render(<WorkspaceOrganizationScreen {...props} load={load} />);
+    await screen.findByText('Harbor Lane Casting');
+    // Only the published listing has applicants to review.
+    expect(screen.getAllByRole('button', { name: 'Review applicants' })).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Review applicants' }));
+    expect(props.onOpenApplicants).toHaveBeenLastCalledWith('lst-1', undefined);
+    await fireEvent.press(screen.getByText('Reviewer'));
+    await screen.findByText(/Verification details are not shown to a Reviewer seat/);
+    await fireEvent.press(screen.getByRole('button', { name: 'Review applicants' }));
+    expect(props.onOpenApplicants).toHaveBeenLastCalledWith('lst-1', 'reviewer');
   });
 
   it('gives one answer for an unknown organization and one the person has no seat in', async () => {

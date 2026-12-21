@@ -2333,6 +2333,409 @@
           "synthetic"
         ]
       },
+      "ApplicantBoardInput": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"]
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"]
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "listing": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "opportunityId": {
+                "type": ["string", "null"]
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "casting_call",
+                  "audition",
+                  "gig",
+                  "crew_job",
+                  "collaboration",
+                  "studio_request",
+                  "competition",
+                  "programme",
+                  "event"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": ["draft", "in_review", "published", "closed"]
+              },
+              "deadline": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": ["id", "opportunityId", "title", "kind", "state"]
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "applicants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "profileId": {
+                  "type": ["string", "null"]
+                },
+                "stage": {
+                  "type": "string",
+                  "enum": ["new", "reviewed", "shortlisted", "declined"]
+                },
+                "appliedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "notes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "headline",
+                "location",
+                "profileId",
+                "stage",
+                "appliedAt",
+                "notes"
+              ]
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "listing",
+          "synthetic",
+          "applicants"
+        ]
+      },
+      "ApplicantDetailInput": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"]
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"]
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "listing": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "opportunityId": {
+                "type": ["string", "null"]
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "casting_call",
+                  "audition",
+                  "gig",
+                  "crew_job",
+                  "collaboration",
+                  "studio_request",
+                  "competition",
+                  "programme",
+                  "event"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": ["draft", "in_review", "published", "closed"]
+              },
+              "deadline": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": ["id", "opportunityId", "title", "kind", "state"]
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "applicant": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "headline": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "profileId": {
+                "type": ["string", "null"]
+              },
+              "stage": {
+                "type": "string",
+                "enum": ["new", "reviewed", "shortlisted", "declined"]
+              },
+              "appliedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "notes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "headline",
+              "location",
+              "profileId",
+              "stage",
+              "appliedAt",
+              "notes"
+            ]
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "headshot",
+                    "showreel",
+                    "self_tape",
+                    "audio",
+                    "resume",
+                    "script",
+                    "pitch_deck",
+                    "portfolio"
+                  ]
+                },
+                "provided": {
+                  "type": "boolean"
+                },
+                "originalWork": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["label", "kind", "provided", "originalWork"]
+            }
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string"
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "required": ["question", "answer"]
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "rightsNotice": {
+            "type": "string"
+          },
+          "teamNotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": ["owner", "admin", "recruiter", "reviewer"]
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "body": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "author", "role", "at", "body"]
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "listing",
+          "synthetic",
+          "applicant",
+          "materials",
+          "answers",
+          "note",
+          "rightsNotice",
+          "teamNotes"
+        ]
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -4730,6 +5133,422 @@
           "synthetic"
         ],
         "additionalProperties": false
+      },
+      "ApplicantBoard": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"],
+            "additionalProperties": false
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "listing": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "opportunityId": {
+                "type": ["string", "null"]
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "casting_call",
+                  "audition",
+                  "gig",
+                  "crew_job",
+                  "collaboration",
+                  "studio_request",
+                  "competition",
+                  "programme",
+                  "event"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": ["draft", "in_review", "published", "closed"]
+              },
+              "deadline": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": ["id", "opportunityId", "title", "kind", "state"],
+            "additionalProperties": false
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "applicants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "profileId": {
+                  "type": ["string", "null"]
+                },
+                "stage": {
+                  "type": "string",
+                  "enum": ["new", "reviewed", "shortlisted", "declined"]
+                },
+                "appliedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "notes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "headline",
+                "location",
+                "profileId",
+                "stage",
+                "appliedAt",
+                "notes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "listing",
+          "synthetic",
+          "applicants"
+        ],
+        "additionalProperties": false
+      },
+      "ApplicantDetail": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"],
+            "additionalProperties": false
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "listing": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "opportunityId": {
+                "type": ["string", "null"]
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "casting_call",
+                  "audition",
+                  "gig",
+                  "crew_job",
+                  "collaboration",
+                  "studio_request",
+                  "competition",
+                  "programme",
+                  "event"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": ["draft", "in_review", "published", "closed"]
+              },
+              "deadline": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": ["id", "opportunityId", "title", "kind", "state"],
+            "additionalProperties": false
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "applicant": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "headline": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "profileId": {
+                "type": ["string", "null"]
+              },
+              "stage": {
+                "type": "string",
+                "enum": ["new", "reviewed", "shortlisted", "declined"]
+              },
+              "appliedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "notes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "headline",
+              "location",
+              "profileId",
+              "stage",
+              "appliedAt",
+              "notes"
+            ],
+            "additionalProperties": false
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "headshot",
+                    "showreel",
+                    "self_tape",
+                    "audio",
+                    "resume",
+                    "script",
+                    "pitch_deck",
+                    "portfolio"
+                  ]
+                },
+                "provided": {
+                  "type": "boolean"
+                },
+                "originalWork": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["label", "kind", "provided", "originalWork"],
+              "additionalProperties": false
+            }
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string"
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "required": ["question", "answer"],
+              "additionalProperties": false
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "rightsNotice": {
+            "type": "string"
+          },
+          "teamNotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": ["owner", "admin", "recruiter", "reviewer"]
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "body": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "author", "role", "at", "body"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "listing",
+          "synthetic",
+          "applicant",
+          "materials",
+          "answers",
+          "note",
+          "rightsNotice",
+          "teamNotes"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -5505,6 +6324,156 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspace/sample/{organizationId}/listings/{listingId}/applicants": {
+      "get": {
+        "operationId": "getSampleApplicants",
+        "summary": "Everyone who applied to one fictional listing, prepared for a seat. Demonstration content only.",
+        "tags": ["workspace"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["owner", "admin", "recruiter", "reviewer"]
+            },
+            "in": "query",
+            "name": "as",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "listingId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicantBoard"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspace/sample/{organizationId}/listings/{listingId}/applicants/{applicantId}": {
+      "get": {
+        "operationId": "getSampleApplicant",
+        "summary": "One fictional application: what was sent to the listing, and the team’s notes. Demonstration content only.",
+        "tags": ["workspace"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["owner", "admin", "recruiter", "reviewer"]
+            },
+            "in": "query",
+            "name": "as",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "listingId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "applicantId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicantDetail"
                 }
               }
             }

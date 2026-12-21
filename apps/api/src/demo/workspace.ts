@@ -6,10 +6,14 @@
 // organizations are the ones in demo/directory.ts; Asante Films is waiting in the
 // agency's verification queue in demo/admin.ts.
 import {
+  applicantNumbers,
   seatCan,
   seatRolePermissions,
   type ListingState,
   type OpportunityKind,
+  type ApplicantBoard,
+  type ApplicantDetail,
+  type OpportunityDetail,
   type SeatRole,
   type Workspace,
   type WorkspaceListing,
@@ -17,6 +21,7 @@ import {
   type WorkspaceSeat,
   type WorkspaceVerification,
 } from '@film/domain';
+import { demoApplicants, demoApplication } from './applicants';
 import { DEMO_ORGANIZATIONS } from './directory';
 import { demoOpportunities } from './opportunities';
 
@@ -73,11 +78,11 @@ const workspaces: DemoWorkspace[] = [
       note: 'Verified by the agency. Verification is reviewed again if the organization’s details change.',
     },
     applicants: {
-      'opp-salt-road-mara': { total: 42, unreviewed: 9, shortlisted: 6 },
-      'opp-harbor-open-day': { total: 118, unreviewed: 31, shortlisted: 12 },
-      'opp-ballroom': { total: 27, unreviewed: 27, shortlisted: 0 },
-      'opp-casting-assistant': { total: 64, unreviewed: 5, shortlisted: 4 },
-      'opp-harbor-voices-closed': { total: 53, unreviewed: 0, shortlisted: 8 },
+      'opp-salt-road-mara': { total: 24, unreviewed: 9, shortlisted: 4 },
+      'opp-harbor-open-day': { total: 38, unreviewed: 11, shortlisted: 6 },
+      'opp-ballroom': { total: 14, unreviewed: 14, shortlisted: 0 },
+      'opp-casting-assistant': { total: 19, unreviewed: 5, shortlisted: 3 },
+      'opp-harbor-voices-closed': { total: 21, unreviewed: 0, shortlisted: 5 },
     },
     unpublished: [
       {
@@ -136,6 +141,14 @@ const organizationOf = (id: string) => {
 };
 const ago = (now: Date, hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
 
+/** The people in an organization who review applications and leave notes. */
+const reviewersOf = (workspace: DemoWorkspace) =>
+  workspace.seats
+    .filter((seat) => seat.status === 'active' && seat.name !== DEMO_WORKSPACE_VIEWER.name)
+    .map(({ name, role }) => ({ name, role }));
+const applicantsOf = (workspace: DemoWorkspace, listing: OpportunityDetail, now: Date) =>
+  demoApplicants(listing, workspace.applicants[listing.id] ?? NONE, reviewersOf(workspace), now);
+
 /** The organizations the fictional viewer holds a seat in. */
 export function demoMemberships(): WorkspaceMembership[] {
   return workspaces.map((workspace) => ({
@@ -170,7 +183,8 @@ export function demoWorkspace(
       state: listing.status === 'closed' ? 'closed' : 'published',
       ...(listing.deadline ? { deadline: listing.deadline } : {}),
       updatedAt: `${listing.postedAt}T09:00:00.000Z`,
-      applicants: withApplicants ? (workspace.applicants[listing.id] ?? NONE) : null,
+      // Counted from the same applicants the review board lists.
+      applicants: withApplicants ? applicantNumbers(applicantsOf(workspace, listing, now)) : null,
     }));
   const unpublished: WorkspaceListing[] = workspace.unpublished.map((listing) => ({
     id: listing.id,
@@ -207,5 +221,101 @@ export function demoWorkspace(
         }
       : null,
     synthetic: true,
+  };
+}
+
+type ReviewContext = Omit<ApplicantBoard, 'applicants'>;
+
+/**
+ * The listing a review screen is about, with who is looking. Undefined for an
+ * organization the viewer holds no seat in, a listing that is not that
+ * organization's, or a seat that may not read applications.
+ */
+function reviewContext(
+  organizationId: string,
+  listingId: string,
+  viewingAs: SeatRole | undefined,
+  now: Date,
+) {
+  const workspace = workspaces.find((candidate) => candidate.organizationId === organizationId);
+  if (!workspace) return undefined;
+  const role = viewingAs ?? workspace.seat;
+  if (!seatCan(role, 'applicants.read')) return undefined;
+  const { id, name, verified } = organizationOf(organizationId);
+  const base = {
+    viewer: DEMO_WORKSPACE_VIEWER,
+    organization: { id, name, verified },
+    seat: workspace.seat,
+    viewingAs: role,
+    permissions: [...seatRolePermissions[role]],
+    synthetic: true as const,
+  };
+  const draft = workspace.unpublished.find((listing) => listing.id === listingId);
+  if (draft) {
+    const context: ReviewContext = {
+      ...base,
+      listing: {
+        id: draft.id,
+        opportunityId: null,
+        title: draft.title,
+        kind: draft.kind,
+        state: draft.state,
+      },
+    };
+    return { context, workspace, listing: undefined };
+  }
+  const listing = demoOpportunities(now).find(
+    (candidate) => candidate.id === listingId && candidate.organization.id === organizationId,
+  );
+  if (!listing) return undefined;
+  const context: ReviewContext = {
+    ...base,
+    listing: {
+      id: listing.id,
+      opportunityId: listing.id,
+      title: listing.title,
+      kind: listing.kind,
+      state: listing.status === 'closed' ? 'closed' : 'published',
+      ...(listing.deadline ? { deadline: listing.deadline } : {}),
+    },
+  };
+  return { context, workspace, listing };
+}
+
+/** Everyone who applied to one listing. A listing that was never published has nobody. */
+export function demoApplicantBoard(
+  organizationId: string,
+  listingId: string,
+  viewingAs: SeatRole | undefined,
+  now: Date,
+): ApplicantBoard | undefined {
+  const found = reviewContext(organizationId, listingId, viewingAs, now);
+  if (!found) return undefined;
+  const applicants = found.listing ? applicantsOf(found.workspace, found.listing, now) : [];
+  return {
+    ...found.context,
+    applicants: applicants.map(({ index: _index, ...applicant }) => applicant),
+  };
+}
+
+/** One application: what that person sent to that listing, and the team's notes on it. */
+export function demoApplicantDetail(
+  organizationId: string,
+  listingId: string,
+  applicantId: string,
+  viewingAs: SeatRole | undefined,
+  now: Date,
+): ApplicantDetail | undefined {
+  const found = reviewContext(organizationId, listingId, viewingAs, now);
+  if (!found?.listing) return undefined;
+  const generated = applicantsOf(found.workspace, found.listing, now).find(
+    (applicant) => applicant.id === applicantId,
+  );
+  if (!generated) return undefined;
+  const { index: _index, ...applicant } = generated;
+  return {
+    ...found.context,
+    applicant,
+    ...demoApplication(found.listing, generated, reviewersOf(found.workspace), now),
   };
 }

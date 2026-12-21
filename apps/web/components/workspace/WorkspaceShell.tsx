@@ -21,7 +21,21 @@ export function workspaceHref(
     section === 'dashboard'
       ? `/workspace/${encodeURIComponent(organizationId)}`
       : `/workspace/${encodeURIComponent(organizationId)}/${section}`;
-  return viewingAs === seat ? path : `${path}?as=${viewingAs}`;
+  return withViewpoint(path, viewingAs, seat);
+}
+
+/** Adds the demonstration viewpoint to an address when it differs from the seat really held. */
+export function withViewpoint(
+  path: string,
+  viewingAs: SeatRole,
+  seat: SeatRole,
+  query: Record<string, string | undefined> = {},
+): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
+  if (viewingAs !== seat) params.set('as', viewingAs);
+  const search = params.toString();
+  return search ? `${path}?${search}` : path;
 }
 
 /** What every demonstration workspace screen says first. */
@@ -38,10 +52,13 @@ export function DemoWorkspaceNotice({ viewerName }: { viewerName: string }) {
 export function WorkspaceShell({
   workspace,
   current,
+  page,
   children,
 }: {
   workspace: Workspace;
   current: WorkspaceSectionKey;
+  /** A page inside a section: its own heading and address, with a way back. */
+  page?: { title: string; path: string; back: { label: string; href: string } };
   children: ReactNode;
 }) {
   const { organization, seat, viewingAs } = workspace;
@@ -50,10 +67,18 @@ export function WorkspaceShell({
     <div className="stack">
       <header className="page-header">
         <p className="muted small">
-          <Link href="/workspace">Organization workspaces</Link>
+          {page ? (
+            <Link href={page.back.href}>{page.back.label}</Link>
+          ) : (
+            <Link href="/workspace">Organization workspaces</Link>
+          )}
         </p>
         <h1>
-          {current === 'dashboard' ? organization.name : `${organization.name}: ${section.label}`}
+          {page
+            ? page.title
+            : current === 'dashboard'
+              ? organization.name
+              : `${organization.name}: ${section.label}`}
         </h1>
         <ul className="facts" aria-label="About this organization">
           <li className="pill">{organization.kind}</li>
@@ -72,7 +97,7 @@ export function WorkspaceShell({
               <Link
                 className="chip"
                 href={workspaceHref(organization.id, item.key, viewingAs, seat)}
-                aria-current={item.key === current ? 'page' : undefined}
+                aria-current={item.key === current && !page ? 'page' : undefined}
               >
                 {item.label}
               </Link>
@@ -94,7 +119,11 @@ export function WorkspaceShell({
               <li key={role.key}>
                 <Link
                   className="chip"
-                  href={workspaceHref(organization.id, current, role.key, seat)}
+                  href={
+                    page
+                      ? withViewpoint(page.path, role.key, seat)
+                      : workspaceHref(organization.id, current, role.key, seat)
+                  }
                   aria-current={role.key === viewingAs ? 'true' : undefined}
                 >
                   {role.label}

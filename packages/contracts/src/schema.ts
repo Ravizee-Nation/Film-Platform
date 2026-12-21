@@ -242,6 +242,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/workspace/sample/{organizationId}/listings/{listingId}/applicants': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Everyone who applied to one fictional listing, prepared for a seat. Demonstration content only. */
+    get: operations['getSampleApplicants'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/workspace/sample/{organizationId}/listings/{listingId}/applicants/{applicantId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One fictional application: what was sent to the listing, and the team’s notes. Demonstration content only. */
+    get: operations['getSampleApplicant'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/v1/me': {
     parameters: {
       query?: never;
@@ -1253,6 +1287,166 @@ export interface components {
       /** @constant */
       synthetic: true;
     };
+    ApplicantBoardInput: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      listing: {
+        id: string;
+        opportunityId: string | null;
+        title: string;
+        /** @enum {string} */
+        kind:
+          | 'casting_call'
+          | 'audition'
+          | 'gig'
+          | 'crew_job'
+          | 'collaboration'
+          | 'studio_request'
+          | 'competition'
+          | 'programme'
+          | 'event';
+        /** @enum {string} */
+        state: 'draft' | 'in_review' | 'published' | 'closed';
+        /** Format: date */
+        deadline?: string;
+      };
+      /** @constant */
+      synthetic: true;
+      applicants: {
+        id: string;
+        name: string;
+        headline: string;
+        location: string;
+        profileId: string | null;
+        /** @enum {string} */
+        stage: 'new' | 'reviewed' | 'shortlisted' | 'declined';
+        /** Format: date-time */
+        appliedAt: string;
+        notes: number;
+      }[];
+    };
+    ApplicantDetailInput: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      listing: {
+        id: string;
+        opportunityId: string | null;
+        title: string;
+        /** @enum {string} */
+        kind:
+          | 'casting_call'
+          | 'audition'
+          | 'gig'
+          | 'crew_job'
+          | 'collaboration'
+          | 'studio_request'
+          | 'competition'
+          | 'programme'
+          | 'event';
+        /** @enum {string} */
+        state: 'draft' | 'in_review' | 'published' | 'closed';
+        /** Format: date */
+        deadline?: string;
+      };
+      /** @constant */
+      synthetic: true;
+      applicant: {
+        id: string;
+        name: string;
+        headline: string;
+        location: string;
+        profileId: string | null;
+        /** @enum {string} */
+        stage: 'new' | 'reviewed' | 'shortlisted' | 'declined';
+        /** Format: date-time */
+        appliedAt: string;
+        notes: number;
+      };
+      materials: {
+        label: string;
+        /** @enum {string} */
+        kind:
+          | 'headshot'
+          | 'showreel'
+          | 'self_tape'
+          | 'audio'
+          | 'resume'
+          | 'script'
+          | 'pitch_deck'
+          | 'portfolio';
+        provided: boolean;
+        originalWork: boolean;
+      }[];
+      answers: {
+        question: string;
+        answer: string;
+      }[];
+      note: string;
+      rightsNotice: string;
+      teamNotes: {
+        id: string;
+        author: string;
+        /** @enum {string} */
+        role: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+        /** Format: date-time */
+        at: string;
+        body: string;
+      }[];
+    };
     HealthResponse: {
       /** @constant */
       status: 'ok';
@@ -2175,6 +2369,166 @@ export interface components {
       /** @constant */
       synthetic: true;
     };
+    ApplicantBoard: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      listing: {
+        id: string;
+        opportunityId: string | null;
+        title: string;
+        /** @enum {string} */
+        kind:
+          | 'casting_call'
+          | 'audition'
+          | 'gig'
+          | 'crew_job'
+          | 'collaboration'
+          | 'studio_request'
+          | 'competition'
+          | 'programme'
+          | 'event';
+        /** @enum {string} */
+        state: 'draft' | 'in_review' | 'published' | 'closed';
+        /** Format: date */
+        deadline?: string;
+      };
+      /** @constant */
+      synthetic: true;
+      applicants: {
+        id: string;
+        name: string;
+        headline: string;
+        location: string;
+        profileId: string | null;
+        /** @enum {string} */
+        stage: 'new' | 'reviewed' | 'shortlisted' | 'declined';
+        /** Format: date-time */
+        appliedAt: string;
+        notes: number;
+      }[];
+    };
+    ApplicantDetail: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      listing: {
+        id: string;
+        opportunityId: string | null;
+        title: string;
+        /** @enum {string} */
+        kind:
+          | 'casting_call'
+          | 'audition'
+          | 'gig'
+          | 'crew_job'
+          | 'collaboration'
+          | 'studio_request'
+          | 'competition'
+          | 'programme'
+          | 'event';
+        /** @enum {string} */
+        state: 'draft' | 'in_review' | 'published' | 'closed';
+        /** Format: date */
+        deadline?: string;
+      };
+      /** @constant */
+      synthetic: true;
+      applicant: {
+        id: string;
+        name: string;
+        headline: string;
+        location: string;
+        profileId: string | null;
+        /** @enum {string} */
+        stage: 'new' | 'reviewed' | 'shortlisted' | 'declined';
+        /** Format: date-time */
+        appliedAt: string;
+        notes: number;
+      };
+      materials: {
+        label: string;
+        /** @enum {string} */
+        kind:
+          | 'headshot'
+          | 'showreel'
+          | 'self_tape'
+          | 'audio'
+          | 'resume'
+          | 'script'
+          | 'pitch_deck'
+          | 'portfolio';
+        provided: boolean;
+        originalWork: boolean;
+      }[];
+      answers: {
+        question: string;
+        answer: string;
+      }[];
+      note: string;
+      rightsNotice: string;
+      teamNotes: {
+        id: string;
+        author: string;
+        /** @enum {string} */
+        role: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+        /** Format: date-time */
+        at: string;
+        body: string;
+      }[];
+    };
   };
   responses: never;
   parameters: never;
@@ -2735,6 +3089,93 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Workspace'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleApplicants: {
+    parameters: {
+      query?: {
+        as?: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      };
+      header?: never;
+      path: {
+        organizationId: string;
+        listingId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApplicantBoard'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleApplicant: {
+    parameters: {
+      query?: {
+        as?: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      };
+      header?: never;
+      path: {
+        organizationId: string;
+        listingId: string;
+        applicantId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApplicantDetail'];
         };
       };
       /** @description Default Response */
