@@ -65,4 +65,46 @@ export async function fetchPersonProfile(
   }
 }
 
+export type OpportunityList = ApiSchemas['OpportunityList'];
+export type OpportunitySummary = ApiSchemas['OpportunitySummary'];
+export type OpportunityDetail = ApiSchemas['OpportunityDetail'];
+export type OpportunityQuery = NonNullable<
+  paths['/v1/opportunities']['get']['parameters']['query']
+>;
+export type OpportunityListResult = { ok: true; page: OpportunityList } | { ok: false };
+export type OpportunityResult =
+  { ok: true; opportunity: OpportunityDetail } | { ok: false; reason: 'not_found' | 'unavailable' };
+
+/** Browses opportunities. Never throws. */
+export async function fetchOpportunities(
+  client: ApiClient,
+  query: OpportunityQuery = {},
+  signal?: AbortSignal,
+): Promise<OpportunityListResult> {
+  try {
+    const { data } = await client.GET('/v1/opportunities', { params: { query }, signal });
+    return data ? { ok: true, page: data } : { ok: false };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** Loads one listing. Distinguishes "does not exist" from "could not load". Never throws. */
+export async function fetchOpportunity(
+  client: ApiClient,
+  id: string,
+  signal?: AbortSignal,
+): Promise<OpportunityResult> {
+  try {
+    const { data, response } = await client.GET('/v1/opportunities/{id}', {
+      params: { path: { id } },
+      signal,
+    });
+    if (data) return { ok: true, opportunity: data };
+    return { ok: false, reason: response.status === 404 ? 'not_found' : 'unavailable' };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export * from './admin';

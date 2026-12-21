@@ -70,6 +70,8 @@ describe('system routes', () => {
       '/v1/discover',
       '/v1/feed',
       '/v1/meta',
+      '/v1/opportunities',
+      '/v1/opportunities/{id}',
       '/v1/people/{id}',
     ]);
     expect(spec.components.schemas).toHaveProperty('ErrorResponse');

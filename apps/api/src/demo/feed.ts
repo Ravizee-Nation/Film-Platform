@@ -1,7 +1,8 @@
 // SYNTHETIC DEMONSTRATION CONTENT. Every person, organization, project and
 // opportunity here is invented. Served only when DEMO_CONTENT is on (never in
 // production; see packages/domain/src/env.ts).
-import type { FeedAuthor, FeedItem } from '@film/domain';
+import { formatDate, type FeedAuthor, type FeedItem } from '@film/domain';
+import { demoEventDate, demoOpportunities } from './opportunities';
 
 const agency: FeedAuthor = {
   id: 'org-ravizee',
@@ -313,11 +314,24 @@ export const DEMO_FEED: readonly DemoItem[] = [
   },
 ];
 
+const DATE_FACT = /^\d{1,2} [A-Z][a-z]{2} \d{4}$/;
+
 /** Demo items with timestamps relative to `now`, marked synthetic. */
 export function demoFeed(now: Date): FeedItem[] {
-  return DEMO_FEED.map(({ minutesAgo, ...item }) => ({
-    ...item,
-    publishedAt: new Date(now.getTime() - minutesAgo * 60_000).toISOString(),
-    synthetic: true,
-  }));
+  const listings = new Map(demoOpportunities(now).map((listing) => [listing.id, listing]));
+  return DEMO_FEED.map(({ minutesAgo, ...item }) => {
+    // Dates come from the linked listing, so the feed and Opportunities agree.
+    const deadline = item.link ? listings.get(item.link.id)?.deadline : undefined;
+    const eventDate = item.link ? demoEventDate(item.link.id, now) : undefined;
+    return {
+      ...item,
+      facts: item.facts.map((fact) => {
+        if (eventDate && DATE_FACT.test(fact)) return formatDate(eventDate);
+        if (deadline && fact.startsWith('Closes ')) return `Closes ${formatDate(deadline)}`;
+        return fact;
+      }),
+      publishedAt: new Date(now.getTime() - minutesAgo * 60_000).toISOString(),
+      synthetic: true,
+    };
+  });
 }

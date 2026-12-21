@@ -20,6 +20,7 @@ import { registerErrorHandling } from './errors';
 import { adminRoutes } from './routes/admin';
 import { discoverRoutes } from './routes/discover';
 import { feedRoutes } from './routes/feed';
+import { opportunityRoutes } from './routes/opportunities';
 import { systemRoutes } from './routes/system';
 
 export interface DatabaseHandle {
@@ -111,6 +112,7 @@ export async function buildApp({ env, database, audit, register }: BuildAppOptio
 
   await app.register(feedRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(discoverRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
+  await app.register(opportunityRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(adminRoutes, { audit, demoContent: env.DEMO_CONTENT ?? 'off' });
 
   if (register) await register(app);

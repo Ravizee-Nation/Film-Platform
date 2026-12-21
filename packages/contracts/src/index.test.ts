@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApiClient, fetchDiscoverPage, fetchFeedPage, fetchPersonProfile } from './index';
+import {
+  createApiClient,
+  fetchDiscoverPage,
+  fetchFeedPage,
+  fetchOpportunities,
+  fetchOpportunity,
+  fetchPersonProfile,
+} from './index';
 
 describe('createApiClient', () => {
   it('calls the typed health route on the given base URL', async () => {
@@ -124,5 +131,70 @@ describe('fetchDiscoverPage and fetchPersonProfile', () => {
       },
     });
     expect(await fetchPersonProfile(client, 'mem-amara')).toMatchObject({ ok: true });
+  });
+});
+
+describe('fetchOpportunities and fetchOpportunity', () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  const error = (code: string, status: number) =>
+    json({ error: { code, message: 'x', requestId: 'r' } }, status);
+  const offline = createApiClient('http://api.test', {
+    fetch: async () => {
+      throw new TypeError('offline');
+    },
+  });
+
+  it('sends the filters and returns the page', async () => {
+    const page = { items: [], total: 0, locations: ['London'], demo: true };
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        const url = new URL(request.url);
+        expect(url.pathname).toBe('/v1/opportunities');
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+          category: 'casting',
+          location: 'London',
+          paid: 'true',
+          limit: '9',
+        });
+        return json(page);
+      },
+    });
+    expect(
+      await fetchOpportunities(client, {
+        category: 'casting',
+        location: 'London',
+        paid: 'true',
+        limit: 9,
+      }),
+    ).toEqual({ ok: true, page });
+  });
+
+  it('list failures return ok: false and never throw', async () => {
+    const broken = createApiClient('http://api.test', {
+      fetch: async () => error('INTERNAL_ERROR', 500),
+    });
+    expect(await fetchOpportunities(broken)).toEqual({ ok: false });
+    expect(await fetchOpportunities(offline)).toEqual({ ok: false });
+  });
+
+  it('detail: returns the listing, and tells "not found" from "unavailable"', async () => {
+    const listing = { id: 'opp-1', title: 'A role' };
+    const found = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        expect(new URL(request.url).pathname).toBe('/v1/opportunities/opp-1');
+        return json(listing);
+      },
+    });
+    expect(await fetchOpportunity(found, 'opp-1')).toEqual({ ok: true, opportunity: listing });
+    const missing = createApiClient('http://api.test', {
+      fetch: async () => error('NOT_FOUND', 404),
+    });
+    expect(await fetchOpportunity(missing, 'x')).toEqual({ ok: false, reason: 'not_found' });
+    const broken = createApiClient('http://api.test', {
+      fetch: async () => error('INTERNAL_ERROR', 500),
+    });
+    expect(await fetchOpportunity(broken, 'x')).toEqual({ ok: false, reason: 'unavailable' });
+    expect(await fetchOpportunity(offline, 'x')).toEqual({ ok: false, reason: 'unavailable' });
   });
 });

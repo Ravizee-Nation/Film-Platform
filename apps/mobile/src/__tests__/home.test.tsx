@@ -148,7 +148,7 @@ describe('HomeScreen', () => {
     expect(await screen.findByText('Body of fresh')).toBeOnTheScreen();
   });
 
-  it('a feed link opens its section', async () => {
+  it('a feed link opens the listing it is about', async () => {
     const load = jest
       .fn<ReturnType<FeedLoader>, Parameters<FeedLoader>>()
       .mockResolvedValue(
@@ -160,7 +160,7 @@ describe('HomeScreen', () => {
       );
     await render(<HomeScreen load={load} />);
     await fireEvent.press(await screen.findByRole('button', { name: 'View casting call' }));
-    expect(mockPush).toHaveBeenCalledWith('/opportunities');
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/opportunity/[id]', params: { id: 'o1' } });
   });
 });
 

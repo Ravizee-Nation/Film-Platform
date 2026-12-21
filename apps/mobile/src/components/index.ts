@@ -9,3 +9,5 @@ export { Screen } from './Screen';
 export { SearchField } from './SearchField';
 export { LoadingState, StateMessage } from './StateViews';
 export { Heading, Text } from './Text';
+export { CheckRow, TextField, YesNoField } from './FormControls';
+export { OpportunityCard } from './OpportunityCard';

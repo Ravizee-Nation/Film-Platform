@@ -13,19 +13,19 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-10 (slice 3). Counts: Tested 10, Scaffolded 12, Designed 80, Accepted 0. Total 102.
+Last updated: 2026-12-21 (slice 4). Counts: Tested 13, Mocked 2, Scaffolded 11, Designed 76, Accepted 0. Total 102.
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
 
 ## Public
 
-| ID     | Screen                                    | Who      | Surface  | Phase | Workstream | Status   | Notes                                                                                |
-| ------ | ----------------------------------------- | -------- | -------- | ----- | ---------- | -------- | ------------------------------------------------------------------------------------ |
-| PUB-01 | Welcome and landing                       | Visitor  | App, web | 1     | 1          | Designed |                                                                                      |
-| PUB-02 | Public profile (shared link)              | Visitor  | Web, app | 4     | 1          | Tested   | Web `/people/[id]`: public items only, real 404 for unknown profiles; synthetic data |
-| PUB-03 | Public opportunity (shared link)          | Visitor  | Web, app | 7     | 1          | Designed |                                                                                      |
-| PUB-04 | Agency, policies and community guidelines | Everyone | Web      | 1     | 1          | Designed |                                                                                      |
+| ID     | Screen                                    | Who      | Surface  | Phase | Workstream | Status   | Notes                                                                                                                         |
+| ------ | ----------------------------------------- | -------- | -------- | ----- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| PUB-01 | Welcome and landing                       | Visitor  | App, web | 1     | 1          | Designed |                                                                                                                               |
+| PUB-02 | Public profile (shared link)              | Visitor  | Web, app | 4     | 1          | Tested   | Web `/people/[id]`: public items only, real 404 for unknown profiles; synthetic data                                          |
+| PUB-03 | Public opportunity (shared link)          | Visitor  | Web, app | 7     | 1          | Tested   | Web `/opportunities/[id]`: readable without an account, real 404 for unknown listings, closed listings say so; synthetic data |
+| PUB-04 | Agency, policies and community guidelines | Everyone | Web      | 1     | 1          | Designed |                                                                                                                               |
 
 ## Sign up and sign in
 
@@ -74,16 +74,16 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Opportunities
 
-| ID     | Screen                          | Who    | Surface  | Phase | Workstream | Status     | Notes             |
-| ------ | ------------------------------- | ------ | -------- | ----- | ---------- | ---------- | ----------------- |
-| OPP-01 | Opportunities                   | Member | App, web | 7     | 3          | Scaffolded | Empty-state shell |
-| OPP-02 | Opportunity detail              | Member | App, web | 7     | 3          | Designed   |                   |
-| OPP-03 | Apply and submit                | Member | App, web | 7     | 3          | Designed   |                   |
-| OPP-04 | Submission confirmed            | Member | App, web | 7     | 3          | Designed   |                   |
-| OPP-05 | Saved opportunities             | Member | App, web | 7     | 3          | Designed   |                   |
-| OPP-06 | My applications tracker         | Member | App, web | 7     | 3          | Designed   |                   |
-| OPP-07 | Application detail and timeline | Member | App, web | 7     | 3          | Designed   |                   |
-| OPP-08 | Events and RSVP                 | Member | App, web | 7     | 3          | Designed   |                   |
+| ID     | Screen                          | Who    | Surface  | Phase | Workstream | Status   | Notes                                                                                                                                                                                   |
+| ------ | ------------------------------- | ------ | -------- | ----- | ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OPP-01 | Opportunities                   | Member | App, web | 7     | 3          | Tested   | Functional on web and mobile against `GET /v1/opportunities`: type, discipline, location and paid filters, search, paging; synthetic data                                               |
+| OPP-02 | Opportunity detail              | Member | App, web | 7     | 3          | Tested   | Functional on web and mobile against `GET /v1/opportunities/:id`: requirements, eligibility, materials, rights notice, closed and not-found states                                      |
+| OPP-03 | Apply and submit                | Member | App, web | 7     | 3          | Mocked   | Draft only, held on the device (browser storage on web, memory on mobile). Validation, error and complete states tested. Nothing is sent: sending needs accounts (D7) and media storage |
+| OPP-04 | Submission confirmed            | Member | App, web | 7     | 3          | Designed |                                                                                                                                                                                         |
+| OPP-05 | Saved opportunities             | Member | App, web | 7     | 3          | Designed |                                                                                                                                                                                         |
+| OPP-06 | My applications tracker         | Member | App, web | 7     | 3          | Designed |                                                                                                                                                                                         |
+| OPP-07 | Application detail and timeline | Member | App, web | 7     | 3          | Designed |                                                                                                                                                                                         |
+| OPP-08 | Events and RSVP                 | Member | App, web | 7     | 3          | Mocked   | Events are listed and readable from the API; the request for a place is a local draft only. No calendar or attendee list yet                                                            |
 
 ## Messages
 

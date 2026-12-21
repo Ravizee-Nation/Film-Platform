@@ -13,6 +13,7 @@ import {
 } from '@film/domain';
 import { z } from 'zod';
 import { DEMO_ORGANIZATIONS, DEMO_PEOPLE, DEMO_PROJECTS } from '../demo/directory';
+import { openOpportunityCount } from '../demo/opportunities';
 import { withErrorResponses } from '../schemas';
 
 export interface DiscoverRouteOptions {
@@ -97,7 +98,11 @@ function search(query: DiscoverQuery): { items: DiscoverItem[]; locations: strin
     (organization) =>
       sameLocation(organization.location) &&
       matches([organization.name, organization.kind, organization.about], query.q),
-  );
+  ).map((organization) => ({
+    ...organization,
+    // Counted from the listings themselves, so the two screens cannot disagree.
+    openOpportunities: openOpportunityCount(organization.id),
+  }));
   return {
     items,
     locations: [...new Set(DEMO_ORGANIZATIONS.map((organization) => organization.location))].sort(),

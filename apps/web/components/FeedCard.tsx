@@ -2,14 +2,20 @@ import type { FeedItem } from '@film/contracts';
 import { feedKindLabels, formatDuration, formatRelativeTime, initials } from '@film/domain';
 import Link from 'next/link';
 
-/** Where a feed link leads until its own detail screen exists. */
-const linkPaths: Record<NonNullable<FeedItem['link']>['type'], string> = {
-  opportunity: '/opportunities',
-  event: '/opportunities',
-  project: '/discover?type=projects',
-  organization: '/discover?type=organizations',
-  resource: '/discover',
-};
+/** Where a feed link leads. Listings have their own page; the rest open their section for now. */
+function linkPath(link: NonNullable<FeedItem['link']>): string {
+  switch (link.type) {
+    case 'opportunity':
+    case 'event':
+      return `/opportunities/${link.id}`;
+    case 'project':
+      return '/discover?type=projects';
+    case 'organization':
+      return '/discover?type=organizations';
+    case 'resource':
+      return '/discover';
+  }
+}
 
 const mediaLabels = {
   image: 'Image',
@@ -74,7 +80,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: Date }) {
           {item.stats.applause} applause · {item.stats.comments} comments
         </span>
         {item.link ? (
-          <Link className="button button--secondary" href={linkPaths[item.link.type]}>
+          <Link className="button button--secondary" href={linkPath(item.link)}>
             {item.link.label}
           </Link>
         ) : null}
