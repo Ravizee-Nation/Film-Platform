@@ -8,14 +8,13 @@ import { Button, Chip, FeedCard, LoadingState, StateMessage, Text } from '../com
 import { loadFeedPage, type FeedLoader } from '../feed';
 import { usePalette } from '../theme';
 
-/** Where a feed link leads until its own detail screen exists. */
-const linkRoutes: Record<NonNullable<FeedItem['link']>['type'], Href> = {
-  opportunity: '/opportunities',
-  event: '/opportunities',
-  project: '/discover',
-  organization: '/discover',
-  resource: '/discover',
-};
+/** Where a feed link leads. Listings have their own screen; the rest open their section for now. */
+function linkRoute(link: NonNullable<FeedItem['link']>): Href {
+  if (link.type === 'opportunity' || link.type === 'event') {
+    return { pathname: '/opportunity/[id]', params: { id: link.id } };
+  }
+  return '/discover';
+}
 
 /**
  * Home: the feed with filter chips, pull to refresh, load-on-scroll and every
@@ -163,7 +162,7 @@ export function HomeScreen({ load = loadFeedPage }: { load?: FeedLoader }) {
       data={state.status === 'ready' ? state.items : []}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
-        <FeedCard item={item} now={now} onOpenLink={(link) => router.push(linkRoutes[link.type])} />
+        <FeedCard item={item} now={now} onOpenLink={(link) => router.push(linkRoute(link))} />
       )}
       ItemSeparatorComponent={Separator}
       ListHeaderComponent={header}

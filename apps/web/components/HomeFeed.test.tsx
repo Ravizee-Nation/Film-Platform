@@ -63,7 +63,7 @@ describe('HomeFeed', () => {
     );
     expect(within(articles[0]!).getByRole('link', { name: 'View casting call' })).toHaveAttribute(
       'href',
-      '/opportunities',
+      '/opportunities/o1',
     );
     expect(within(articles[1]!).getByText('3h')).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent(/fictional/);

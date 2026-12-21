@@ -94,6 +94,18 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Admin app (`apps/admin`): overview, verification, audit                     | Prototype | Browser-tested with accessibility scans                                           |
 | Admin app: 13 other modules                                                 | Scaffold  | Planned-state pages, permission-aware                                             |
 
+## Slice 4: Opportunities (2026-12-21)
+
+| Component                                                                  | Label     | Notes                                                                                             |
+| -------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------- |
+| Opportunities contract and deadline rules (`packages/domain`)              | Complete  | 9 kinds, 6 categories, pay types, status and deadline wording shared by every client; tested      |
+| Application draft rules (`packages/domain/src/application-draft.ts`)       | Complete  | Pure validation shared by web and mobile; becomes the server's rules when sending is built        |
+| `GET /v1/opportunities`, `GET /v1/opportunities/:id`                       | Prototype | Filters, search, paging, urgency order; synthetic listings behind `DEMO_CONTENT`                  |
+| Web: list, listing, application draft                                      | Prototype | Browser-tested with accessibility scans in light and dark mode, phone width and 320px             |
+| Mobile: list, listing, application draft                                   | Prototype | Component-tested; not yet run on a phone or simulator                                             |
+| Sending an application, attachments, saved listings, tracker, RSVP records | Planned   | Need member accounts (D7), media storage and the organization model; not represented as available |
+| Draft storage                                                              | Mock      | Browser storage on web, memory on mobile; nothing leaves the device                               |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

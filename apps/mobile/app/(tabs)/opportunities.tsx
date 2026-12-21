@@ -1,5 +1,5 @@
-import { SectionScreen } from '../../src/screens/SectionScreen';
+import { OpportunitiesScreen } from '../../src/screens/OpportunitiesScreen';
 
 export default function OpportunitiesTab() {
-  return <SectionScreen section="opportunities" />;
+  return <OpportunitiesScreen />;
 }

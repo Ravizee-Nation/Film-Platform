@@ -1027,6 +1027,413 @@
         },
         "required": ["queues", "demo"]
       },
+      "OpportunitySummaryInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "casting_call",
+              "audition",
+              "gig",
+              "crew_job",
+              "collaboration",
+              "studio_request",
+              "competition",
+              "programme",
+              "event"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "workMode": {
+            "type": "string",
+            "enum": ["on_site", "remote", "hybrid"]
+          },
+          "compensation": {
+            "type": "string",
+            "enum": ["paid", "expenses", "unpaid", "prize", "free"]
+          },
+          "compensationNote": {
+            "type": "string"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "closing_soon", "closed"]
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "organization",
+          "summary",
+          "location",
+          "workMode",
+          "compensation",
+          "disciplines",
+          "status",
+          "postedAt",
+          "synthetic"
+        ]
+      },
+      "OpportunityDetailInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "casting_call",
+              "audition",
+              "gig",
+              "crew_job",
+              "collaboration",
+              "studio_request",
+              "competition",
+              "programme",
+              "event"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "workMode": {
+            "type": "string",
+            "enum": ["on_site", "remote", "hybrid"]
+          },
+          "compensation": {
+            "type": "string",
+            "enum": ["paid", "expenses", "unpaid", "prize", "free"]
+          },
+          "compensationNote": {
+            "type": "string"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "closing_soon", "closed"]
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "items": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["heading", "items"]
+            }
+          },
+          "eligibility": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dates": {
+            "type": "string"
+          },
+          "applyMode": {
+            "type": "string",
+            "enum": ["application", "rsvp"]
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "headshot",
+                    "showreel",
+                    "self_tape",
+                    "audio",
+                    "resume",
+                    "script",
+                    "pitch_deck",
+                    "portfolio"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "originalWork": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["key", "kind", "label", "required", "originalWork"]
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["text", "long_text", "yes_no"]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "maxLength": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 2000
+                },
+                "help": {
+                  "type": "string"
+                }
+              },
+              "required": ["key", "label", "type", "required", "maxLength"]
+            }
+          },
+          "reviewedBy": {
+            "type": "string"
+          },
+          "rightsNotice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "organization",
+          "summary",
+          "location",
+          "workMode",
+          "compensation",
+          "disciplines",
+          "status",
+          "postedAt",
+          "synthetic",
+          "description",
+          "sections",
+          "eligibility",
+          "dates",
+          "applyMode",
+          "materials",
+          "questions",
+          "reviewedBy",
+          "rightsNotice"
+        ]
+      },
+      "OpportunityListInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpportunitySummaryInput"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["items", "total", "locations", "demo"]
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -2077,6 +2484,421 @@
         },
         "required": ["queues", "demo"],
         "additionalProperties": false
+      },
+      "OpportunitySummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "casting_call",
+              "audition",
+              "gig",
+              "crew_job",
+              "collaboration",
+              "studio_request",
+              "competition",
+              "programme",
+              "event"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"],
+            "additionalProperties": false
+          },
+          "summary": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "workMode": {
+            "type": "string",
+            "enum": ["on_site", "remote", "hybrid"]
+          },
+          "compensation": {
+            "type": "string",
+            "enum": ["paid", "expenses", "unpaid", "prize", "free"]
+          },
+          "compensationNote": {
+            "type": "string"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "closing_soon", "closed"]
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "organization",
+          "summary",
+          "location",
+          "workMode",
+          "compensation",
+          "disciplines",
+          "status",
+          "postedAt",
+          "synthetic"
+        ],
+        "additionalProperties": false
+      },
+      "OpportunityDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "casting_call",
+              "audition",
+              "gig",
+              "crew_job",
+              "collaboration",
+              "studio_request",
+              "competition",
+              "programme",
+              "event"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"],
+            "additionalProperties": false
+          },
+          "summary": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "workMode": {
+            "type": "string",
+            "enum": ["on_site", "remote", "hybrid"]
+          },
+          "compensation": {
+            "type": "string",
+            "enum": ["paid", "expenses", "unpaid", "prize", "free"]
+          },
+          "compensationNote": {
+            "type": "string"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "closing_soon", "closed"]
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "items": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["heading", "items"],
+              "additionalProperties": false
+            }
+          },
+          "eligibility": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dates": {
+            "type": "string"
+          },
+          "applyMode": {
+            "type": "string",
+            "enum": ["application", "rsvp"]
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "headshot",
+                    "showreel",
+                    "self_tape",
+                    "audio",
+                    "resume",
+                    "script",
+                    "pitch_deck",
+                    "portfolio"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "originalWork": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["key", "kind", "label", "required", "originalWork"],
+              "additionalProperties": false
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["text", "long_text", "yes_no"]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "maxLength": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 2000
+                },
+                "help": {
+                  "type": "string"
+                }
+              },
+              "required": ["key", "label", "type", "required", "maxLength"],
+              "additionalProperties": false
+            }
+          },
+          "reviewedBy": {
+            "type": "string"
+          },
+          "rightsNotice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "organization",
+          "summary",
+          "location",
+          "workMode",
+          "compensation",
+          "disciplines",
+          "status",
+          "postedAt",
+          "synthetic",
+          "description",
+          "sections",
+          "eligibility",
+          "dates",
+          "applyMode",
+          "materials",
+          "questions",
+          "reviewedBy",
+          "rightsNotice"
+        ],
+        "additionalProperties": false
+      },
+      "OpportunityList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpportunitySummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["items", "total", "locations", "demo"],
+        "additionalProperties": false
       }
     }
   },
@@ -2419,6 +3241,172 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PersonProfile"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/opportunities": {
+      "get": {
+        "operationId": "listOpportunities",
+        "summary": "Browse opportunities, soonest deadline first. Synthetic while DEMO_CONTENT is on.",
+        "tags": ["opportunities"],
+        "parameters": [
+          {
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": [
+                "all",
+                "casting",
+                "jobs",
+                "collaborations",
+                "submissions",
+                "programmes",
+                "events"
+              ]
+            },
+            "in": "query",
+            "name": "category",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["performance", "music", "writing", "directing", "crew", "business"]
+            },
+            "in": "query",
+            "name": "group",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "in": "query",
+            "name": "location",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            },
+            "in": "query",
+            "name": "paid",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 12,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpportunityList"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/opportunities/{id}": {
+      "get": {
+        "operationId": "getOpportunity",
+        "summary": "One listing with its requirements and application form. Closed listings stay readable.",
+        "tags": ["opportunities"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpportunityDetail"
                 }
               }
             }

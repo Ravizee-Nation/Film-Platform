@@ -696,3 +696,125 @@ thead th {
 .feed-card__author a {
   color: var(--color-text);
 }
+
+/* Opportunities and the application draft */
+.pill--closing_soon {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.pill--open {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.pill--closed {
+  color: var(--color-text-muted);
+}
+
+.result-card .facts {
+  margin: 0;
+}
+
+.profile h3 {
+  margin: var(--space-sm) 0 0;
+  font-size: 16px;
+}
+
+.profile ul:not(.facts):not(.portfolio) {
+  margin: var(--space-xs) 0 0;
+  padding-left: var(--space-lg);
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+}
+
+fieldset.card > legend,
+.choice > legend {
+  font-weight: 600;
+  padding: 0;
+}
+
+fieldset.card > legend {
+  float: left;
+  width: 100%;
+  font-size: 20px;
+}
+
+fieldset.card > legend + * {
+  clear: both;
+}
+
+.choice {
+  border: 0;
+  padding: 0;
+}
+
+.choice__options {
+  display: flex;
+  gap: var(--space-lg);
+}
+
+textarea.input {
+  padding: var(--space-sm) var(--space-md);
+  width: 100%;
+  resize: vertical;
+}
+
+.field > input.input {
+  width: 100%;
+}
+
+.card.field {
+  font-size: 16px;
+}
+
+.counter {
+  margin: 0;
+  font-weight: 400;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+  border-width: 2px;
+}
+
+.error-summary {
+  border-color: var(--color-danger);
+  border-width: 2px;
+}
+
+.error-summary h2,
+.error-summary ul {
+  margin: 0;
+}
+
+.error-summary ul {
+  padding-left: var(--space-lg);
+}
+
+.error-summary a {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.state-message--success {
+  border-color: var(--color-success);
+  border-width: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}

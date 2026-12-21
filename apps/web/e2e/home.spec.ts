@@ -66,10 +66,13 @@ test('filtering the feed and loading more', async ({ page }) => {
   await expect(page.getByText("You're all caught up.")).toBeVisible();
 });
 
-test('a feed link leads to its section, and the bell opens Notifications', async ({ page }) => {
+test('a feed link opens the listing it is about, and the bell opens Notifications', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'View casting call' }).first().click();
-  await expect(page).toHaveURL('/opportunities');
+  await expect(page).toHaveURL('/opportunities/opp-salt-road-mara');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Mara');
   await page.getByRole('link', { name: 'Notifications' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Notifications' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'No notifications yet' })).toBeVisible();
