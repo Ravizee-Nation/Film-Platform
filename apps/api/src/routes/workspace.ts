@@ -4,6 +4,8 @@ import {
   applicantDetailSchema,
   buildError,
   membershipsResponseSchema,
+  shortlistDetailSchema,
+  shortlistsResponseSchema,
   workspaceQuerySchema,
   workspaceSchema,
 } from '@film/domain';
@@ -13,6 +15,8 @@ import {
   demoApplicantBoard,
   demoApplicantDetail,
   demoMemberships,
+  demoShortlist,
+  demoShortlists,
   demoWorkspace,
 } from '../demo/workspace';
 import { withErrorResponses } from '../schemas';
@@ -148,6 +152,60 @@ export const workspaceRoutes: FastifyPluginAsyncZod<WorkspaceRouteOptions> = asy
           .send(buildError('NOT_FOUND', 'That application does not exist.', request.id));
       }
       return detail;
+    },
+  );
+
+  app.get(
+    '/v1/workspace/sample/:organizationId/shortlists',
+    {
+      config: { access: 'public' },
+      schema: {
+        operationId: 'getSampleShortlists',
+        tags: ['workspace'],
+        summary: 'One fictional organization’s shortlists. Demonstration content only.',
+        params: z.object({ organizationId: id }),
+        querystring: workspaceQuerySchema,
+        response: withErrorResponses({ 200: shortlistsResponseSchema }),
+      },
+    },
+    async (request, reply) => {
+      const shortlists = off
+        ? undefined
+        : demoShortlists(request.params.organizationId, request.query.as, now());
+      if (!shortlists) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'That workspace does not exist.', request.id));
+      }
+      return shortlists;
+    },
+  );
+
+  app.get(
+    '/v1/workspace/sample/:organizationId/shortlists/:shortlistId',
+    {
+      config: { access: 'public' },
+      schema: {
+        operationId: 'getSampleShortlist',
+        tags: ['workspace'],
+        summary: 'One fictional shortlist and the people on it. Demonstration content only.',
+        params: z.object({ organizationId: id, shortlistId: z.string().min(1).max(96) }),
+        querystring: workspaceQuerySchema,
+        response: withErrorResponses({ 200: shortlistDetailSchema }),
+      },
+    },
+    async (request, reply) => {
+      const { organizationId, shortlistId } = request.params;
+      const shortlist = off
+        ? undefined
+        : demoShortlist(organizationId, shortlistId, request.query.as, now());
+      if (!shortlist) {
+        // One answer for no seat, an unknown list and another organization's list.
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'That shortlist does not exist.', request.id));
+      }
+      return shortlist;
     },
   );
 };

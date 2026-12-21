@@ -2,6 +2,8 @@ import {
   fetchSampleApplicant,
   fetchSampleApplicants,
   fetchSampleMemberships,
+  fetchSampleShortlist,
+  fetchSampleShortlists,
   fetchSampleWorkspace,
   type WorkspaceSeatRole,
 } from '@film/contracts';
@@ -28,4 +30,12 @@ export const loadApplicant = cache(
       applicantId,
       timeout(),
     ),
+);
+
+export const loadShortlists = cache((organizationId: string, as?: WorkspaceSeatRole) =>
+  fetchSampleShortlists(serverApiClient(), organizationId, as, timeout()),
+);
+export const loadShortlist = cache(
+  (organizationId: string, shortlistId: string, as?: WorkspaceSeatRole) =>
+    fetchSampleShortlist(serverApiClient(), organizationId, shortlistId, as, timeout()),
 );

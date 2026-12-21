@@ -1,5 +1,6 @@
 import type { Workspace } from '@film/contracts';
 import {
+  aSeat,
   formatDate,
   formatDeadline,
   formatRelativeTime,
@@ -38,7 +39,7 @@ export function Restricted({ workspace, what }: { workspace: Workspace; what: st
   return (
     <StateMessage
       title={`Your seat cannot see ${what}`}
-      body={`A ${seatRoleLabel(workspace.viewingAs)} seat does not include ${what}. Ask an Admin or Owner of ${workspace.organization.name} if you need it.`}
+      body={`${aSeat(workspace.viewingAs)} does not include ${what}. Ask an Admin or Owner of ${workspace.organization.name} if you need it.`}
       action={
         <Link
           className="button button--secondary"

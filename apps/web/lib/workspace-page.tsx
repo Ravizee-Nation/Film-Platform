@@ -61,7 +61,9 @@ export async function WorkspacePage({
     );
   }
   const { workspace } = result;
-  const body: Record<WorkspaceSectionKey, React.ReactNode> = {
+  // Shortlists and talent search have pages of their own.
+  if (section === 'shortlists' || section === 'talent') notFound();
+  const body: Record<Exclude<WorkspaceSectionKey, 'shortlists' | 'talent'>, React.ReactNode> = {
     dashboard: <Dashboard workspace={workspace} />,
     listings: <Listings workspace={workspace} now={new Date()} />,
     profile: <OrganizationProfile workspace={workspace} />,

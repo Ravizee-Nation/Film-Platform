@@ -284,4 +284,46 @@ export async function fetchSampleApplicant(
   }
 }
 
+export type Shortlists = ApiSchemas['Shortlists'];
+export type Shortlist = ApiSchemas['Shortlist'];
+export type SampleShortlistsResult = { ok: true; page: Shortlists } | Missing;
+export type SampleShortlistResult = { ok: true; detail: Shortlist } | Missing;
+
+/** Loads one fictional organization's shortlists. Never throws. */
+export async function fetchSampleShortlists(
+  client: ApiClient,
+  organizationId: string,
+  as?: WorkspaceSeatRole,
+  signal?: AbortSignal,
+): Promise<SampleShortlistsResult> {
+  try {
+    const { data, response } = await client.GET(
+      '/v1/workspace/sample/{organizationId}/shortlists',
+      { params: { path: { organizationId }, query: as ? { as } : {} }, signal },
+    );
+    return data ? { ok: true, page: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Loads one fictional shortlist and the people on it. Never throws. */
+export async function fetchSampleShortlist(
+  client: ApiClient,
+  organizationId: string,
+  shortlistId: string,
+  as?: WorkspaceSeatRole,
+  signal?: AbortSignal,
+): Promise<SampleShortlistResult> {
+  try {
+    const { data, response } = await client.GET(
+      '/v1/workspace/sample/{organizationId}/shortlists/{shortlistId}',
+      { params: { path: { organizationId, shortlistId }, query: as ? { as } : {} }, signal },
+    );
+    return data ? { ok: true, detail: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export * from './admin';

@@ -276,6 +276,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/workspace/sample/{organizationId}/shortlists': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One fictional organization’s shortlists. Demonstration content only. */
+    get: operations['getSampleShortlists'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/workspace/sample/{organizationId}/shortlists/{shortlistId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One fictional shortlist and the people on it. Demonstration content only. */
+    get: operations['getSampleShortlist'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/v1/me': {
     parameters: {
       query?: never;
@@ -1229,6 +1263,7 @@ export interface components {
         | 'applicants.read'
         | 'applicants.decide'
         | 'candidates.message'
+        | 'talent.search'
         | 'reports.read'
         | 'plan.manage'
       )[];
@@ -1314,6 +1349,7 @@ export interface components {
         | 'applicants.read'
         | 'applicants.decide'
         | 'candidates.message'
+        | 'talent.search'
         | 'reports.read'
         | 'plan.manage'
       )[];
@@ -1379,6 +1415,7 @@ export interface components {
         | 'applicants.read'
         | 'applicants.decide'
         | 'candidates.message'
+        | 'talent.search'
         | 'reports.read'
         | 'plan.manage'
       )[];
@@ -1445,6 +1482,119 @@ export interface components {
         /** Format: date-time */
         at: string;
         body: string;
+      }[];
+    };
+    ShortlistsInput: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'talent.search'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      /** @constant */
+      synthetic: true;
+      shortlists: {
+        id: string;
+        name: string;
+        /** @enum {string} */
+        kind: 'listing' | 'pool';
+        listing: {
+          id: string;
+          title: string;
+        } | null;
+        entries: number;
+        profileIds: string[];
+        createdBy: string;
+        /** Format: date-time */
+        updatedAt: string;
+      }[];
+    };
+    ShortlistInput: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'talent.search'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      /** @constant */
+      synthetic: true;
+      shortlist: {
+        id: string;
+        name: string;
+        /** @enum {string} */
+        kind: 'listing' | 'pool';
+        listing: {
+          id: string;
+          title: string;
+        } | null;
+        entries: number;
+        profileIds: string[];
+        createdBy: string;
+        /** Format: date-time */
+        updatedAt: string;
+      };
+      entries: {
+        id: string;
+        name: string;
+        headline: string;
+        location: string;
+        profileId: string | null;
+        application: {
+          listingId: string;
+          applicantId: string;
+        } | null;
+        addedBy: string;
+        /** Format: date-time */
+        addedAt: string;
+        notes: number;
       }[];
     };
     HealthResponse: {
@@ -2311,6 +2461,7 @@ export interface components {
         | 'applicants.read'
         | 'applicants.decide'
         | 'candidates.message'
+        | 'talent.search'
         | 'reports.read'
         | 'plan.manage'
       )[];
@@ -2396,6 +2547,7 @@ export interface components {
         | 'applicants.read'
         | 'applicants.decide'
         | 'candidates.message'
+        | 'talent.search'
         | 'reports.read'
         | 'plan.manage'
       )[];
@@ -2461,6 +2613,7 @@ export interface components {
         | 'applicants.read'
         | 'applicants.decide'
         | 'candidates.message'
+        | 'talent.search'
         | 'reports.read'
         | 'plan.manage'
       )[];
@@ -2527,6 +2680,119 @@ export interface components {
         /** Format: date-time */
         at: string;
         body: string;
+      }[];
+    };
+    Shortlists: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'talent.search'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      /** @constant */
+      synthetic: true;
+      shortlists: {
+        id: string;
+        name: string;
+        /** @enum {string} */
+        kind: 'listing' | 'pool';
+        listing: {
+          id: string;
+          title: string;
+        } | null;
+        entries: number;
+        profileIds: string[];
+        createdBy: string;
+        /** Format: date-time */
+        updatedAt: string;
+      }[];
+    };
+    Shortlist: {
+      viewer: {
+        name: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      /** @enum {string} */
+      seat: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      /** @enum {string} */
+      viewingAs: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      permissions: (
+        | 'dashboard.read'
+        | 'profile.read'
+        | 'profile.edit'
+        | 'verification.read'
+        | 'verification.submit'
+        | 'team.read'
+        | 'team.manage'
+        | 'listings.read'
+        | 'listings.edit'
+        | 'listings.publish'
+        | 'applicants.read'
+        | 'applicants.decide'
+        | 'candidates.message'
+        | 'talent.search'
+        | 'reports.read'
+        | 'plan.manage'
+      )[];
+      /** @constant */
+      synthetic: true;
+      shortlist: {
+        id: string;
+        name: string;
+        /** @enum {string} */
+        kind: 'listing' | 'pool';
+        listing: {
+          id: string;
+          title: string;
+        } | null;
+        entries: number;
+        profileIds: string[];
+        createdBy: string;
+        /** Format: date-time */
+        updatedAt: string;
+      };
+      entries: {
+        id: string;
+        name: string;
+        headline: string;
+        location: string;
+        profileId: string | null;
+        application: {
+          listingId: string;
+          applicantId: string;
+        } | null;
+        addedBy: string;
+        /** Format: date-time */
+        addedAt: string;
+        notes: number;
       }[];
     };
   };
@@ -3176,6 +3442,91 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ApplicantDetail'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleShortlists: {
+    parameters: {
+      query?: {
+        as?: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      };
+      header?: never;
+      path: {
+        organizationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Shortlists'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleShortlist: {
+    parameters: {
+      query?: {
+        as?: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+      };
+      header?: never;
+      path: {
+        organizationId: string;
+        shortlistId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Shortlist'];
         };
       };
       /** @description Default Response */

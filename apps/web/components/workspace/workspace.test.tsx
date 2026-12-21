@@ -131,6 +131,7 @@ describe('WorkspaceShell', () => {
     expect(sections.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Dashboard',
       'Listings',
+      'Shortlists',
       'Organization profile',
     ]);
     expect(sections.getByRole('link', { name: 'Listings' })).toHaveAttribute(

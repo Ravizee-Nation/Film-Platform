@@ -4,7 +4,7 @@ import {
   listingStateSchema,
   seatCan,
   seatPermissionSchema,
-  seatRoleLabel,
+  aSeat,
   seatRoleSchema,
   type SeatRole,
 } from './workspace';
@@ -140,17 +140,16 @@ export interface ApplicantRuling {
 export function applicantRuling(role: SeatRole): ApplicantRuling {
   const canDecide = seatCan(role, 'applicants.decide');
   const canMessage = seatCan(role, 'candidates.message');
-  const label = seatRoleLabel(role);
   if (canDecide && canMessage) {
     return {
       canDecide,
       canMessage,
-      note: `A ${label} seat may shortlist, decline and message applicants.`,
+      note: `${aSeat(role)} may shortlist, decline and message applicants.`,
     };
   }
   return {
     canDecide,
     canMessage,
-    note: `A ${label} seat reads applications and adds notes for the team. A Recruiter, Admin or Owner decides and contacts applicants.`,
+    note: `${aSeat(role)} reads applications and adds notes for the team. A Recruiter, Admin or Owner decides and contacts applicants.`,
   };
 }

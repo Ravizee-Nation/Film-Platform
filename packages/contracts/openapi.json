@@ -2140,6 +2140,7 @@
                 "applicants.read",
                 "applicants.decide",
                 "candidates.message",
+                "talent.search",
                 "reports.read",
                 "plan.manage"
               ]
@@ -2386,6 +2387,7 @@
                 "applicants.read",
                 "applicants.decide",
                 "candidates.message",
+                "talent.search",
                 "reports.read",
                 "plan.manage"
               ]
@@ -2547,6 +2549,7 @@
                 "applicants.read",
                 "applicants.decide",
                 "candidates.message",
+                "talent.search",
                 "reports.read",
                 "plan.manage"
               ]
@@ -2734,6 +2737,356 @@
           "note",
           "rightsNotice",
           "teamNotes"
+        ]
+      },
+      "ShortlistsInput": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"]
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"]
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "talent.search",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "shortlists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["listing", "pool"]
+                },
+                "listing": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "title"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "entries": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "profileIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "createdBy": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "listing",
+                "entries",
+                "profileIds",
+                "createdBy",
+                "updatedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "synthetic",
+          "shortlists"
+        ]
+      },
+      "ShortlistInput": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"]
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"]
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "talent.search",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "shortlist": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": ["listing", "pool"]
+              },
+              "listing": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["id", "title"]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "entries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "profileIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "createdBy": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "listing",
+              "entries",
+              "profileIds",
+              "createdBy",
+              "updatedAt"
+            ]
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "profileId": {
+                  "type": ["string", "null"]
+                },
+                "application": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "listingId": {
+                          "type": "string"
+                        },
+                        "applicantId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["listingId", "applicantId"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "addedBy": {
+                  "type": "string"
+                },
+                "addedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "notes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "headline",
+                "location",
+                "profileId",
+                "application",
+                "addedBy",
+                "addedAt",
+                "notes"
+              ]
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "synthetic",
+          "shortlist",
+          "entries"
         ]
       },
       "HealthResponse": {
@@ -4934,6 +5287,7 @@
                 "applicants.read",
                 "applicants.decide",
                 "candidates.message",
+                "talent.search",
                 "reports.read",
                 "plan.manage"
               ]
@@ -5189,6 +5543,7 @@
                 "applicants.read",
                 "applicants.decide",
                 "candidates.message",
+                "talent.search",
                 "reports.read",
                 "plan.manage"
               ]
@@ -5355,6 +5710,7 @@
                 "applicants.read",
                 "applicants.decide",
                 "candidates.message",
+                "talent.search",
                 "reports.read",
                 "plan.manage"
               ]
@@ -5547,6 +5903,368 @@
           "note",
           "rightsNotice",
           "teamNotes"
+        ],
+        "additionalProperties": false
+      },
+      "Shortlists": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"],
+            "additionalProperties": false
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "talent.search",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "shortlists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["listing", "pool"]
+                },
+                "listing": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "title"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "entries": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "profileIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "createdBy": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "listing",
+                "entries",
+                "profileIds",
+                "createdBy",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "synthetic",
+          "shortlists"
+        ],
+        "additionalProperties": false
+      },
+      "Shortlist": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"],
+            "additionalProperties": false
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "talent.search",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "shortlist": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": ["listing", "pool"]
+              },
+              "listing": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["id", "title"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "entries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "profileIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "createdBy": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "listing",
+              "entries",
+              "profileIds",
+              "createdBy",
+              "updatedAt"
+            ],
+            "additionalProperties": false
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "profileId": {
+                  "type": ["string", "null"]
+                },
+                "application": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "listingId": {
+                          "type": "string"
+                        },
+                        "applicantId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["listingId", "applicantId"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "addedBy": {
+                  "type": "string"
+                },
+                "addedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "notes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "headline",
+                "location",
+                "profileId",
+                "application",
+                "addedBy",
+                "addedAt",
+                "notes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "synthetic",
+          "shortlist",
+          "entries"
         ],
         "additionalProperties": false
       }
@@ -6474,6 +7192,136 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApplicantDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspace/sample/{organizationId}/shortlists": {
+      "get": {
+        "operationId": "getSampleShortlists",
+        "summary": "One fictional organization’s shortlists. Demonstration content only.",
+        "tags": ["workspace"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["owner", "admin", "recruiter", "reviewer"]
+            },
+            "in": "query",
+            "name": "as",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shortlists"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspace/sample/{organizationId}/shortlists/{shortlistId}": {
+      "get": {
+        "operationId": "getSampleShortlist",
+        "summary": "One fictional shortlist and the people on it. Demonstration content only.",
+        "tags": ["workspace"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["owner", "admin", "recruiter", "reviewer"]
+            },
+            "in": "query",
+            "name": "as",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96
+            },
+            "in": "path",
+            "name": "shortlistId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shortlist"
                 }
               }
             }

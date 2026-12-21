@@ -55,6 +55,7 @@ export const seatPermissions = [
   'applicants.read',
   'applicants.decide',
   'candidates.message',
+  'talent.search',
   'reports.read',
   'plan.manage',
 ] as const;
@@ -76,6 +77,7 @@ export const seatRolePermissions: Record<SeatRole, readonly SeatPermission[]> = 
     'applicants.read',
     'applicants.decide',
     'candidates.message',
+    'talent.search',
   ],
   reviewer: ['dashboard.read', 'profile.read', 'listings.read', 'applicants.read'],
 };
@@ -88,6 +90,8 @@ export function seatCan(role: SeatRole, permission: SeatPermission): boolean {
 export const workspaceSections = [
   { key: 'dashboard', label: 'Dashboard', permission: 'dashboard.read' },
   { key: 'listings', label: 'Listings', permission: 'listings.read' },
+  { key: 'shortlists', label: 'Shortlists', permission: 'applicants.read' },
+  { key: 'talent', label: 'Talent search', permission: 'talent.search' },
   { key: 'profile', label: 'Organization profile', permission: 'profile.read' },
   { key: 'verification', label: 'Verification', permission: 'verification.read' },
   { key: 'team', label: 'Team and seats', permission: 'team.read' },
@@ -302,4 +306,10 @@ export function summarizeWorkspace(listings: readonly WorkspaceListing[]): Works
 export function seatUsage(team: { seats: readonly unknown[]; seatLimit: number }) {
   const used = team.seats.length;
   return { used, limit: team.seatLimit, remaining: Math.max(0, team.seatLimit - used) };
+}
+
+/** "An Admin seat", "A Recruiter seat": the seat named with the right article. */
+export function aSeat(role: SeatRole): string {
+  const label = seatRoleLabel(role);
+  return `${/^[AEIOU]/.test(label) ? 'An' : 'A'} ${label} seat`;
 }

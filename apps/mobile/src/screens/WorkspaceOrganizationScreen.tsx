@@ -40,6 +40,7 @@ export function WorkspaceOrganizationScreen({
   onBack,
   onOpenOpportunity,
   onOpenApplicants,
+  onOpenShortlists,
 }: {
   id: string;
   load?: WorkspaceLoader;
@@ -47,6 +48,8 @@ export function WorkspaceOrganizationScreen({
   onOpenOpportunity: (opportunityId: string) => void;
   /** Opens a listing's applicants, as the seat this screen is showing. */
   onOpenApplicants: (listingId: string, as: SeatRole | undefined) => void;
+  /** Opens the organization's shortlists, as the seat this screen is showing. */
+  onOpenShortlists: (as: SeatRole | undefined) => void;
 }) {
   // Undefined means the seat the person really holds.
   const [as, setAs] = useState<SeatRole | undefined>(undefined);
@@ -175,8 +178,9 @@ export function WorkspaceOrganizationScreen({
           );
         })
       )}
+      <Button variant="secondary" label="Shortlists" onPress={() => onOpenShortlists(as)} />
       <Text variant="small" muted>
-        Team seats and the organization profile are managed on the web.
+        Talent search, team seats and the organization profile are managed on the web.
       </Text>
 
       <Heading level="heading">See this workspace as another seat</Heading>
