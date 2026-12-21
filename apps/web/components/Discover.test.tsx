@@ -97,6 +97,21 @@ describe('Discover', () => {
     expect(screen.getByRole('status')).toHaveTextContent('People: matching "anamorphic": 1 result');
   });
 
+  it('while a search runs there is exactly one announcement, not two', async () => {
+    let finish: (r: DiscoverPageResult) => void = () => {};
+    const load = vi.fn<DiscoverLoader>(
+      () => new Promise<DiscoverPageResult>((resolve) => (finish = resolve)),
+    );
+    setup(page([person('mem-a', 'Amara Okafor')]), load);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'anamorphic' } });
+    fireEvent.submit(screen.getByRole('search'));
+    // getByRole throws if a second live region (the skeleton) also announces.
+    expect(screen.getByRole('status')).toHaveTextContent('Searching…');
+    finish(ok(page([person('mem-t', 'Tomás Barros')])));
+    expect(await screen.findByRole('article', { name: /Tomás Barros/ })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 result');
+  });
+
   it('discipline, location and availability filters each trigger a search and combine', async () => {
     const load = vi
       .fn<DiscoverLoader>()
