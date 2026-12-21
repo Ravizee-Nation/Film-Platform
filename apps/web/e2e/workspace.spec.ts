@@ -72,7 +72,7 @@ test('the reviewer viewpoint is prepared by the server: hidden parts never reach
   expect(raw.includes('Ruth Adeyemi')).toBe(false);
   expect(raw.includes('seat-invite')).toBe(false);
   const sections = page.getByRole('navigation', { name: 'Workspace sections' });
-  await expect(sections.getByRole('link')).toHaveCount(3);
+  await expect(sections.getByRole('link')).toHaveCount(4);
   await expect(page.getByText('A demonstration aid, not access control')).toBeVisible();
 
   await page.getByRole('link', { name: 'Back to the dashboard' }).click();

@@ -14,6 +14,12 @@ export default function WorkspaceOrganizationRoute() {
           params: { org: id, listing, ...(as ? { as } : {}) },
         })
       }
+      onOpenShortlists={(as) =>
+        router.push({
+          pathname: '/workspace/shortlists',
+          params: { org: id, ...(as ? { as } : {}) },
+        })
+      }
       onOpenOpportunity={(listingId) =>
         router.push({ pathname: '/opportunity/[id]', params: { id: listingId } })
       }

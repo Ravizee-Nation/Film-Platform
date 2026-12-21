@@ -12,6 +12,8 @@ import {
   fetchSampleInbox,
   fetchSampleMemberships,
   fetchSampleNotifications,
+  fetchSampleShortlist,
+  fetchSampleShortlists,
   fetchSampleStudio,
   fetchSampleWorkspace,
 } from './index';
@@ -375,6 +377,46 @@ describe('sample applicants', () => {
       reason: 'unavailable',
     });
     expect(await fetchSampleApplicant(broken, address, 'a')).toEqual({
+      ok: false,
+      reason: 'unavailable',
+    });
+  });
+});
+
+describe('sample shortlists', () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  it('loads the lists and one list, passing the viewpoint only when given', async () => {
+    const seen: string[] = [];
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        const url = new URL(request.url);
+        seen.push(`${request.method} ${url.pathname}${url.search}`);
+        return json({ ok: true });
+      },
+    });
+    expect((await fetchSampleShortlists(client, 'org-1')).ok).toBe(true);
+    expect((await fetchSampleShortlist(client, 'org-1', 'sl 1', 'reviewer')).ok).toBe(true);
+    expect(seen).toEqual([
+      'GET /v1/workspace/sample/org-1/shortlists',
+      'GET /v1/workspace/sample/org-1/shortlists/sl%201?as=reviewer',
+    ]);
+  });
+
+  it('tells "not there" apart from "could not load", and never throws', async () => {
+    const off = createApiClient('http://api.test', {
+      fetch: async () => json({ error: { code: 'NOT_FOUND', message: 'x', requestId: 'r' } }, 404),
+    });
+    const broken = createApiClient('http://api.test', {
+      fetch: async () => {
+        throw new Error('offline');
+      },
+    });
+    expect(await fetchSampleShortlists(off, 'o')).toEqual({ ok: false, reason: 'not_found' });
+    expect(await fetchSampleShortlist(off, 'o', 's')).toEqual({ ok: false, reason: 'not_found' });
+    expect(await fetchSampleShortlists(broken, 'o')).toEqual({ ok: false, reason: 'unavailable' });
+    expect(await fetchSampleShortlist(broken, 'o', 's')).toEqual({
       ok: false,
       reason: 'unavailable',
     });

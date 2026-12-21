@@ -119,6 +119,7 @@ describe('WorkspaceOrganizationScreen', () => {
     onBack: jest.fn(),
     onOpenOpportunity: jest.fn(),
     onOpenApplicants: jest.fn(),
+    onOpenShortlists: jest.fn(),
   };
   const load = jest.fn(async (_id: string, as?: SeatRole): Promise<SampleWorkspaceResult> => ({
     ok: true,
@@ -129,6 +130,16 @@ describe('WorkspaceOrganizationScreen', () => {
     props.onBack.mockClear();
     props.onOpenOpportunity.mockClear();
     props.onOpenApplicants.mockClear();
+    props.onOpenShortlists.mockClear();
+  });
+
+  it('opens the shortlists as the seat being shown', async () => {
+    await render(<WorkspaceOrganizationScreen {...props} load={load} />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Shortlists' }));
+    expect(props.onOpenShortlists).toHaveBeenLastCalledWith(undefined);
+    await fireEvent.press(screen.getByText('Reviewer'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Shortlists' }));
+    expect(props.onOpenShortlists).toHaveBeenLastCalledWith('reviewer');
   });
 
   it('shows the dashboard, verification and listings for the seat held', async () => {

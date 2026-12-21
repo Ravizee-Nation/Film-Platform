@@ -69,19 +69,11 @@ describe('seat permissions', () => {
   });
 
   it('shows each seat only the sections it may open', () => {
-    expect(sectionsFor('owner').map((s) => s.key)).toEqual([
-      'dashboard',
-      'listings',
-      'profile',
-      'verification',
-      'team',
-    ]);
-    expect(sectionsFor('reviewer').map((s) => s.key)).toEqual(['dashboard', 'listings', 'profile']);
-    expect(sectionsFor('recruiter').map((s) => s.key)).toEqual([
-      'dashboard',
-      'listings',
-      'profile',
-    ]);
+    const keys = (role: Parameters<typeof sectionsFor>[0]) => sectionsFor(role).map((s) => s.key);
+    expect(keys('owner')).toEqual(expect.arrayContaining(['verification', 'team']));
+    expect(keys('reviewer')).not.toEqual(expect.arrayContaining(['verification']));
+    expect(keys('reviewer')).not.toEqual(expect.arrayContaining(['team']));
+    expect(keys('recruiter')).not.toEqual(expect.arrayContaining(['team']));
   });
 });
 

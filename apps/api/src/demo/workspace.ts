@@ -15,6 +15,10 @@ import {
   type ApplicantDetail,
   type OpportunityDetail,
   type SeatRole,
+  type ShortlistDetail,
+  type ShortlistEntry,
+  type Shortlists,
+  type ShortlistSummary,
   type Workspace,
   type WorkspaceListing,
   type WorkspaceMembership,
@@ -22,7 +26,7 @@ import {
   type WorkspaceVerification,
 } from '@film/domain';
 import { demoApplicants, demoApplication } from './applicants';
-import { DEMO_ORGANIZATIONS } from './directory';
+import { DEMO_ORGANIZATIONS, DEMO_PEOPLE } from './directory';
 import { demoOpportunities } from './opportunities';
 
 export const DEMO_WORKSPACE_VIEWER = { name: 'Maya Collins' };
@@ -47,6 +51,8 @@ type DemoWorkspace = {
   /** Applicant numbers for published and closed listings, by opportunity id. */
   applicants: Record<string, Applicants>;
   unpublished: Unpublished[];
+  /** People gathered from talent search, by public profile id. */
+  pools: { id: string; name: string; profileIds: string[]; updatedHoursAgo: number }[];
 };
 
 const NONE: Applicants = { total: 0, unreviewed: 0, shortlisted: 0 };
@@ -100,6 +106,14 @@ const workspaces: DemoWorkspace[] = [
         updatedHoursAgo: 20,
       },
     ],
+    pools: [
+      {
+        id: 'sl-harbor-new-voices',
+        name: 'New voices to watch',
+        profileIds: ['mem-amara', 'mem-jordan', 'mem-priya', 'mem-elif'],
+        updatedHoursAgo: 26,
+      },
+    ],
   },
   {
     organizationId: 'org-asante-films',
@@ -130,6 +144,7 @@ const workspaces: DemoWorkspace[] = [
         updatedHoursAgo: 30,
       },
     ],
+    pools: [],
   },
 ];
 
@@ -317,5 +332,138 @@ export function demoApplicantDetail(
     ...found.context,
     applicant,
     ...demoApplication(found.listing, generated, reviewersOf(found.workspace), now),
+  };
+}
+
+const shortlistContextOf = (workspace: DemoWorkspace, role: SeatRole) => {
+  const { id, name, verified } = organizationOf(workspace.organizationId);
+  return {
+    viewer: DEMO_WORKSPACE_VIEWER,
+    organization: { id, name, verified },
+    seat: workspace.seat,
+    viewingAs: role,
+    permissions: [...seatRolePermissions[role]],
+    synthetic: true as const,
+  };
+};
+
+/** Every shortlist of one organization with its entries, built from the same applicants the review board lists. */
+function shortlistsOf(workspace: DemoWorkspace, now: Date) {
+  const reviewers = reviewersOf(workspace);
+  const recruiter = reviewers.find((reviewer) => reviewer.role !== 'reviewer') ?? reviewers[0]!;
+  const fromListings = demoOpportunities(now)
+    .filter((listing) => listing.organization.id === workspace.organizationId)
+    .map((listing) => {
+      const entries: ShortlistEntry[] = applicantsOf(workspace, listing, now)
+        .filter((applicant) => applicant.stage === 'shortlisted')
+        .map((applicant) => ({
+          id: `${listing.id}-${applicant.id}`,
+          name: applicant.name,
+          headline: applicant.headline,
+          location: applicant.location,
+          profileId: applicant.profileId,
+          application: { listingId: listing.id, applicantId: applicant.id },
+          addedBy: recruiter.name,
+          addedAt: ago(now, 4 + applicant.index),
+          notes: applicant.notes,
+        }));
+      return { id: `sl-${listing.id}`, name: listing.title, listing, entries };
+    })
+    .filter((shortlist) => shortlist.entries.length > 0)
+    .map(({ id, name, listing, entries }) => ({
+      summary: summaryOf(
+        id,
+        name,
+        'listing',
+        { id: listing.id, title: listing.title },
+        entries,
+        recruiter.name,
+      ),
+      entries,
+    }));
+  const fromSearch = workspace.pools.map((pool) => {
+    const entries: ShortlistEntry[] = pool.profileIds.map((profileId, index) => {
+      const person = DEMO_PEOPLE.find((candidate) => candidate.id === profileId)!;
+      return {
+        id: `${pool.id}-${profileId}`,
+        name: person.name,
+        headline: person.headline,
+        location: person.location,
+        profileId,
+        application: null,
+        addedBy: recruiter.name,
+        addedAt: ago(now, pool.updatedHoursAgo + index * 20),
+        notes: 0,
+      };
+    });
+    return {
+      summary: summaryOf(pool.id, pool.name, 'pool', null, entries, recruiter.name),
+      entries,
+    };
+  });
+  return [...fromListings, ...fromSearch];
+}
+
+function summaryOf(
+  id: string,
+  name: string,
+  kind: ShortlistSummary['kind'],
+  listing: ShortlistSummary['listing'],
+  entries: readonly ShortlistEntry[],
+  createdBy: string,
+): ShortlistSummary {
+  return {
+    id,
+    name,
+    kind,
+    listing,
+    entries: entries.length,
+    profileIds: entries.flatMap((entry) => (entry.profileId ? [entry.profileId] : [])),
+    createdBy,
+    updatedAt: entries
+      .map((entry) => entry.addedAt)
+      .sort()
+      .at(-1)!,
+  };
+}
+
+const shortlistSeat = (organizationId: string, viewingAs: SeatRole | undefined) => {
+  const workspace = workspaces.find((candidate) => candidate.organizationId === organizationId);
+  if (!workspace) return undefined;
+  const role = viewingAs ?? workspace.seat;
+  // Shortlists name applicants, so they need the same permission as applications.
+  return seatCan(role, 'applicants.read') ? { workspace, role } : undefined;
+};
+
+/** The organization's shortlists. Undefined when the viewer holds no seat there. */
+export function demoShortlists(
+  organizationId: string,
+  viewingAs: SeatRole | undefined,
+  now: Date,
+): Shortlists | undefined {
+  const found = shortlistSeat(organizationId, viewingAs);
+  if (!found) return undefined;
+  return {
+    ...shortlistContextOf(found.workspace, found.role),
+    shortlists: shortlistsOf(found.workspace, now).map((shortlist) => shortlist.summary),
+  };
+}
+
+/** One shortlist with the people on it. Another organization's list is never found. */
+export function demoShortlist(
+  organizationId: string,
+  shortlistId: string,
+  viewingAs: SeatRole | undefined,
+  now: Date,
+): ShortlistDetail | undefined {
+  const found = shortlistSeat(organizationId, viewingAs);
+  const shortlist = found
+    ? shortlistsOf(found.workspace, now).find((candidate) => candidate.summary.id === shortlistId)
+    : undefined;
+  if (!found || !shortlist) return undefined;
+  return {
+    ...shortlistContextOf(found.workspace, found.role),
+    shortlist: shortlist.summary,
+    entries: shortlist.entries,
   };
 }

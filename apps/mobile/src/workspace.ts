@@ -3,11 +3,15 @@ import {
   fetchSampleApplicant,
   fetchSampleApplicants,
   fetchSampleMemberships,
+  fetchSampleShortlist,
+  fetchSampleShortlists,
   fetchSampleWorkspace,
   type ApplicantsAddress,
   type SampleApplicantResult,
   type SampleApplicantsResult,
   type SampleMembershipsResult,
+  type SampleShortlistResult,
+  type SampleShortlistsResult,
   type SampleWorkspaceResult,
   type WorkspaceSeatRole,
 } from '@film/contracts';
@@ -33,6 +37,23 @@ export const loadApplicants: ApplicantsLoader = (address) =>
   fetchSampleApplicants(client(), address);
 export const loadApplicant: ApplicantLoader = (address, applicantId) =>
   fetchSampleApplicant(client(), address, applicantId);
+
+export type ShortlistsLoader = (
+  organizationId: string,
+  as?: WorkspaceSeatRole,
+) => Promise<SampleShortlistsResult>;
+export type ShortlistLoader = (
+  organizationId: string,
+  shortlistId: string,
+  as?: WorkspaceSeatRole,
+) => Promise<SampleShortlistResult>;
+export const loadShortlists: ShortlistsLoader = (organizationId, as) =>
+  fetchSampleShortlists(client(), organizationId, as);
+export const loadShortlist: ShortlistLoader = (organizationId, shortlistId, as) =>
+  fetchSampleShortlist(client(), organizationId, shortlistId, as);
+
+export const SHORTLIST_PRIVACY_NOTE =
+  'Shortlists are private to this organization. People are not told they are on one. Adding, removing and notes open with partner accounts; nothing can be changed here.';
 
 export const DEMO_WORKSPACE_NOTICE = (viewerName: string) =>
   `Demonstration workspace. ${viewerName} and these organizations are fictional. Partner accounts are not open: nothing can be created, published, invited or changed here.`;

@@ -167,6 +167,18 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Shortlist, decline, add a note, message an applicant, withdraw                                   | Planned   | Needs real applications and accounts; decisions must be recorded and applicants told                                                                                          |
 | Files in applications                                                                            | Planned   | Needs approved media storage with access limited to seat holders, ending on withdrawal                                                                                        |
 
+## Slice 10: Shortlists and talent search (2026-12-21)
+
+| Component                                                                              | Label     | Notes                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Shortlist rules (`packages/domain/src/shortlists.ts`), `talent.search` seat permission | Complete  | Two kinds of list (from a listing, saved from talent search); which lists a public profile is on; what each seat may do. Recruiter, Admin and Owner search talent; a Reviewer does not                             |
+| `GET /v1/workspace/sample/{organizationId}/shortlists` and `/{shortlistId}`            | Prototype | Invented lists behind `DEMO_CONTENT`. A listing's list holds exactly the applicants its review board shows as shortlisted. One "not found" for no seat, an unknown list and another organization's list. Read-only |
+| Web and mobile: shortlists and one shortlist                                           | Prototype | Browser-tested (web) with accessibility scans in light and dark mode and at 320px; component-tested (mobile), not yet run on a phone or simulator                                                                  |
+| Web: talent search                                                                     | Prototype | Searches only public profiles through the existing `GET /v1/discover`; the search lives in the address. A seat without `talent.search` gets no results and no shortlist names from the server                      |
+| Adding to and removing from a shortlist, creating lists, notes on a list               | Planned   | Needs partner accounts (D7) and stored shortlists with per-organization checks                                                                                                                                     |
+| Saving a person from talent search, messaging them                                     | Planned   | Needs accounts, messaging safeguards (R22) and limits on bulk contact (R29)                                                                                                                                        |
+| Talent search on mobile                                                                | Planned   | The Discover tab already searches the same public profiles                                                                                                                                                         |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements
