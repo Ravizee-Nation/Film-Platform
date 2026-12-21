@@ -10,6 +10,7 @@ export function CheckRow({
   detail,
   checked,
   error,
+  disabled = false,
   onChange,
 }: {
   label: string;
@@ -17,6 +18,8 @@ export function CheckRow({
   detail?: string;
   checked: boolean;
   error?: string;
+  /** Shown but not changeable, for example when a limit is reached. */
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   const palette = usePalette();
@@ -24,11 +27,12 @@ export function CheckRow({
     <View style={styles.group}>
       <Pressable
         accessibilityRole="checkbox"
-        accessibilityState={{ checked }}
+        accessibilityState={{ checked, disabled }}
         accessibilityLabel={label}
         accessibilityHint={[detail, error].filter(Boolean).join(' ') || undefined}
+        disabled={disabled}
         onPress={() => onChange(!checked)}
-        style={styles.checkRow}
+        style={[styles.checkRow, disabled && styles.disabled]}
       >
         <Ionicons
           name={checked ? 'checkbox' : 'square-outline'}
@@ -109,6 +113,7 @@ export function TextField({
   value,
   maxLength,
   multiline = false,
+  numeric = false,
   error,
   onChangeText,
 }: {
@@ -117,6 +122,8 @@ export function TextField({
   value: string;
   maxLength: number;
   multiline?: boolean;
+  /** Shows the number keyboard. */
+  numeric?: boolean;
   error?: string;
   onChangeText: (text: string) => void;
 }) {
@@ -135,6 +142,8 @@ export function TextField({
         value={value}
         onChangeText={onChangeText}
         multiline={multiline}
+        maxLength={maxLength}
+        keyboardType={numeric ? 'number-pad' : 'default'}
         textAlignVertical={multiline ? 'top' : 'center'}
         style={[
           styles.input,
@@ -151,6 +160,61 @@ export function TextField({
         {value.trim().length} of {maxLength} characters
       </Text>
       {error ? <ErrorText message={error} /> : null}
+    </View>
+  );
+}
+
+/** One choice from a short list, as a radio group of 44pt-plus buttons. */
+export function ChoiceField<T extends string>({
+  label,
+  help,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  help?: string;
+  options: readonly { key: T; label: string }[];
+  value: T | null;
+  onChange: (value: T) => void;
+}) {
+  const palette = usePalette();
+  return (
+    <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <Text style={styles.label}>{label}</Text>
+      {help ? (
+        <Text variant="small" muted>
+          {help}
+        </Text>
+      ) : null}
+      <View style={styles.choices}>
+        {options.map((option) => {
+          const selected = value === option.key;
+          return (
+            <Pressable
+              key={option.key}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              accessibilityLabel={`${option.label}, ${label}`}
+              onPress={() => onChange(option.key)}
+              style={[
+                styles.choice,
+                {
+                  borderColor: selected ? palette.accent : palette.border,
+                  backgroundColor: selected ? palette.accent : palette.background,
+                },
+              ]}
+            >
+              <Text
+                variant="small"
+                style={[styles.strong, { color: selected ? palette.onAccent : palette.text }]}
+              >
+                {option.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -194,4 +258,15 @@ const styles = StyleSheet.create({
   },
   multiline: { minHeight: 120 },
   error: { fontWeight: '600' },
+  strong: { fontWeight: '600' },
+  disabled: { opacity: 0.5 },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  choice: {
+    minHeight: minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+  },
 });

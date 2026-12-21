@@ -13,7 +13,7 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-21 (slice 4). Counts: Tested 13, Mocked 2, Scaffolded 11, Designed 76, Accepted 0. Total 102.
+Last updated: 2026-12-21 (slice 5). Counts: Tested 13, Mocked 11, Scaffolded 10, Designed 68, Accepted 0. Total 102.
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
@@ -102,28 +102,28 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Profile
 
-| ID     | Screen                           | Who    | Surface  | Phase | Workstream | Status     | Notes                                                                                                                    |
-| ------ | -------------------------------- | ------ | -------- | ----- | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| PRO-01 | My profile                       | Member | App, web | 4     | 2          | Scaffolded | Empty-state shell with a Settings card                                                                                   |
-| PRO-02 | Member profile, as others see it | Member | App, web | 4     | 2          | Tested     | Functional on web and mobile against `GET /v1/people/:id`; read-only: no connect or message actions until accounts exist |
-| PRO-03 | Connections and followers        | Member | App, web | 5     | 2          | Designed   |                                                                                                                          |
-| PRO-04 | Edit profile                     | Member | App, web | 4     | 2          | Designed   |                                                                                                                          |
+| ID     | Screen                           | Who    | Surface  | Phase | Workstream | Status   | Notes                                                                                                                                                                                    |
+| ------ | -------------------------------- | ------ | -------- | ----- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PRO-01 | My profile                       | Member | App, web | 4     | 2          | Mocked   | Shows the device draft exactly as a visitor would receive it (same rule and same component as public profiles), or a way into Creator Studio. Tested. Not published: needs accounts (D7) |
+| PRO-02 | Member profile, as others see it | Member | App, web | 4     | 2          | Tested   | Functional on web and mobile against `GET /v1/people/:id`; read-only: no connect or message actions until accounts exist                                                                 |
+| PRO-03 | Connections and followers        | Member | App, web | 5     | 2          | Designed |                                                                                                                                                                                          |
+| PRO-04 | Edit profile                     | Member | App, web | 4     | 2          | Mocked   | Name, headline, city, About, availability, experience. Kept on the device only. Tested                                                                                                   |
 
 ## Creator Studio
 
-| ID     | Screen                                                   | Who    | Surface  | Phase | Workstream | Status   | Notes |
-| ------ | -------------------------------------------------------- | ------ | -------- | ----- | ---------- | -------- | ----- |
-| STU-01 | Creator Studio overview                                  | Member | App, web | 4     | 2          | Designed |       |
-| STU-02 | Roles and disciplines                                    | Member | App, web | 4     | 2          | Designed |       |
-| STU-03 | Media library: headshots, reels, music, artwork, samples | Member | App, web | 4     | 2          | Designed |       |
-| STU-04 | Upload with rights confirmation                          | Member | App, web | 4     | 2          | Designed |       |
-| STU-05 | Media item editor                                        | Member | App, web | 4     | 2          | Designed |       |
-| STU-06 | Résumé and credits                                       | Member | App, web | 4     | 2          | Designed |       |
-| STU-07 | Skills and experience                                    | Member | App, web | 4     | 2          | Designed |       |
-| STU-08 | Written works: screenplays, scripts, pitch decks         | Member | Web, app | 4     | 2          | Designed |       |
-| STU-09 | Project editor: logline, team, materials, access         | Member | Web, app | 4     | 2          | Designed |       |
-| STU-10 | My submissions and shares                                | Member | App, web | 7     | 2          | Designed |       |
-| STU-11 | Visibility and access requests                           | Member | App, web | 4     | 2          | Designed |       |
+| ID     | Screen                                                   | Who    | Surface  | Phase | Workstream | Status   | Notes                                                                                                                   |
+| ------ | -------------------------------------------------------- | ------ | -------- | ----- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| STU-01 | Creator Studio overview                                  | Member | App, web | 4     | 2          | Mocked   | Profile strength, next steps, sections, counts by visibility, clear studio, fictional sample. Device draft only. Tested |
+| STU-02 | Roles and disciplines                                    | Member | App, web | 4     | 2          | Mocked   | Up to six disciplines across six groups, one primary. Tested                                                            |
+| STU-03 | Media library: headshots, reels, music, artwork, samples | Member | App, web | 4     | 2          | Mocked   | Items are listed by title, type and description; no files (needs media storage and accounts). Tested                    |
+| STU-04 | Upload with rights confirmation                          | Member | App, web | 4     | 2          | Designed | The rights confirmation exists on the add forms; uploading does not                                                     |
+| STU-05 | Media item editor                                        | Member | App, web | 4     | 2          | Designed | Only visibility can be changed on an existing item so far                                                               |
+| STU-06 | Résumé and credits                                       | Member | App, web | 4     | 2          | Mocked   | Credits add and remove with validation. No résumé file upload. Tested                                                   |
+| STU-07 | Skills and experience                                    | Member | App, web | 4     | 2          | Mocked   | Skills and languages lists (up to eight each). Tested                                                                   |
+| STU-08 | Written works: screenplays, scripts, pitch decks         | Member | Web, app | 4     | 2          | Mocked   | Works listed by title, type and logline with a rights confirmation; never public. No files. Tested                      |
+| STU-09 | Project editor: logline, team, materials, access         | Member | Web, app | 4     | 2          | Designed |                                                                                                                         |
+| STU-10 | My submissions and shares                                | Member | App, web | 7     | 2          | Designed |                                                                                                                         |
+| STU-11 | Visibility and access requests                           | Member | App, web | 4     | 2          | Mocked   | Visibility per item (Only me, On request, Members, Public), private by default. Access requests are not built           |
 
 ## Settings
 
