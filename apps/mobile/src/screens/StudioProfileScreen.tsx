@@ -3,16 +3,11 @@ import {
   availabilityLabels,
   availabilitySchema,
   checkStudio,
-  disciplineGroups,
-  disciplineLabel,
-  disciplines,
   experienceLabels,
   experienceSchema,
   languageLimits,
-  setPrimaryDiscipline,
   skillLimits,
   STUDIO_LIMITS,
-  toggleDiscipline,
   type StudioDraft,
 } from '@film/domain';
 import { spacing } from '@film/ui';
@@ -21,8 +16,8 @@ import { StyleSheet, View } from 'react-native';
 import {
   Button,
   Card,
-  CheckRow,
   ChoiceField,
+  DisciplineChoices,
   Heading,
   Screen,
   StudioNotice,
@@ -99,7 +94,6 @@ export function StudioProfileScreen({ store = sessionStudio }: { store?: StudioS
     setNotice('');
   };
   const needed = Object.values(checkStudio(draft).errors);
-  const atLimit = draft.disciplines.length >= STUDIO_LIMITS.disciplines;
 
   return (
     <Screen testID="studio-profile" form>
@@ -160,47 +154,7 @@ export function StudioProfileScreen({ store = sessionStudio }: { store?: StudioS
 
       <Card>
         <Heading level="heading">Disciplines</Heading>
-        <Text variant="small" muted>
-          Choose every discipline you work in, up to {STUDIO_LIMITS.disciplines}.{' '}
-          {draft.disciplines.length} of {STUDIO_LIMITS.disciplines} chosen.
-          {atLimit ? ' Remove one to choose another.' : ''}
-        </Text>
-        {disciplineGroups.map((group) => (
-          <View key={group.key} style={styles.group}>
-            <Text accessibilityRole="header" style={styles.strong}>
-              {group.label}
-            </Text>
-            {disciplines
-              .filter((discipline) => discipline.group === group.key)
-              .map((discipline) => {
-                const chosen = draft.disciplines.includes(discipline.key);
-                return (
-                  <CheckRow
-                    key={discipline.key}
-                    label={discipline.label}
-                    checked={chosen}
-                    disabled={!chosen && atLimit}
-                    onChange={() => {
-                      change((current) => toggleDiscipline(current, discipline.key));
-                      setNotice('');
-                    }}
-                  />
-                );
-              })}
-          </View>
-        ))}
-        {draft.disciplines.length > 1 ? (
-          <ChoiceField
-            label="Primary discipline"
-            help="Shown first on your profile and in search results."
-            options={draft.disciplines.map((key) => ({ key, label: disciplineLabel(key) }))}
-            value={draft.primaryDiscipline}
-            onChange={(key) => {
-              change((current) => setPrimaryDiscipline(current, key));
-              setNotice(`${disciplineLabel(key)} is now your primary discipline.`);
-            }}
-          />
-        ) : null}
+        <DisciplineChoices draft={draft} change={change} onNotice={setNotice} />
       </Card>
 
       <Card>
@@ -234,5 +188,4 @@ const styles = StyleSheet.create({
   group: { gap: spacing.sm },
   entry: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
-  strong: { fontWeight: '600' },
 });

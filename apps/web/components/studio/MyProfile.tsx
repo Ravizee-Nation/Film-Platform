@@ -20,12 +20,17 @@ export function MyProfile({ storage }: { storage?: StudioStorage }) {
       <section className="card empty-state" aria-labelledby="no-profile-h">
         <h2 id="no-profile-h">You have not started your profile</h2>
         <p className="muted">
-          Build it in Creator Studio: your disciplines, credits, portfolio and written works, with
-          control over who sees each one.
+          A few short steps start it. Then build it out in Creator Studio: your disciplines,
+          credits, portfolio and written works, with control over who sees each one.
         </p>
-        <Link className="button" href="/studio">
-          Open Creator Studio
-        </Link>
+        <div className="actions">
+          <Link className="button" href="/onboarding/intent">
+            Set up your profile
+          </Link>
+          <Link className="button button--secondary" href="/studio">
+            Open Creator Studio
+          </Link>
+        </div>
       </section>
     );
   }

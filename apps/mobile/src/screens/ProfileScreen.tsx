@@ -31,10 +31,15 @@ export function ProfileScreen({
         <Card>
           <Heading level="heading">You have not started your profile</Heading>
           <Text muted>
-            Build it in Creator Studio: your disciplines, credits, portfolio and written works, with
-            control over who sees each one.
+            A few short steps start it. Then build it out in Creator Studio: your disciplines,
+            credits, portfolio and written works, with control over who sees each one.
           </Text>
-          <Button label="Open Creator Studio" onPress={() => router.push('/studio')} />
+          <Button label="Set up your profile" onPress={() => router.push('/onboarding')} />
+          <Button
+            variant="secondary"
+            label="Open Creator Studio"
+            onPress={() => router.push('/studio')}
+          />
         </Card>
       ) : profile === null ? (
         <Card>
@@ -66,6 +71,11 @@ export function ProfileScreen({
 
       <Heading level="heading">Settings</Heading>
       <Card>
+        <ListRow
+          label="About this platform"
+          detail="What it is and who it is for"
+          onPress={() => router.push('/welcome')}
+        />
         <ListRow label="Appearance" detail="Matches your device" />
         <ListRow label="App version" detail={appVersion()} />
         {developerTools ? (

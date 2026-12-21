@@ -13,46 +13,46 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-21 (slice 5). Counts: Tested 13, Mocked 11, Scaffolded 10, Designed 68, Accepted 0. Total 102.
+Last updated: 2026-12-21 (slice 6). Counts: Tested 14, Mocked 19, Scaffolded 12, Designed 57, Accepted 0. Total 102.
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
 
 ## Public
 
-| ID     | Screen                                    | Who      | Surface  | Phase | Workstream | Status   | Notes                                                                                                                         |
-| ------ | ----------------------------------------- | -------- | -------- | ----- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| PUB-01 | Welcome and landing                       | Visitor  | App, web | 1     | 1          | Designed |                                                                                                                               |
-| PUB-02 | Public profile (shared link)              | Visitor  | Web, app | 4     | 1          | Tested   | Web `/people/[id]`: public items only, real 404 for unknown profiles; synthetic data                                          |
-| PUB-03 | Public opportunity (shared link)          | Visitor  | Web, app | 7     | 1          | Tested   | Web `/opportunities/[id]`: readable without an account, real 404 for unknown listings, closed listings say so; synthetic data |
-| PUB-04 | Agency, policies and community guidelines | Everyone | Web      | 1     | 1          | Designed |                                                                                                                               |
+| ID     | Screen                                    | Who      | Surface  | Phase | Workstream | Status   | Notes                                                                                                                                     |
+| ------ | ----------------------------------------- | -------- | -------- | ----- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| PUB-01 | Welcome and landing                       | Visitor  | App, web | 1     | 1          | Tested   | Web `/welcome` and a mobile Welcome screen: what the platform is, who it is for, and the ways in that exist today. Placeholder brand (D3) |
+| PUB-02 | Public profile (shared link)              | Visitor  | Web, app | 4     | 1          | Tested   | Web `/people/[id]`: public items only, real 404 for unknown profiles; synthetic data                                                      |
+| PUB-03 | Public opportunity (shared link)          | Visitor  | Web, app | 7     | 1          | Tested   | Web `/opportunities/[id]`: readable without an account, real 404 for unknown listings, closed listings say so; synthetic data             |
+| PUB-04 | Agency, policies and community guidelines | Everyone | Web      | 1     | 1          | Designed |                                                                                                                                           |
 
 ## Sign up and sign in
 
-| ID      | Screen                          | Who     | Surface  | Phase | Workstream   | Status   | Notes |
-| ------- | ------------------------------- | ------- | -------- | ----- | ------------ | -------- | ----- |
-| AUTH-01 | Sign up: email only             | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
-| AUTH-02 | Check your email                | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
-| AUTH-03 | Set your password from the link | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
-| AUTH-04 | Sign in                         | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
-| AUTH-05 | Forgot password                 | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
-| AUTH-06 | Continue with Apple or Google   | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
-| AUTH-07 | Age and terms confirmation      | Visitor | App, web | 1     | 7 (needs D7) | Designed |       |
+| ID      | Screen                          | Who     | Surface  | Phase | Workstream   | Status     | Notes                                                                                                                                  |
+| ------- | ------------------------------- | ------- | -------- | ----- | ------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| AUTH-01 | Sign up: email only             | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Web `/sign-up` says accounts are not open and describes the verify-first flow. It has no fields and collects nothing. No mobile screen |
+| AUTH-02 | Check your email                | Visitor | App, web | 1     | 7 (needs D7) | Designed   |                                                                                                                                        |
+| AUTH-03 | Set your password from the link | Visitor | App, web | 1     | 7 (needs D7) | Designed   |                                                                                                                                        |
+| AUTH-04 | Sign in                         | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Web `/sign-in`: the same "accounts are not open" page, with no fields. No mobile screen                                                |
+| AUTH-05 | Forgot password                 | Visitor | App, web | 1     | 7 (needs D7) | Designed   |                                                                                                                                        |
+| AUTH-06 | Continue with Apple or Google   | Visitor | App, web | 1     | 7 (needs D7) | Designed   |                                                                                                                                        |
+| AUTH-07 | Age and terms confirmation      | Visitor | App, web | 1     | 7 (needs D7) | Designed   |                                                                                                                                        |
 
 ## Onboarding
 
-| ID     | Screen                                           | Who        | Surface  | Phase | Workstream | Status   | Notes |
-| ------ | ------------------------------------------------ | ---------- | -------- | ----- | ---------- | -------- | ----- |
-| ONB-01 | What brings you here                             | New member | App, web | 1     | 2          | Designed |       |
-| ONB-02 | Professional roles (choose several, one primary) | New member | App, web | 4     | 2          | Designed |       |
-| ONB-03 | Disciplines, skills and experience level         | New member | App, web | 4     | 2          | Designed |       |
-| ONB-04 | Professional interests                           | New member | App, web | 4     | 2          | Designed |       |
-| ONB-05 | Location and availability                        | New member | App, web | 4     | 2          | Designed |       |
-| ONB-06 | Name, headline and photo                         | New member | App, web | 4     | 2          | Designed |       |
-| ONB-07 | Privacy defaults and notifications               | New member | App, web | 4     | 2          | Designed |       |
-| ONB-08 | Your next steps checklist                        | New member | App, web | 4     | 2          | Designed |       |
-| ONB-09 | Register an organization                         | Member     | Web, app | 7*    | 2          | Designed |       |
-| ONB-10 | Request investor status                          | Member     | Web      | New*  | 2          | Designed |       |
+| ID     | Screen                                           | Who        | Surface  | Phase | Workstream | Status   | Notes                                                                                                                                                                                                                                 |
+| ------ | ------------------------------------------------ | ---------- | -------- | ----- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ONB-01 | What brings you here                             | New member | App, web | 1     | 2          | Mocked   | Several reasons can be chosen; one is required. Partner and investor reasons say plainly that those workspaces do not exist yet. Kept on the device only; nothing is sent and no account is created. Tested                           |
+| ONB-02 | Professional roles (choose several, one primary) | New member | App, web | 4     | 2          | Mocked   | Up to six disciplines with one primary, written straight into the Creator Studio draft; one is required. Kept on the device only; nothing is sent and no account is created. Tested                                                   |
+| ONB-03 | Disciplines, skills and experience level         | New member | App, web | 4     | 2          | Mocked   | Experience level is on the disciplines step. Skills are added in Creator Studio, not in setup. Kept on the device only; nothing is sent and no account is created. Tested                                                             |
+| ONB-04 | Professional interests                           | New member | App, web | 4     | 2          | Mocked   | Six kinds of opportunity, optional. Kept on the device only; nothing is sent and no account is created. Tested                                                                                                                        |
+| ONB-05 | Location and availability                        | New member | App, web | 4     | 2          | Mocked   | City and availability, both optional. Kept on the device only; nothing is sent and no account is created. Tested                                                                                                                      |
+| ONB-06 | Name, headline and photo                         | New member | App, web | 4     | 2          | Mocked   | Name (required) and headline. No photo: uploads do not exist yet, and the step says so. Kept on the device only; nothing is sent and no account is created. Tested                                                                    |
+| ONB-07 | Privacy defaults and notifications               | New member | App, web | 4     | 2          | Mocked   | Explains private-by-default and that adding work transfers no rights; an acknowledgement is required. Notification choices are stored but nothing is sent. Kept on the device only; nothing is sent and no account is created. Tested |
+| ONB-08 | Your next steps checklist                        | New member | App, web | 4     | 2          | Mocked   | Summary and next steps that open real screens; unavailable steps are text, not links. Kept on the device only; nothing is sent and no account is created. Tested                                                                      |
+| ONB-09 | Register an organization                         | Member     | Web, app | 7*    | 2          | Designed |                                                                                                                                                                                                                                       |
+| ONB-10 | Request investor status                          | Member     | Web      | New*  | 2          | Designed |                                                                                                                                                                                                                                       |
 
 ## Home
 

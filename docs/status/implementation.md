@@ -117,6 +117,17 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Studio storage                                                    | Mock      | Browser storage on web, memory on mobile. Nothing is published, uploaded or sent                                  |
 | Saving to an account, uploads, access requests, project editor    | Planned   | Need member accounts (D7) and media storage (D2); not represented as available                                    |
 
+## Slice 6: Welcome and onboarding (2026-12-21)
+
+| Component                                                    | Label     | Notes                                                                                                       |
+| ------------------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------- |
+| Onboarding rules (`packages/domain/src/onboarding.ts`)       | Complete  | Steps, required answers, the "first unanswered step" rule and the next-steps list; shared by web and mobile |
+| Web: welcome, six setup steps and the summary                | Prototype | Browser-tested with accessibility scans in light and dark mode and at 320px; a test asserts nothing is sent |
+| Mobile: welcome and setup screens                            | Prototype | Component-tested; iOS and Android bundles export; not yet run on a phone or simulator                       |
+| Onboarding storage                                           | Mock      | Browser storage on web, memory on mobile. Profile answers go into the Creator Studio draft                  |
+| Web: sign-up and sign-in pages                               | Stub      | Say accounts are not open and describe the verify-first flow. No fields; nothing is collected               |
+| Accounts, saved notification choices, organization, investor | Planned   | Need the authentication decision (D7); investor access also needs D12. Shown as "not available yet"         |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements
