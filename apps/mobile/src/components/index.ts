@@ -9,5 +9,7 @@ export { Screen } from './Screen';
 export { SearchField } from './SearchField';
 export { LoadingState, StateMessage } from './StateViews';
 export { Heading, Text } from './Text';
-export { CheckRow, TextField, YesNoField } from './FormControls';
+export { CheckRow, ChoiceField, TextField, YesNoField } from './FormControls';
+export { ProfileBody } from './ProfileBody';
 export { OpportunityCard } from './OpportunityCard';
+export { ErrorSummary, StudioNotice, StudioStatus } from './StudioParts';

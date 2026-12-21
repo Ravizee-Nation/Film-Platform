@@ -106,6 +106,17 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Sending an application, attachments, saved listings, tracker, RSVP records | Planned   | Need member accounts (D7), media storage and the organization model; not represented as available |
 | Draft storage                                                              | Mock      | Browser storage on web, memory on mobile; nothing leaves the device                               |
 
+## Slice 5: Creator Studio and my profile (2026-12-21)
+
+| Component                                                         | Label     | Notes                                                                                                             |
+| ----------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| Studio rules (`packages/domain/src/studio.ts`)                    | Complete  | Disciplines with one primary, lists, entries, progress, visibility and the visitor view; shared by web and mobile |
+| `GET /v1/studio/sample`                                           | Prototype | A fictional member's studio behind `DEMO_CONTENT`; a test proves it agrees with that person's public profile      |
+| Web: studio overview, profile, credits, portfolio, works; preview | Prototype | Browser-tested with accessibility scans in light and dark mode, phone width and 320px                             |
+| Mobile: the same five screens and the Profile tab preview         | Prototype | Component-tested; iOS and Android bundles export; not yet run on a phone or simulator                             |
+| Studio storage                                                    | Mock      | Browser storage on web, memory on mobile. Nothing is published, uploaded or sent                                  |
+| Saving to an account, uploads, access requests, project editor    | Planned   | Need member accounts (D7) and media storage (D2); not represented as available                                    |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

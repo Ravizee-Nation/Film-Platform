@@ -14,6 +14,11 @@ export default function RootLayout() {
         <Stack.Screen name="people/[id]" options={{ title: 'Profile' }} />
         <Stack.Screen name="opportunity/[id]/index" options={{ title: 'Opportunity' }} />
         <Stack.Screen name="opportunity/[id]/apply" options={{ title: 'Draft' }} />
+        <Stack.Screen name="studio/index" options={{ title: 'Creator Studio' }} />
+        <Stack.Screen name="studio/profile" options={{ title: 'Studio: Profile' }} />
+        <Stack.Screen name="studio/credits" options={{ title: 'Studio: Credits' }} />
+        <Stack.Screen name="studio/portfolio" options={{ title: 'Studio: Portfolio' }} />
+        <Stack.Screen name="studio/works" options={{ title: 'Studio: Written works' }} />
         <Stack.Screen name="dev/status" options={{ title: 'Developer tools' }} />
         <Stack.Screen name="poc/feed" options={{ title: 'Feed scroll test' }} />
         <Stack.Screen name="poc/form" options={{ title: 'Form accessibility test' }} />
