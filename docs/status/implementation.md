@@ -141,6 +141,19 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Sending, requests (accept, decline), block, report, mark as read | Planned   | Need member accounts (D7), stored conversations with a participant check on every read, and moderation tools |
 | Push and email delivery                                          | Planned   | Needs D7 and an approved delivery service; no service is provisioned                                         |
 
+## Slice 8: Partner workspace (2026-12-21)
+
+| Component                                                                                         | Label     | Notes                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workspace rules (`packages/domain/src/workspace.ts`)                                              | Complete  | Four seat roles, their permissions, which sections a seat sees, what a seat may do with a listing; shared by the API, web and mobile                                                        |
+| `GET /v1/workspace/sample`, `/v1/workspace/sample/{organizationId}`                               | Prototype | One fictional person's seats in two invented organizations behind `DEMO_CONTENT`. The API leaves out what a seat may not see. Read-only: there is no route that creates or changes anything |
+| Web: organizations, dashboard, listings, profile, verification, team                              | Prototype | Server-rendered; browser-tested with accessibility scans in light and dark mode and at 320px. No buttons or form fields                                                                     |
+| Mobile: organizations, dashboard with verification and listings                                   | Prototype | Component-tested; not yet run on a phone or simulator. Team and profile are web only                                                                                                        |
+| "See this workspace as another seat"                                                              | Mock      | A demonstration viewpoint (`?as=`), labelled as not access control. It must not exist once real seats do                                                                                    |
+| Organization registration, verification submission, invitations, seat changes                     | Planned   | Need member accounts (D7) and stored organizations with a seat check on every request                                                                                                       |
+| Listing editor, sending for approval, applicant review, shortlists, talent search, inbox, reports | Planned   | Later slices; applicant data also needs real applications                                                                                                                                   |
+| Plan, invoices, single sign-on                                                                    | Planned   | No pricing or paid service is decided or provisioned                                                                                                                                        |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

@@ -8,8 +8,10 @@ import {
   fetchPersonProfile,
   fetchSampleConversation,
   fetchSampleInbox,
+  fetchSampleMemberships,
   fetchSampleNotifications,
   fetchSampleStudio,
+  fetchSampleWorkspace,
 } from './index';
 
 describe('createApiClient', () => {
@@ -283,5 +285,47 @@ describe('sample inbox and notifications', () => {
       reason: 'unavailable',
     });
     expect(await fetchSampleNotifications(broken)).toEqual({ ok: false, reason: 'unavailable' });
+  });
+});
+
+describe('sample workspace', () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  it('loads memberships, and a workspace for the default seat or a chosen one', async () => {
+    const seen: string[] = [];
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        const url = new URL(request.url);
+        seen.push(`${request.method} ${url.pathname}${url.search}`);
+        return json({ marker: url.pathname });
+      },
+    });
+    expect(await fetchSampleMemberships(client)).toEqual({
+      ok: true,
+      page: { marker: '/v1/workspace/sample' },
+    });
+    expect((await fetchSampleWorkspace(client, 'org a')).ok).toBe(true);
+    expect((await fetchSampleWorkspace(client, 'org-1', 'reviewer')).ok).toBe(true);
+    expect(seen).toEqual([
+      'GET /v1/workspace/sample',
+      'GET /v1/workspace/sample/org%20a',
+      'GET /v1/workspace/sample/org-1?as=reviewer',
+    ]);
+  });
+
+  it('tells "not there" apart from "could not load", and never throws', async () => {
+    const off = createApiClient('http://api.test', {
+      fetch: async () => json({ error: { code: 'NOT_FOUND', message: 'x', requestId: 'r' } }, 404),
+    });
+    const broken = createApiClient('http://api.test', {
+      fetch: async () => {
+        throw new Error('offline');
+      },
+    });
+    expect(await fetchSampleMemberships(off)).toEqual({ ok: false, reason: 'not_found' });
+    expect(await fetchSampleWorkspace(off, 'x')).toEqual({ ok: false, reason: 'not_found' });
+    expect(await fetchSampleMemberships(broken)).toEqual({ ok: false, reason: 'unavailable' });
+    expect(await fetchSampleWorkspace(broken, 'x')).toEqual({ ok: false, reason: 'unavailable' });
   });
 });

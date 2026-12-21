@@ -69,6 +69,15 @@ export function ProfileScreen({
         </>
       )}
 
+      <Heading level="heading">Organizations</Heading>
+      <Card>
+        <ListRow
+          label="Organization workspaces"
+          detail="Listings, applicants and team seats"
+          onPress={() => router.push('/workspace')}
+        />
+      </Card>
+
       <Heading level="heading">Settings</Heading>
       <Card>
         <ListRow

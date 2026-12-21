@@ -23,6 +23,7 @@ import { feedRoutes } from './routes/feed';
 import { opportunityRoutes } from './routes/opportunities';
 import { messagingRoutes } from './routes/messaging';
 import { studioRoutes } from './routes/studio';
+import { workspaceRoutes } from './routes/workspace';
 import { systemRoutes } from './routes/system';
 
 export interface DatabaseHandle {
@@ -117,6 +118,7 @@ export async function buildApp({ env, database, audit, register }: BuildAppOptio
   await app.register(opportunityRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(studioRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(messagingRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
+  await app.register(workspaceRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(adminRoutes, { audit, demoContent: env.DEMO_CONTENT ?? 'off' });
 
   if (register) await register(app);
