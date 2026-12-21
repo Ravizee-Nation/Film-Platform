@@ -8,3 +8,4 @@ export * from './list-state';
 export * from './staff';
 export * from './opportunities';
 export * from './application-draft';
+export * from './studio';

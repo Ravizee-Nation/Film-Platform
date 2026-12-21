@@ -20,7 +20,10 @@ export function AppNav() {
     <nav aria-label="Main" className="app-nav">
       <ul>
         {appSections.map((section) => {
-          const current = isCurrent(section.path, pathname);
+          // Creator Studio belongs to Profile, so its pages keep that tab selected.
+          const current =
+            isCurrent(section.path, pathname) ||
+            (section.key === 'profile' && isCurrent('/studio', pathname));
           return (
             <li key={section.key}>
               <Link

@@ -107,4 +107,25 @@ export async function fetchOpportunity(
   }
 }
 
+export type StudioDraft = ApiSchemas['StudioDraft'];
+export type SampleStudioResult =
+  { ok: true; studio: StudioDraft } | { ok: false; reason: 'not_found' | 'unavailable' };
+
+/**
+ * Loads the fictional sample studio. "not_found" means demonstration content is
+ * off here; "unavailable" means it could not be loaded. Never throws.
+ */
+export async function fetchSampleStudio(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<SampleStudioResult> {
+  try {
+    const { data, response } = await client.GET('/v1/studio/sample', { signal });
+    if (data) return { ok: true, studio: data };
+    return { ok: false, reason: response.status === 404 ? 'not_found' : 'unavailable' };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export * from './admin';

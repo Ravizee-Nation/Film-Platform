@@ -1434,6 +1434,261 @@
         },
         "required": ["items", "total", "locations", "demo"]
       },
+      "StudioDraftInput": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "const": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["available", "limited", "unavailable"]
+          },
+          "experience": {
+            "type": "string",
+            "enum": ["emerging", "established", "veteran"]
+          },
+          "disciplines": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "primaryDiscipline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "actor",
+                  "voice_artist",
+                  "dancer",
+                  "choreographer",
+                  "stunt_performer",
+                  "comedian",
+                  "musician",
+                  "vocalist",
+                  "composer",
+                  "music_producer",
+                  "sound_designer",
+                  "screenwriter",
+                  "playwright",
+                  "script_editor",
+                  "director",
+                  "producer",
+                  "assistant_director",
+                  "cinematographer",
+                  "editor",
+                  "production_designer",
+                  "costume_designer",
+                  "makeup_artist",
+                  "gaffer",
+                  "sound_recordist",
+                  "vfx_artist",
+                  "casting_director",
+                  "talent_agent",
+                  "publicist"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skills": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "languages": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            }
+          },
+          "credits": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1900,
+                  "maximum": 2100
+                },
+                "format": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": ["id", "title", "role", "year", "format"]
+            }
+          },
+          "portfolio": {
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["image", "video", "audio", "document"]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "visibility": {
+                  "type": "string",
+                  "enum": ["private", "on_request", "members", "public"]
+                }
+              },
+              "required": ["id", "title", "kind", "description", "visibility"]
+            }
+          },
+          "works": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "screenplay",
+                    "script",
+                    "treatment",
+                    "pitch_deck",
+                    "music",
+                    "artwork",
+                    "other"
+                  ]
+                },
+                "logline": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "visibility": {
+                  "type": "string",
+                  "enum": ["private", "on_request", "members"]
+                }
+              },
+              "required": ["id", "title", "kind", "logline", "visibility"]
+            }
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "name",
+          "headline",
+          "location",
+          "about",
+          "availability",
+          "experience",
+          "disciplines",
+          "primaryDiscipline",
+          "skills",
+          "languages",
+          "credits",
+          "portfolio",
+          "works",
+          "sample"
+        ]
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -2899,6 +3154,265 @@
         },
         "required": ["items", "total", "locations", "demo"],
         "additionalProperties": false
+      },
+      "StudioDraft": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "const": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["available", "limited", "unavailable"]
+          },
+          "experience": {
+            "type": "string",
+            "enum": ["emerging", "established", "veteran"]
+          },
+          "disciplines": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "primaryDiscipline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "actor",
+                  "voice_artist",
+                  "dancer",
+                  "choreographer",
+                  "stunt_performer",
+                  "comedian",
+                  "musician",
+                  "vocalist",
+                  "composer",
+                  "music_producer",
+                  "sound_designer",
+                  "screenwriter",
+                  "playwright",
+                  "script_editor",
+                  "director",
+                  "producer",
+                  "assistant_director",
+                  "cinematographer",
+                  "editor",
+                  "production_designer",
+                  "costume_designer",
+                  "makeup_artist",
+                  "gaffer",
+                  "sound_recordist",
+                  "vfx_artist",
+                  "casting_director",
+                  "talent_agent",
+                  "publicist"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skills": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "languages": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            }
+          },
+          "credits": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1900,
+                  "maximum": 2100
+                },
+                "format": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": ["id", "title", "role", "year", "format"],
+              "additionalProperties": false
+            }
+          },
+          "portfolio": {
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["image", "video", "audio", "document"]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "visibility": {
+                  "type": "string",
+                  "enum": ["private", "on_request", "members", "public"]
+                }
+              },
+              "required": ["id", "title", "kind", "description", "visibility"],
+              "additionalProperties": false
+            }
+          },
+          "works": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "screenplay",
+                    "script",
+                    "treatment",
+                    "pitch_deck",
+                    "music",
+                    "artwork",
+                    "other"
+                  ]
+                },
+                "logline": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "visibility": {
+                  "type": "string",
+                  "enum": ["private", "on_request", "members"]
+                }
+              },
+              "required": ["id", "title", "kind", "logline", "visibility"],
+              "additionalProperties": false
+            }
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "name",
+          "headline",
+          "location",
+          "about",
+          "availability",
+          "experience",
+          "disciplines",
+          "primaryDiscipline",
+          "skills",
+          "languages",
+          "credits",
+          "portfolio",
+          "works",
+          "sample"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -3407,6 +3921,45 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OpportunityDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/studio/sample": {
+      "get": {
+        "operationId": "getSampleStudio",
+        "summary": "A fictional member’s Creator Studio, including items that are not public. Demonstration content only.",
+        "tags": ["studio"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioDraft"
                 }
               }
             }

@@ -41,4 +41,11 @@ describe('AppNav', () => {
     expect(isCurrent('/', '/profile')).toBe(false);
     expect(isCurrent('/', '/')).toBe(true);
   });
+
+  it('keeps Profile selected inside Creator Studio', () => {
+    pathname.value = '/studio/portfolio';
+    render(<AppNav />);
+    const current = screen.getAllByRole('link').filter((link) => link.hasAttribute('aria-current'));
+    expect(current.map((link) => link.textContent)).toEqual(['Profile']);
+  });
 });

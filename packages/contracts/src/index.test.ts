@@ -6,6 +6,7 @@ import {
   fetchOpportunities,
   fetchOpportunity,
   fetchPersonProfile,
+  fetchSampleStudio,
 } from './index';
 
 describe('createApiClient', () => {
@@ -196,5 +197,35 @@ describe('fetchOpportunities and fetchOpportunity', () => {
     });
     expect(await fetchOpportunity(broken, 'x')).toEqual({ ok: false, reason: 'unavailable' });
     expect(await fetchOpportunity(offline, 'x')).toEqual({ ok: false, reason: 'unavailable' });
+  });
+});
+
+describe('fetchSampleStudio', () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  it('returns the studio, and tells "switched off" apart from "could not load"', async () => {
+    const studio = { version: 1, name: 'Lena Park', sample: true };
+    const found = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        expect(new URL(request.url).pathname).toBe('/v1/studio/sample');
+        return json(studio);
+      },
+    });
+    expect(await fetchSampleStudio(found)).toEqual({ ok: true, studio });
+    const off = createApiClient('http://api.test', {
+      fetch: async () => json({ error: { code: 'NOT_FOUND', message: 'x', requestId: 'r' } }, 404),
+    });
+    expect(await fetchSampleStudio(off)).toEqual({ ok: false, reason: 'not_found' });
+    const broken = createApiClient('http://api.test', {
+      fetch: async () => json({ error: { code: 'INTERNAL', message: 'x', requestId: 'r' } }, 500),
+    });
+    expect(await fetchSampleStudio(broken)).toEqual({ ok: false, reason: 'unavailable' });
+    const offline = createApiClient('http://api.test', {
+      fetch: async () => {
+        throw new TypeError('offline');
+      },
+    });
+    expect(await fetchSampleStudio(offline)).toEqual({ ok: false, reason: 'unavailable' });
   });
 });
