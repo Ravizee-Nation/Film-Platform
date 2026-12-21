@@ -232,7 +232,7 @@ export function Opportunities({
               : ''}
       </p>
 
-      {state.status === 'loading' ? <LoadingState label="Searching" /> : null}
+      {state.status === 'loading' ? <LoadingState label="Searching" announce={false} /> : null}
 
       {state.status === 'error' ? (
         <StateMessage

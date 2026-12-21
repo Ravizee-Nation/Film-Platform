@@ -118,6 +118,20 @@ describe('Opportunities', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Jobs and gigs: in London: 1 listing');
   });
 
+  it('while a search runs there is exactly one announcement, not two', async () => {
+    let finish: (r: OpportunityListResult) => void = () => {};
+    const load = vi.fn<OpportunityLoader>(
+      () => new Promise<OpportunityListResult>((resolve) => (finish = resolve)),
+    );
+    setup(page([listing('a', 'Mara')]), load);
+    fireEvent.click(screen.getByRole('button', { name: 'Jobs and gigs' }));
+    // getByRole throws if a second live region (the skeleton) also announces.
+    expect(screen.getByRole('status')).toHaveTextContent('Searching…');
+    finish(ok(page([listing('j', '2nd AD')])));
+    expect(await screen.findByRole('article', { name: '2nd AD' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Jobs and gigs: 1 listing');
+  });
+
   it('search text, discipline, location and paid-only each search and combine', async () => {
     const load = vi.fn<OpportunityLoader>().mockResolvedValue(ok(page([listing('x', 'Result')])));
     const { onNavigate } = setup(page([listing('a', 'Mara')]), load);
