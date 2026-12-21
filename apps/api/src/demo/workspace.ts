@@ -7,6 +7,9 @@
 // agency's verification queue in demo/admin.ts.
 import {
   applicantNumbers,
+  listingFigures,
+  messagePreview,
+  reportTotals,
   seatCan,
   seatRolePermissions,
   type ListingState,
@@ -14,6 +17,12 @@ import {
   type ApplicantBoard,
   type ApplicantDetail,
   type OpportunityDetail,
+  type OrganizationInbox,
+  type OrganizationThread,
+  type ThreadMessage,
+  type ThreadStatus,
+  type ThreadSummary,
+  type WorkspaceReport,
   type SeatRole,
   type ShortlistDetail,
   type ShortlistEntry,
@@ -465,5 +474,189 @@ export function demoShortlist(
     ...shortlistContextOf(found.workspace, found.role),
     shortlist: shortlist.summary,
     entries: shortlist.entries,
+  };
+}
+
+const messagingSeat = (organizationId: string, viewingAs: SeatRole | undefined) => {
+  const workspace = workspaces.find((candidate) => candidate.organizationId === organizationId);
+  if (!workspace) return undefined;
+  const role = viewingAs ?? workspace.seat;
+  // Conversations with candidates are for seats that may contact them.
+  return seatCan(role, 'candidates.message') ? { workspace, role } : undefined;
+};
+
+const THREAD_STATUSES: ThreadStatus[] = ['needs_reply', 'waiting', 'closed'];
+
+/**
+ * Every conversation of one organization. Conversations about an application are
+ * with people that listing's review board shows as shortlisted; the rest are
+ * requests to people saved from talent search.
+ */
+function threadsOf(workspace: DemoWorkspace, now: Date) {
+  const writers = reviewersOf(workspace).filter((member) =>
+    seatCan(member.role, 'candidates.message'),
+  );
+  const organization = organizationOf(workspace.organizationId).name;
+  const fromApplications = demoOpportunities(now)
+    .filter((listing) => listing.organization.id === workspace.organizationId)
+    .flatMap((listing) =>
+      applicantsOf(workspace, listing, now)
+        .filter((applicant) => applicant.stage === 'shortlisted')
+        .slice(0, 2)
+        .map((applicant, n) => {
+          const writer = writers[(applicant.index + n) % writers.length]!;
+          const status = THREAD_STATUSES[(applicant.index + n) % THREAD_STATUSES.length]!;
+          const first = applicant.name.split(' ')[0]!;
+          const hours = 3 + applicant.index * 2 + n * 5;
+          const messages: ThreadMessage[] = [
+            {
+              id: 'm1',
+              from: 'organization',
+              author: writer.name,
+              body: `Hello ${first}, thank you for applying to "${listing.title}". We would like to take your application to the next round. Are you free for a short call next week?`,
+              sentAt: ago(now, hours + 30),
+            },
+            ...(status === 'waiting'
+              ? []
+              : [
+                  {
+                    id: 'm2',
+                    from: 'person' as const,
+                    author: applicant.name,
+                    body: 'Thank you, that is great news. I am free on Tuesday or Thursday afternoon. Is there anything I should prepare?',
+                    sentAt: ago(now, hours),
+                  },
+                ]),
+            ...(status === 'closed'
+              ? [
+                  {
+                    id: 'm3',
+                    from: 'organization' as const,
+                    author: writer.name,
+                    body: 'Thursday at 2pm works. We will send the details here the day before. Nothing to prepare.',
+                    sentAt: ago(now, hours - 2),
+                  },
+                ]
+              : []),
+          ];
+          return thread(
+            `th-${listing.id}-${applicant.id}`,
+            { name: applicant.name, headline: applicant.headline, profileId: applicant.profileId },
+            {
+              kind: 'application',
+              title: listing.title,
+              listingId: listing.id,
+              applicantId: applicant.id,
+            },
+            status,
+            writer.name,
+            messages,
+          );
+        }),
+    );
+  const requests = workspace.pools.flatMap((pool) =>
+    pool.profileIds.slice(0, 2).map((profileId, n) => {
+      const person = DEMO_PEOPLE.find((candidate) => candidate.id === profileId)!;
+      const writer = writers[n % writers.length]!;
+      return thread(
+        `th-${pool.id}-${profileId}`,
+        { name: person.name, headline: person.headline, profileId },
+        { kind: 'enquiry', title: 'Introduction' },
+        'request_pending',
+        writer.name,
+        [
+          {
+            id: 'm1',
+            from: 'organization',
+            author: writer.name,
+            body: `Hello ${person.name.split(' ')[0]}, I work at ${organization}. We saw your public profile and would like to keep in touch about future casting. No reply needed if this is not for you.`,
+            sentAt: ago(now, 20 + n * 26),
+          },
+        ],
+      );
+    }),
+  );
+  return [...fromApplications, ...requests];
+}
+
+function thread(
+  id: string,
+  person: ThreadSummary['person'],
+  topic: ThreadSummary['topic'],
+  status: ThreadStatus,
+  handledBy: string,
+  messages: ThreadMessage[],
+) {
+  const last = messages.at(-1)!;
+  const summary: ThreadSummary = {
+    id,
+    person,
+    topic,
+    status,
+    handledBy,
+    lastMessageAt: last.sentAt,
+    preview: messagePreview(last.body),
+    messages: messages.length,
+  };
+  return { summary, messages };
+}
+
+/** The organization's conversations. Undefined with no seat, or a seat that may not contact people. */
+export function demoOrganizationInbox(
+  organizationId: string,
+  viewingAs: SeatRole | undefined,
+  now: Date,
+): OrganizationInbox | undefined {
+  const found = messagingSeat(organizationId, viewingAs);
+  if (!found) return undefined;
+  return {
+    ...shortlistContextOf(found.workspace, found.role),
+    threads: threadsOf(found.workspace, now).map((item) => item.summary),
+  };
+}
+
+/** One conversation. Another organization's conversation is never found. */
+export function demoOrganizationThread(
+  organizationId: string,
+  threadId: string,
+  viewingAs: SeatRole | undefined,
+  now: Date,
+): OrganizationThread | undefined {
+  const found = messagingSeat(organizationId, viewingAs);
+  const item = found
+    ? threadsOf(found.workspace, now).find((candidate) => candidate.summary.id === threadId)
+    : undefined;
+  if (!found || !item) return undefined;
+  return {
+    ...shortlistContextOf(found.workspace, found.role),
+    thread: item.summary,
+    messages: item.messages,
+  };
+}
+
+/** Counts for the organization's listings. Undefined with no seat, or a seat without reports. */
+export function demoWorkspaceReport(
+  organizationId: string,
+  viewingAs: SeatRole | undefined,
+  now: Date,
+): WorkspaceReport | undefined {
+  const workspace = workspaces.find((candidate) => candidate.organizationId === organizationId);
+  if (!workspace) return undefined;
+  const role = viewingAs ?? workspace.seat;
+  if (!seatCan(role, 'reports.read')) return undefined;
+  const listings = demoOpportunities(now)
+    .filter((listing) => listing.organization.id === organizationId)
+    .map((listing) => ({
+      listingId: listing.id,
+      title: listing.title,
+      state: listing.status === 'closed' ? ('closed' as const) : ('published' as const),
+      // Counted from the same applicants the review board lists.
+      ...listingFigures(applicantsOf(workspace, listing, now)),
+    }));
+  return {
+    ...shortlistContextOf(workspace, role),
+    generatedAt: now.toISOString(),
+    totals: reportTotals(listings),
+    listings,
   };
 }

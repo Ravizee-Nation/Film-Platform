@@ -3089,6 +3089,549 @@
           "entries"
         ]
       },
+      "OrganizationInboxInput": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"]
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"]
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "talent.search",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "threads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "person": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "headline": {
+                      "type": "string"
+                    },
+                    "profileId": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["name", "headline", "profileId"]
+                },
+                "topic": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "application"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "listingId": {
+                          "type": "string"
+                        },
+                        "applicantId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["kind", "title", "listingId", "applicantId"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "enquiry"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["kind", "title"]
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["needs_reply", "waiting", "request_pending", "closed"]
+                },
+                "handledBy": {
+                  "type": "string"
+                },
+                "lastMessageAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "preview": {
+                  "type": "string"
+                },
+                "messages": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "person",
+                "topic",
+                "status",
+                "handledBy",
+                "lastMessageAt",
+                "preview",
+                "messages"
+              ]
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "synthetic",
+          "threads"
+        ]
+      },
+      "OrganizationThreadInput": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"]
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"]
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "talent.search",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "thread": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "person": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "headline": {
+                    "type": "string"
+                  },
+                  "profileId": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": ["name", "headline", "profileId"]
+              },
+              "topic": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "application"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "listingId": {
+                        "type": "string"
+                      },
+                      "applicantId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["kind", "title", "listingId", "applicantId"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "enquiry"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["kind", "title"]
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["needs_reply", "waiting", "request_pending", "closed"]
+              },
+              "handledBy": {
+                "type": "string"
+              },
+              "lastMessageAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "preview": {
+                "type": "string"
+              },
+              "messages": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "person",
+              "topic",
+              "status",
+              "handledBy",
+              "lastMessageAt",
+              "preview",
+              "messages"
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "enum": ["organization", "person"]
+                },
+                "author": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "sentAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": ["id", "from", "author", "body", "sentAt"]
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "synthetic",
+          "thread",
+          "messages"
+        ]
+      },
+      "WorkspaceReportInput": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"]
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"]
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "talent.search",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "listings": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "applications": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "awaiting": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "reviewed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "shortlisted": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "declined": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "listings",
+              "applications",
+              "awaiting",
+              "reviewed",
+              "shortlisted",
+              "declined"
+            ]
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "listingId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["draft", "in_review", "published", "closed"]
+                },
+                "applications": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "awaiting": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "reviewed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "shortlisted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "declined": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "listingId",
+                "title",
+                "state",
+                "applications",
+                "awaiting",
+                "reviewed",
+                "shortlisted",
+                "declined"
+              ]
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "synthetic",
+          "generatedAt",
+          "totals",
+          "listings"
+        ]
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -6267,6 +6810,569 @@
           "entries"
         ],
         "additionalProperties": false
+      },
+      "OrganizationInbox": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"],
+            "additionalProperties": false
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "talent.search",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "threads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "person": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "headline": {
+                      "type": "string"
+                    },
+                    "profileId": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["name", "headline", "profileId"],
+                  "additionalProperties": false
+                },
+                "topic": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "application"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "listingId": {
+                          "type": "string"
+                        },
+                        "applicantId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["kind", "title", "listingId", "applicantId"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "enquiry"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["kind", "title"],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["needs_reply", "waiting", "request_pending", "closed"]
+                },
+                "handledBy": {
+                  "type": "string"
+                },
+                "lastMessageAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "preview": {
+                  "type": "string"
+                },
+                "messages": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "person",
+                "topic",
+                "status",
+                "handledBy",
+                "lastMessageAt",
+                "preview",
+                "messages"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "synthetic",
+          "threads"
+        ],
+        "additionalProperties": false
+      },
+      "OrganizationThread": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"],
+            "additionalProperties": false
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "talent.search",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "thread": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "person": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "headline": {
+                    "type": "string"
+                  },
+                  "profileId": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": ["name", "headline", "profileId"],
+                "additionalProperties": false
+              },
+              "topic": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "application"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "listingId": {
+                        "type": "string"
+                      },
+                      "applicantId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["kind", "title", "listingId", "applicantId"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "enquiry"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["kind", "title"],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["needs_reply", "waiting", "request_pending", "closed"]
+              },
+              "handledBy": {
+                "type": "string"
+              },
+              "lastMessageAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "preview": {
+                "type": "string"
+              },
+              "messages": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "person",
+              "topic",
+              "status",
+              "handledBy",
+              "lastMessageAt",
+              "preview",
+              "messages"
+            ],
+            "additionalProperties": false
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "enum": ["organization", "person"]
+                },
+                "author": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "sentAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": ["id", "from", "author", "body", "sentAt"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "synthetic",
+          "thread",
+          "messages"
+        ],
+        "additionalProperties": false
+      },
+      "WorkspaceReport": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "name", "verified"],
+            "additionalProperties": false
+          },
+          "seat": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "viewingAs": {
+            "type": "string",
+            "enum": ["owner", "admin", "recruiter", "reviewer"]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.read",
+                "profile.read",
+                "profile.edit",
+                "verification.read",
+                "verification.submit",
+                "team.read",
+                "team.manage",
+                "listings.read",
+                "listings.edit",
+                "listings.publish",
+                "applicants.read",
+                "applicants.decide",
+                "candidates.message",
+                "talent.search",
+                "reports.read",
+                "plan.manage"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "listings": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "applications": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "awaiting": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "reviewed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "shortlisted": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "declined": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "listings",
+              "applications",
+              "awaiting",
+              "reviewed",
+              "shortlisted",
+              "declined"
+            ],
+            "additionalProperties": false
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "listingId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["draft", "in_review", "published", "closed"]
+                },
+                "applications": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "awaiting": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "reviewed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "shortlisted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "declined": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "listingId",
+                "title",
+                "state",
+                "applications",
+                "awaiting",
+                "reviewed",
+                "shortlisted",
+                "declined"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "viewer",
+          "organization",
+          "seat",
+          "viewingAs",
+          "permissions",
+          "synthetic",
+          "generatedAt",
+          "totals",
+          "listings"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -7322,6 +8428,196 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Shortlist"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspace/sample/{organizationId}/inbox": {
+      "get": {
+        "operationId": "getSampleOrganizationInbox",
+        "summary": "One fictional organization’s conversations with people. Demonstration content only.",
+        "tags": ["workspace"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["owner", "admin", "recruiter", "reviewer"]
+            },
+            "in": "query",
+            "name": "as",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationInbox"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspace/sample/{organizationId}/inbox/{threadId}": {
+      "get": {
+        "operationId": "getSampleOrganizationThread",
+        "summary": "One fictional conversation between an organization and a person.",
+        "tags": ["workspace"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["owner", "admin", "recruiter", "reviewer"]
+            },
+            "in": "query",
+            "name": "as",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "in": "path",
+            "name": "threadId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationThread"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspace/sample/{organizationId}/reports": {
+      "get": {
+        "operationId": "getSampleWorkspaceReport",
+        "summary": "Counts for one fictional organization’s listings. Numbers only. Demonstration content only.",
+        "tags": ["workspace"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["owner", "admin", "recruiter", "reviewer"]
+            },
+            "in": "query",
+            "name": "as",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "organizationId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceReport"
                 }
               }
             }

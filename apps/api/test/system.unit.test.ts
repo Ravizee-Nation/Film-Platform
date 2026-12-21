@@ -79,8 +79,11 @@ describe('system routes', () => {
       '/v1/studio/sample',
       '/v1/workspace/sample',
       '/v1/workspace/sample/{organizationId}',
+      '/v1/workspace/sample/{organizationId}/inbox',
+      '/v1/workspace/sample/{organizationId}/inbox/{threadId}',
       '/v1/workspace/sample/{organizationId}/listings/{listingId}/applicants',
       '/v1/workspace/sample/{organizationId}/listings/{listingId}/applicants/{applicantId}',
+      '/v1/workspace/sample/{organizationId}/reports',
       '/v1/workspace/sample/{organizationId}/shortlists',
       '/v1/workspace/sample/{organizationId}/shortlists/{shortlistId}',
     ]);

@@ -12,9 +12,12 @@ import {
   fetchSampleInbox,
   fetchSampleMemberships,
   fetchSampleNotifications,
+  fetchSampleOrganizationInbox,
+  fetchSampleOrganizationThread,
   fetchSampleShortlist,
   fetchSampleShortlists,
   fetchSampleStudio,
+  fetchSampleWorkspaceReport,
   fetchSampleWorkspace,
 } from './index';
 
@@ -420,5 +423,48 @@ describe('sample shortlists', () => {
       ok: false,
       reason: 'unavailable',
     });
+  });
+});
+
+describe('sample organization inbox and reports', () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  it('asks for the inbox, one conversation and the report, passing the viewpoint only when given', async () => {
+    const seen: string[] = [];
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        const url = new URL(request.url);
+        seen.push(`${request.method} ${url.pathname}${url.search}`);
+        return json({ ok: true });
+      },
+    });
+    expect((await fetchSampleOrganizationInbox(client, 'org-1')).ok).toBe(true);
+    expect((await fetchSampleOrganizationThread(client, 'org-1', 'th 1', 'owner')).ok).toBe(true);
+    expect((await fetchSampleWorkspaceReport(client, 'org-1', 'admin')).ok).toBe(true);
+    expect(seen).toEqual([
+      'GET /v1/workspace/sample/org-1/inbox',
+      'GET /v1/workspace/sample/org-1/inbox/th%201?as=owner',
+      'GET /v1/workspace/sample/org-1/reports?as=admin',
+    ]);
+  });
+
+  it('tells "not there" apart from "could not load", and never throws', async () => {
+    const off = createApiClient('http://api.test', {
+      fetch: async () => json({ error: { code: 'NOT_FOUND', message: 'x', requestId: 'r' } }, 404),
+    });
+    const broken = createApiClient('http://api.test', {
+      fetch: async () => {
+        throw new Error('offline');
+      },
+    });
+    const notFound = { ok: false, reason: 'not_found' };
+    const unavailable = { ok: false, reason: 'unavailable' };
+    expect(await fetchSampleOrganizationInbox(off, 'o')).toEqual(notFound);
+    expect(await fetchSampleOrganizationThread(off, 'o', 't')).toEqual(notFound);
+    expect(await fetchSampleWorkspaceReport(off, 'o')).toEqual(notFound);
+    expect(await fetchSampleOrganizationInbox(broken, 'o')).toEqual(unavailable);
+    expect(await fetchSampleOrganizationThread(broken, 'o', 't')).toEqual(unavailable);
+    expect(await fetchSampleWorkspaceReport(broken, 'o')).toEqual(unavailable);
   });
 });

@@ -3,6 +3,8 @@ import {
   fetchSampleApplicant,
   fetchSampleApplicants,
   fetchSampleMemberships,
+  fetchSampleOrganizationInbox,
+  fetchSampleOrganizationThread,
   fetchSampleShortlist,
   fetchSampleShortlists,
   fetchSampleWorkspace,
@@ -10,6 +12,8 @@ import {
   type SampleApplicantResult,
   type SampleApplicantsResult,
   type SampleMembershipsResult,
+  type SampleOrganizationInboxResult,
+  type SampleOrganizationThreadResult,
   type SampleShortlistResult,
   type SampleShortlistsResult,
   type SampleWorkspaceResult,
@@ -54,6 +58,23 @@ export const loadShortlist: ShortlistLoader = (organizationId, shortlistId, as) 
 
 export const SHORTLIST_PRIVACY_NOTE =
   'Shortlists are private to this organization. People are not told they are on one. Adding, removing and notes open with partner accounts; nothing can be changed here.';
+
+export type OrganizationInboxLoader = (
+  organizationId: string,
+  as?: WorkspaceSeatRole,
+) => Promise<SampleOrganizationInboxResult>;
+export type OrganizationThreadLoader = (
+  organizationId: string,
+  threadId: string,
+  as?: WorkspaceSeatRole,
+) => Promise<SampleOrganizationThreadResult>;
+export const loadOrganizationInbox: OrganizationInboxLoader = (organizationId, as) =>
+  fetchSampleOrganizationInbox(client(), organizationId, as);
+export const loadOrganizationThread: OrganizationThreadLoader = (organizationId, threadId, as) =>
+  fetchSampleOrganizationThread(client(), organizationId, threadId, as);
+
+export const ORGANIZATION_INBOX_NOTE =
+  'Conversations belong to the organization, not to one seat holder, and go through the platform: no contact details are shared. Replying opens with partner accounts; nothing can be sent here.';
 
 export const DEMO_WORKSPACE_NOTICE = (viewerName: string) =>
   `Demonstration workspace. ${viewerName} and these organizations are fictional. Partner accounts are not open: nothing can be created, published, invited or changed here.`;

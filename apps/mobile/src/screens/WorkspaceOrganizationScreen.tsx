@@ -1,8 +1,10 @@
 import {
   formatDeadline,
+  inboxRuling,
   listingRuling,
   listingStateLabels,
   opportunityKindLabel,
+  seatCan,
   seatRoleLabel,
   seatRoles,
   summarizeWorkspace,
@@ -41,6 +43,7 @@ export function WorkspaceOrganizationScreen({
   onOpenOpportunity,
   onOpenApplicants,
   onOpenShortlists,
+  onOpenInbox,
 }: {
   id: string;
   load?: WorkspaceLoader;
@@ -50,6 +53,8 @@ export function WorkspaceOrganizationScreen({
   onOpenApplicants: (listingId: string, as: SeatRole | undefined) => void;
   /** Opens the organization's shortlists, as the seat this screen is showing. */
   onOpenShortlists: (as: SeatRole | undefined) => void;
+  /** Opens the organization's inbox, as the seat this screen is showing. */
+  onOpenInbox: (as: SeatRole | undefined) => void;
 }) {
   // Undefined means the seat the person really holds.
   const [as, setAs] = useState<SeatRole | undefined>(undefined);
@@ -179,8 +184,15 @@ export function WorkspaceOrganizationScreen({
         })
       )}
       <Button variant="secondary" label="Shortlists" onPress={() => onOpenShortlists(as)} />
+      {seatCan(viewingAs, 'candidates.message') ? (
+        <Button variant="secondary" label="Inbox" onPress={() => onOpenInbox(as)} />
+      ) : (
+        <Text variant="small" muted>
+          {inboxRuling(viewingAs).note}
+        </Text>
+      )}
       <Text variant="small" muted>
-        Talent search, team seats and the organization profile are managed on the web.
+        Talent search, reports, team seats and the organization profile are managed on the web.
       </Text>
 
       <Heading level="heading">See this workspace as another seat</Heading>
