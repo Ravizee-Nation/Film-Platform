@@ -14,3 +14,4 @@ export { ProfileBody } from './ProfileBody';
 export { OpportunityCard } from './OpportunityCard';
 export { ErrorSummary, StudioNotice, StudioStatus } from './StudioParts';
 export { DisciplineChoices } from './DisciplineChoices';
+export { DemoNotice, MessageRow } from './MessagingParts';

@@ -75,7 +75,9 @@ test('a feed link opens the listing it is about, and the bell opens Notification
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Mara');
   await page.getByRole('link', { name: 'Notifications' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Notifications' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'No notifications yet' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('note')).toContainText(
+    'Demonstration notifications',
+  );
 });
 
 test('the feed proxy rejects invalid queries', async ({ request }) => {

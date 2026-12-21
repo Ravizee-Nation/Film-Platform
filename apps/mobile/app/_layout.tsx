@@ -14,6 +14,8 @@ export default function RootLayout() {
         <Stack.Screen name="people/[id]" options={{ title: 'Profile' }} />
         <Stack.Screen name="opportunity/[id]/index" options={{ title: 'Opportunity' }} />
         <Stack.Screen name="opportunity/[id]/apply" options={{ title: 'Draft' }} />
+        <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />
+        <Stack.Screen name="notification-settings" options={{ title: 'Notification settings' }} />
         <Stack.Screen name="welcome" options={{ title: 'Welcome' }} />
         <Stack.Screen name="onboarding" options={{ title: 'Set up your profile' }} />
         <Stack.Screen name="studio/index" options={{ title: 'Creator Studio' }} />

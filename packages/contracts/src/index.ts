@@ -128,4 +128,63 @@ export async function fetchSampleStudio(
   }
 }
 
+export type InboxResponse = ApiSchemas['InboxResponse'];
+export type Conversation = ApiSchemas['Conversation'];
+export type NotificationsResponse = ApiSchemas['NotificationsResponse'];
+type Missing = { ok: false; reason: 'not_found' | 'unavailable' };
+export type SampleInboxResult = { ok: true; inbox: InboxResponse } | Missing;
+export type SampleConversationResult = { ok: true; conversation: Conversation } | Missing;
+export type SampleNotificationsResult = { ok: true; page: NotificationsResponse } | Missing;
+
+const missing = (status: number): Missing => ({
+  ok: false,
+  reason: status === 404 ? 'not_found' : 'unavailable',
+});
+
+/**
+ * Loads the fictional sample inbox. "not_found" means demonstration content is off
+ * here; "unavailable" means it could not be loaded. Never throws.
+ */
+export async function fetchSampleInbox(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<SampleInboxResult> {
+  try {
+    const { data, response } = await client.GET('/v1/messages/sample', { signal });
+    return data ? { ok: true, inbox: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Loads one fictional conversation with its messages. Never throws. */
+export async function fetchSampleConversation(
+  client: ApiClient,
+  id: string,
+  signal?: AbortSignal,
+): Promise<SampleConversationResult> {
+  try {
+    const { data, response } = await client.GET('/v1/messages/sample/{id}', {
+      params: { path: { id } },
+      signal,
+    });
+    return data ? { ok: true, conversation: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Loads the fictional sample notifications. Never throws. */
+export async function fetchSampleNotifications(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<SampleNotificationsResult> {
+  try {
+    const { data, response } = await client.GET('/v1/notifications/sample', { signal });
+    return data ? { ok: true, page: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export * from './admin';

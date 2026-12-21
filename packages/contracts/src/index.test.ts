@@ -6,6 +6,9 @@ import {
   fetchOpportunities,
   fetchOpportunity,
   fetchPersonProfile,
+  fetchSampleConversation,
+  fetchSampleInbox,
+  fetchSampleNotifications,
   fetchSampleStudio,
 } from './index';
 
@@ -227,5 +230,58 @@ describe('fetchSampleStudio', () => {
       },
     });
     expect(await fetchSampleStudio(offline)).toEqual({ ok: false, reason: 'unavailable' });
+  });
+});
+
+describe('sample inbox and notifications', () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  const serving = (path: string, body: unknown) =>
+    createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        expect(new URL(request.url).pathname).toBe(path);
+        expect(request.method).toBe('GET');
+        return json(body);
+      },
+    });
+  const off = createApiClient('http://api.test', {
+    fetch: async () => json({ error: { code: 'NOT_FOUND', message: 'x', requestId: 'r' } }, 404),
+  });
+  const broken = createApiClient('http://api.test', {
+    fetch: async () => {
+      throw new Error('offline');
+    },
+  });
+
+  it('loads the inbox, one conversation by id, and notifications', async () => {
+    const inbox = { viewer: { name: 'Lena Park', profileId: 'mem-lena' }, conversations: [] };
+    expect(await fetchSampleInbox(serving('/v1/messages/sample', inbox))).toEqual({
+      ok: true,
+      inbox,
+    });
+    const conversation = { id: 'con a/b', messages: [] };
+    expect(
+      await fetchSampleConversation(
+        serving('/v1/messages/sample/con%20a%2Fb', conversation),
+        'con a/b',
+      ),
+    ).toEqual({ ok: true, conversation });
+    const page = { viewer: inbox.viewer, notifications: [] };
+    expect(await fetchSampleNotifications(serving('/v1/notifications/sample', page))).toEqual({
+      ok: true,
+      page,
+    });
+  });
+
+  it('tells "switched off" apart from "could not load", and never throws', async () => {
+    expect(await fetchSampleInbox(off)).toEqual({ ok: false, reason: 'not_found' });
+    expect(await fetchSampleConversation(off, 'x')).toEqual({ ok: false, reason: 'not_found' });
+    expect(await fetchSampleNotifications(off)).toEqual({ ok: false, reason: 'not_found' });
+    expect(await fetchSampleInbox(broken)).toEqual({ ok: false, reason: 'unavailable' });
+    expect(await fetchSampleConversation(broken, 'x')).toEqual({
+      ok: false,
+      reason: 'unavailable',
+    });
+    expect(await fetchSampleNotifications(broken)).toEqual({ ok: false, reason: 'unavailable' });
   });
 });

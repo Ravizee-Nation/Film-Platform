@@ -157,6 +157,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/messages/sample': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A fictional member’s conversations and message requests. Demonstration content only. */
+    get: operations['getSampleInbox'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/messages/sample/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One fictional conversation with its messages. Demonstration content only. */
+    get: operations['getSampleConversation'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/notifications/sample': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A fictional member’s notifications. Demonstration content only. */
+    get: operations['getSampleNotifications'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/v1/me': {
     parameters: {
       query?: never;
@@ -946,6 +997,120 @@ export interface components {
       }[];
       sample: boolean;
     };
+    ConversationSummaryInput: {
+      id: string;
+      /** @enum {string} */
+      kind: 'direct' | 'opportunity' | 'collaboration' | 'organization';
+      /** @enum {string} */
+      status: 'active' | 'request';
+      with: {
+        id: string;
+        name: string;
+        headline: string;
+        /** @enum {string} */
+        type: 'person' | 'organization';
+        verified: boolean;
+        profileId: string | null;
+      };
+      context?: {
+        label: string;
+        opportunityId?: string;
+      };
+      preview: string;
+      /** Format: date-time */
+      lastMessageAt: string;
+      unread: number;
+      /** @constant */
+      synthetic: true;
+    };
+    ConversationInput: {
+      id: string;
+      /** @enum {string} */
+      kind: 'direct' | 'opportunity' | 'collaboration' | 'organization';
+      /** @enum {string} */
+      status: 'active' | 'request';
+      with: {
+        id: string;
+        name: string;
+        headline: string;
+        /** @enum {string} */
+        type: 'person' | 'organization';
+        verified: boolean;
+        profileId: string | null;
+      };
+      context?: {
+        label: string;
+        opportunityId?: string;
+      };
+      preview: string;
+      /** Format: date-time */
+      lastMessageAt: string;
+      unread: number;
+      /** @constant */
+      synthetic: true;
+      messages: {
+        id: string;
+        /** @enum {string} */
+        from: 'me' | 'them';
+        senderName: string;
+        /** Format: date-time */
+        sentAt: string;
+        body: string;
+      }[];
+    };
+    InboxResponseInput: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      conversations: components['schemas']['ConversationSummaryInput'][];
+    };
+    NotificationInput: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        | 'opportunity_match'
+        | 'deadline'
+        | 'application_update'
+        | 'message'
+        | 'connection_request'
+        | 'announcement'
+        | 'account';
+      title: string;
+      body: string;
+      /** Format: date-time */
+      at: string;
+      read: boolean;
+      target:
+        | {
+            /** @constant */
+            kind: 'opportunity';
+            id: string;
+          }
+        | {
+            /** @constant */
+            kind: 'conversation';
+            id: string;
+          }
+        | {
+            /** @constant */
+            kind: 'person';
+            id: string;
+          }
+        | {
+            /** @constant */
+            kind: 'none';
+          };
+      /** @constant */
+      synthetic: true;
+    };
+    NotificationsResponseInput: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      notifications: components['schemas']['NotificationInput'][];
+    };
     HealthResponse: {
       /** @constant */
       status: 'ok';
@@ -1646,6 +1811,120 @@ export interface components {
       }[];
       sample: boolean;
     };
+    ConversationSummary: {
+      id: string;
+      /** @enum {string} */
+      kind: 'direct' | 'opportunity' | 'collaboration' | 'organization';
+      /** @enum {string} */
+      status: 'active' | 'request';
+      with: {
+        id: string;
+        name: string;
+        headline: string;
+        /** @enum {string} */
+        type: 'person' | 'organization';
+        verified: boolean;
+        profileId: string | null;
+      };
+      context?: {
+        label: string;
+        opportunityId?: string;
+      };
+      preview: string;
+      /** Format: date-time */
+      lastMessageAt: string;
+      unread: number;
+      /** @constant */
+      synthetic: true;
+    };
+    Conversation: {
+      id: string;
+      /** @enum {string} */
+      kind: 'direct' | 'opportunity' | 'collaboration' | 'organization';
+      /** @enum {string} */
+      status: 'active' | 'request';
+      with: {
+        id: string;
+        name: string;
+        headline: string;
+        /** @enum {string} */
+        type: 'person' | 'organization';
+        verified: boolean;
+        profileId: string | null;
+      };
+      context?: {
+        label: string;
+        opportunityId?: string;
+      };
+      preview: string;
+      /** Format: date-time */
+      lastMessageAt: string;
+      unread: number;
+      /** @constant */
+      synthetic: true;
+      messages: {
+        id: string;
+        /** @enum {string} */
+        from: 'me' | 'them';
+        senderName: string;
+        /** Format: date-time */
+        sentAt: string;
+        body: string;
+      }[];
+    };
+    InboxResponse: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      conversations: components['schemas']['ConversationSummary'][];
+    };
+    Notification: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        | 'opportunity_match'
+        | 'deadline'
+        | 'application_update'
+        | 'message'
+        | 'connection_request'
+        | 'announcement'
+        | 'account';
+      title: string;
+      body: string;
+      /** Format: date-time */
+      at: string;
+      read: boolean;
+      target:
+        | {
+            /** @constant */
+            kind: 'opportunity';
+            id: string;
+          }
+        | {
+            /** @constant */
+            kind: 'conversation';
+            id: string;
+          }
+        | {
+            /** @constant */
+            kind: 'person';
+            id: string;
+          }
+        | {
+            /** @constant */
+            kind: 'none';
+          };
+      /** @constant */
+      synthetic: true;
+    };
+    NotificationsResponse: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      notifications: components['schemas']['Notification'][];
+    };
   };
   responses: never;
   parameters: never;
@@ -2010,6 +2289,122 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['StudioDraft'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleInbox: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InboxResponse'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleConversation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Conversation'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleNotifications: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationsResponse'];
         };
       };
       /** @description Default Response */

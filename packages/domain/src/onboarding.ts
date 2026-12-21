@@ -111,7 +111,9 @@ export function onboardingHasContent(draft: OnboardingDraft): boolean {
     draft.intents.length > 0 ||
     draft.interests.length > 0 ||
     draft.privacyAcknowledged ||
-    draft.finished
+    draft.finished ||
+    // A notification choice changed from its default is an answer too.
+    notificationOptions.some((option) => draft.notifications[option.key] !== option.defaultOn)
   );
 }
 

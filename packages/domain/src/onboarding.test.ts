@@ -48,13 +48,6 @@ describe('a new onboarding draft', () => {
   it('counts as started once anything is answered', () => {
     expect(onboardingHasContent({ ...emptyOnboarding(), interests: ['casting'] })).toBe(true);
     expect(onboardingHasContent({ ...emptyOnboarding(), privacyAcknowledged: true })).toBe(true);
-    // Notification switches alone are defaults, not answers.
-    expect(
-      onboardingHasContent({
-        ...emptyOnboarding(),
-        notifications: { opportunities: false, applications: false, messages: false, news: true },
-      }),
-    ).toBe(false);
   });
 
   it('interests are every opportunity category except "All"', () => {
@@ -209,5 +202,21 @@ describe('audiences and next steps', () => {
 
   it('there is no preview step until the profile can be shown', () => {
     expect(nextSteps(emptyStudio(), answers()).some((s) => s.key === 'preview')).toBe(false);
+  });
+});
+
+describe('notification choices outside setup', () => {
+  it('count as content once one differs from its default, so they are kept', () => {
+    const draft = emptyOnboarding();
+    expect(onboardingHasContent(draft)).toBe(false);
+    expect(
+      onboardingHasContent({ ...draft, notifications: { ...draft.notifications, news: true } }),
+    ).toBe(true);
+    expect(
+      onboardingHasContent({
+        ...draft,
+        notifications: { ...draft.notifications, messages: false },
+      }),
+    ).toBe(true);
   });
 });
