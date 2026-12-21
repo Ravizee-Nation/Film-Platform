@@ -13,3 +13,4 @@ export { CheckRow, ChoiceField, TextField, YesNoField } from './FormControls';
 export { ProfileBody } from './ProfileBody';
 export { OpportunityCard } from './OpportunityCard';
 export { ErrorSummary, StudioNotice, StudioStatus } from './StudioParts';
+export { DisciplineChoices } from './DisciplineChoices';

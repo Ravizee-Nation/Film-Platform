@@ -5,21 +5,17 @@ import {
   availabilityLabels,
   availabilitySchema,
   checkStudio,
-  disciplineGroups,
-  disciplineLabel,
-  disciplines,
   experienceLabels,
   experienceSchema,
   languageLimits,
-  setPrimaryDiscipline,
   skillLimits,
   STUDIO_LIMITS,
-  toggleDiscipline,
   type StudioDraft,
 } from '@film/domain';
 import { useState } from 'react';
 import type { StudioStorage } from '../../lib/studio-storage';
 import { LoadingState } from '../StateViews';
+import { DisciplinePicker } from './DisciplinePicker';
 import { Field } from './Field';
 import { useStudio } from './useStudio';
 
@@ -122,7 +118,6 @@ export function ProfileEditor({ storage }: { storage?: StudioStorage }) {
   };
   const check = checkStudio(draft);
   const needed = Object.values(check.errors);
-  const atLimit = draft.disciplines.length >= STUDIO_LIMITS.disciplines;
 
   return (
     <form
@@ -247,59 +242,7 @@ export function ProfileEditor({ storage }: { storage?: StudioStorage }) {
 
       <section className="card stack" aria-labelledby="disciplines-h">
         <h2 id="disciplines-h">Disciplines</h2>
-        <p className="muted small" id="disciplines-help">
-          Choose every discipline you work in, up to {STUDIO_LIMITS.disciplines}.{' '}
-          {draft.disciplines.length} of {STUDIO_LIMITS.disciplines} chosen.
-          {atLimit ? ' Remove one to choose another.' : ''}
-        </p>
-        {disciplineGroups.map((group) => (
-          <fieldset key={group.key} className="choice" aria-describedby="disciplines-help">
-            <legend>{group.label}</legend>
-            <div className="check-grid">
-              {disciplines
-                .filter((discipline) => discipline.group === group.key)
-                .map((discipline) => {
-                  const chosen = draft.disciplines.includes(discipline.key);
-                  return (
-                    <label key={discipline.key} className="check">
-                      <input
-                        type="checkbox"
-                        checked={chosen}
-                        disabled={!chosen && atLimit}
-                        onChange={() => {
-                          change((current) => toggleDiscipline(current, discipline.key));
-                          setNotice('');
-                        }}
-                      />
-                      <span>{discipline.label}</span>
-                    </label>
-                  );
-                })}
-            </div>
-          </fieldset>
-        ))}
-        {draft.disciplines.length > 1 ? (
-          <fieldset className="choice">
-            <legend>Primary discipline</legend>
-            <p className="muted small">Shown first on your profile and in search results.</p>
-            <div className="check-grid">
-              {draft.disciplines.map((key) => (
-                <label key={key} className="check">
-                  <input
-                    type="radio"
-                    name="primary-discipline"
-                    checked={draft.primaryDiscipline === key}
-                    onChange={() => {
-                      change((current) => setPrimaryDiscipline(current, key));
-                      setNotice(`${disciplineLabel(key)} is now your primary discipline.`);
-                    }}
-                  />
-                  <span>{disciplineLabel(key)}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ) : null}
+        <DisciplinePicker draft={draft} change={change} onNotice={setNotice} />
       </section>
 
       <section className="card stack" aria-labelledby="skills-h">
