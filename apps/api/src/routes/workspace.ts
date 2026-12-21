@@ -1,12 +1,20 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import {
+  applicantBoardSchema,
+  applicantDetailSchema,
   buildError,
   membershipsResponseSchema,
   workspaceQuerySchema,
   workspaceSchema,
 } from '@film/domain';
 import { z } from 'zod';
-import { DEMO_WORKSPACE_VIEWER, demoMemberships, demoWorkspace } from '../demo/workspace';
+import {
+  DEMO_WORKSPACE_VIEWER,
+  demoApplicantBoard,
+  demoApplicantDetail,
+  demoMemberships,
+  demoWorkspace,
+} from '../demo/workspace';
 import { withErrorResponses } from '../schemas';
 
 export interface WorkspaceRouteOptions {
@@ -81,6 +89,65 @@ export const workspaceRoutes: FastifyPluginAsyncZod<WorkspaceRouteOptions> = asy
           .send(buildError('NOT_FOUND', 'That workspace does not exist.', request.id));
       }
       return workspace;
+    },
+  );
+
+  const id = z.string().min(1).max(64);
+
+  app.get(
+    '/v1/workspace/sample/:organizationId/listings/:listingId/applicants',
+    {
+      config: { access: 'public' },
+      schema: {
+        operationId: 'getSampleApplicants',
+        tags: ['workspace'],
+        summary:
+          'Everyone who applied to one fictional listing, prepared for a seat. Demonstration content only.',
+        params: z.object({ organizationId: id, listingId: id }),
+        querystring: workspaceQuerySchema,
+        response: withErrorResponses({ 200: applicantBoardSchema }),
+      },
+    },
+    async (request, reply) => {
+      const { organizationId, listingId } = request.params;
+      const board = off
+        ? undefined
+        : demoApplicantBoard(organizationId, listingId, request.query.as, now());
+      if (!board) {
+        // One answer for an unknown organization, no seat, and another organization's listing.
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'That listing does not exist.', request.id));
+      }
+      return board;
+    },
+  );
+
+  app.get(
+    '/v1/workspace/sample/:organizationId/listings/:listingId/applicants/:applicantId',
+    {
+      config: { access: 'public' },
+      schema: {
+        operationId: 'getSampleApplicant',
+        tags: ['workspace'],
+        summary:
+          'One fictional application: what was sent to the listing, and the team’s notes. Demonstration content only.',
+        params: z.object({ organizationId: id, listingId: id, applicantId: id }),
+        querystring: workspaceQuerySchema,
+        response: withErrorResponses({ 200: applicantDetailSchema }),
+      },
+    },
+    async (request, reply) => {
+      const { organizationId, listingId, applicantId } = request.params;
+      const detail = off
+        ? undefined
+        : demoApplicantDetail(organizationId, listingId, applicantId, request.query.as, now());
+      if (!detail) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'That application does not exist.', request.id));
+      }
+      return detail;
     },
   );
 };

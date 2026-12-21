@@ -154,6 +154,19 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Listing editor, sending for approval, applicant review, shortlists, talent search, inbox, reports | Planned   | Later slices; applicant data also needs real applications                                                                                                                                   |
 | Plan, invoices, single sign-on                                                                    | Planned   | No pricing or paid service is decided or provisioned                                                                                                                                        |
 
+## Slice 9: Listing editor and applicant review (2026-12-21)
+
+| Component                                                                                        | Label     | Notes                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Listing-draft rules (`packages/domain/src/listing-draft.ts`)                                     | Complete  | Required fields, limits, closing date, unpaid work must say what is offered, fixed submission terms, what an unverified organization may send                                 |
+| Applicant rules (`packages/domain/src/applicants.ts`)                                            | Complete  | Stages, filters, counts, what each seat may do; shared by the API, web and mobile                                                                                             |
+| Web: listing editor                                                                              | Mock      | A draft in this browser, one per organization. There is no route that receives a listing                                                                                      |
+| `GET /v1/workspace/sample/{organizationId}/listings/{listingId}/applicants` and `/{applicantId}` | Prototype | Invented applicants behind `DEMO_CONTENT`, in numbers that match the dashboard. One "not found" for no seat, an unknown listing and another organization's listing. Read-only |
+| Web and mobile: applicant board and application                                                  | Prototype | Browser-tested (web) with accessibility scans in light and dark mode and at 320px; component-tested (mobile), not yet run on a phone or simulator                             |
+| Sending a listing for approval, the agency's approval queue                                      | Planned   | Needs partner accounts (D7) and stored listings                                                                                                                               |
+| Shortlist, decline, add a note, message an applicant, withdraw                                   | Planned   | Needs real applications and accounts; decisions must be recorded and applicants told                                                                                          |
+| Files in applications                                                                            | Planned   | Needs approved media storage with access limited to seat holders, ending on withdrawal                                                                                        |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

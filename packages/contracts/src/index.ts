@@ -230,4 +230,58 @@ export async function fetchSampleWorkspace(
   }
 }
 
+export type ApplicantBoard = ApiSchemas['ApplicantBoard'];
+export type ApplicantDetail = ApiSchemas['ApplicantDetail'];
+export type SampleApplicantsResult = { ok: true; board: ApplicantBoard } | Missing;
+export type SampleApplicantResult = { ok: true; detail: ApplicantDetail } | Missing;
+
+/** Where one listing's applications are read from. */
+export interface ApplicantsAddress {
+  organizationId: string;
+  listingId: string;
+  /** A demonstration viewpoint; leave out for the seat really held. */
+  as?: WorkspaceSeatRole;
+}
+
+/**
+ * Loads everyone who applied to one fictional listing. "not_found" also covers a
+ * listing of an organization the viewer holds no seat in. Never throws.
+ */
+export async function fetchSampleApplicants(
+  client: ApiClient,
+  { organizationId, listingId, as }: ApplicantsAddress,
+  signal?: AbortSignal,
+): Promise<SampleApplicantsResult> {
+  try {
+    const { data, response } = await client.GET(
+      '/v1/workspace/sample/{organizationId}/listings/{listingId}/applicants',
+      { params: { path: { organizationId, listingId }, query: as ? { as } : {} }, signal },
+    );
+    return data ? { ok: true, board: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Loads one fictional application. Never throws. */
+export async function fetchSampleApplicant(
+  client: ApiClient,
+  { organizationId, listingId, as }: ApplicantsAddress,
+  applicantId: string,
+  signal?: AbortSignal,
+): Promise<SampleApplicantResult> {
+  try {
+    const { data, response } = await client.GET(
+      '/v1/workspace/sample/{organizationId}/listings/{listingId}/applicants/{applicantId}',
+      {
+        params: { path: { organizationId, listingId, applicantId }, query: as ? { as } : {} },
+        signal,
+      },
+    );
+    return data ? { ok: true, detail: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export * from './admin';

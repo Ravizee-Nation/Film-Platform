@@ -7,6 +7,8 @@ import {
   fetchOpportunity,
   fetchPersonProfile,
   fetchSampleConversation,
+  fetchSampleApplicant,
+  fetchSampleApplicants,
   fetchSampleInbox,
   fetchSampleMemberships,
   fetchSampleNotifications,
@@ -327,5 +329,54 @@ describe('sample workspace', () => {
     expect(await fetchSampleWorkspace(off, 'x')).toEqual({ ok: false, reason: 'not_found' });
     expect(await fetchSampleMemberships(broken)).toEqual({ ok: false, reason: 'unavailable' });
     expect(await fetchSampleWorkspace(broken, 'x')).toEqual({ ok: false, reason: 'unavailable' });
+  });
+});
+
+describe('sample applicants', () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  const address = { organizationId: 'org-1', listingId: 'opp 1' };
+
+  it('loads a board and one application, passing the viewpoint only when given', async () => {
+    const seen: string[] = [];
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        const url = new URL(request.url);
+        seen.push(`${request.method} ${url.pathname}${url.search}`);
+        return json({ ok: true });
+      },
+    });
+    expect((await fetchSampleApplicants(client, address)).ok).toBe(true);
+    expect((await fetchSampleApplicant(client, { ...address, as: 'reviewer' }, 'apl-2')).ok).toBe(
+      true,
+    );
+    expect(seen).toEqual([
+      'GET /v1/workspace/sample/org-1/listings/opp%201/applicants',
+      'GET /v1/workspace/sample/org-1/listings/opp%201/applicants/apl-2?as=reviewer',
+    ]);
+  });
+
+  it('tells "not there" apart from "could not load", and never throws', async () => {
+    const off = createApiClient('http://api.test', {
+      fetch: async () => json({ error: { code: 'NOT_FOUND', message: 'x', requestId: 'r' } }, 404),
+    });
+    const broken = createApiClient('http://api.test', {
+      fetch: async () => {
+        throw new Error('offline');
+      },
+    });
+    expect(await fetchSampleApplicants(off, address)).toEqual({ ok: false, reason: 'not_found' });
+    expect(await fetchSampleApplicant(off, address, 'a')).toEqual({
+      ok: false,
+      reason: 'not_found',
+    });
+    expect(await fetchSampleApplicants(broken, address)).toEqual({
+      ok: false,
+      reason: 'unavailable',
+    });
+    expect(await fetchSampleApplicant(broken, address, 'a')).toEqual({
+      ok: false,
+      reason: 'unavailable',
+    });
   });
 });

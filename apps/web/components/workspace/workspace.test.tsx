@@ -258,3 +258,36 @@ describe('restricted sections', () => {
     expect(screen.getByText(/An Admin or Owner edits it/)).toBeInTheDocument();
   });
 });
+
+describe('a page inside a section', () => {
+  it('has its own heading, a way back, and viewpoint links that stay on the page', () => {
+    render(
+      <WorkspaceShell
+        workspace={workspaceFor('admin')}
+        current="listings"
+        page={{
+          title: 'New listing',
+          path: '/workspace/org-harbor-lane/listings/new',
+          back: {
+            label: 'Harbor Lane Casting: Listings',
+            href: '/workspace/org-harbor-lane/listings',
+          },
+        }}
+      >
+        <p>body</p>
+      </WorkspaceShell>,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('New listing');
+    expect(screen.getByRole('link', { name: 'Harbor Lane Casting: Listings' })).toHaveAttribute(
+      'href',
+      '/workspace/org-harbor-lane/listings',
+    );
+    const sections = within(screen.getByRole('navigation', { name: 'Workspace sections' }));
+    expect(sections.getByRole('link', { name: 'Listings' })).not.toHaveAttribute('aria-current');
+    const viewpoint = within(screen.getByRole('navigation', { name: 'Demonstration viewpoint' }));
+    expect(viewpoint.getByRole('link', { name: 'Reviewer' })).toHaveAttribute(
+      'href',
+      '/workspace/org-harbor-lane/listings/new?as=reviewer',
+    );
+  });
+});
