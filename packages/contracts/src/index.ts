@@ -187,4 +187,47 @@ export async function fetchSampleNotifications(
   }
 }
 
+export type WorkspaceMemberships = ApiSchemas['WorkspaceMemberships'];
+export type Workspace = ApiSchemas['Workspace'];
+export type WorkspaceSeatRole = Workspace['viewingAs'];
+export type SampleMembershipsResult = { ok: true; page: WorkspaceMemberships } | Missing;
+export type SampleWorkspaceResult = { ok: true; workspace: Workspace } | Missing;
+
+/**
+ * Loads the organizations a fictional person holds a seat in. "not_found" means
+ * demonstration content is off here. Never throws.
+ */
+export async function fetchSampleMemberships(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<SampleMembershipsResult> {
+  try {
+    const { data, response } = await client.GET('/v1/workspace/sample', { signal });
+    return data ? { ok: true, page: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/**
+ * Loads one fictional organization's workspace as the API prepares it for a seat.
+ * "not_found" also covers an organization the viewer holds no seat in. Never throws.
+ */
+export async function fetchSampleWorkspace(
+  client: ApiClient,
+  organizationId: string,
+  as?: WorkspaceSeatRole,
+  signal?: AbortSignal,
+): Promise<SampleWorkspaceResult> {
+  try {
+    const { data, response } = await client.GET('/v1/workspace/sample/{organizationId}', {
+      params: { path: { organizationId }, query: as ? { as } : {} },
+      signal,
+    });
+    return data ? { ok: true, workspace: data } : missing(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export * from './admin';

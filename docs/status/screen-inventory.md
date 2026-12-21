@@ -13,7 +13,7 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-21 (slice 7). Counts: Tested 14, Mocked 24, Scaffolded 10, Designed 54, Accepted 0. Total 102.
+Last updated: 2026-12-21 (slice 8). Counts: Tested 14, Mocked 29, Scaffolded 10, Designed 49, Accepted 0. Total 102.
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
@@ -137,22 +137,22 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Partner workspace
 
-| ID     | Screen                              | Who              | Surface  | Phase | Workstream | Status   | Notes |
-| ------ | ----------------------------------- | ---------------- | -------- | ----- | ---------- | -------- | ----- |
-| ORG-01 | Partner dashboard                   | All seats        | Web, app | 7     | 4          | Designed |       |
-| ORG-02 | Organization profile and editor     | Admin, Owner     | Web      | 7     | 4          | Designed |       |
-| ORG-03 | Verification status                 | Admin, Owner     | Web, app | 7*    | 4          | Designed |       |
-| ORG-04 | Team and seats                      | Admin, Owner     | Web      | 7*    | 4          | Designed |       |
-| ORG-05 | Listings                            | Recruiter, Admin | Web, app | 7     | 4          | Designed |       |
-| ORG-06 | Listing editor and submission terms | Recruiter, Admin | Web      | 7     | 4          | Designed |       |
-| ORG-07 | Applicant review board              | Recruiter, Admin | Web, app | 7     | 4          | Designed |       |
-| ORG-08 | Applicant detail                    | Recruiter, Admin | Web, app | 7     | 4          | Designed |       |
-| ORG-09 | Shortlists and team notes           | All seats        | Web, app | 7     | 4          | Designed |       |
-| ORG-10 | Talent search                       | Recruiter, Admin | Web, app | 7     | 4          | Designed |       |
-| ORG-11 | Organization inbox                  | Recruiter, Admin | Web, app | 6     | 4          | Designed |       |
-| ORG-12 | Reports                             | Admin, Owner     | Web      | 7     | 4          | Designed |       |
-| ORG-13 | Plan and invoices                   | Owner            | Web      | 8     | 4          | Designed |       |
-| ORG-14 | Single sign-on settings             | Owner            | Web      | 8     | 4          | Designed |       |
+| ID     | Screen                              | Who              | Surface  | Phase | Workstream | Status   | Notes                                                                                                                                                                                                                                     |
+| ------ | ----------------------------------- | ---------------- | -------- | ----- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ORG-01 | Partner dashboard                   | All seats        | Web, app | 7     | 4          | Mocked   | Web and mobile: listing counts and applicant numbers for the seat, verification summary. One person can hold seats in several organizations. Read-only: one fictional person's seats from the API behind `DEMO_CONTENT`. Tested           |
+| ORG-02 | Organization profile and editor     | Admin, Owner     | Web      | 7     | 4          | Mocked   | Web: the profile is shown and each seat is told whether it may edit. The editor is not built. Read-only: one fictional person's seats from the API behind `DEMO_CONTENT`. Tested                                                          |
+| ORG-03 | Verification status                 | Admin, Owner     | Web, app | 7*    | 4          | Mocked   | Web and mobile: state, what the agency asks for, and what is still needed. Nothing can be submitted; a seat without access is told so. Read-only: one fictional person's seats from the API behind `DEMO_CONTENT`. Tested                 |
+| ORG-04 | Team and seats                      | Admin, Owner     | Web      | 7*    | 4          | Mocked   | Web: seats, roles, invitations and seat usage. No inviting or changing seats; a seat without access is told so. Read-only: one fictional person's seats from the API behind `DEMO_CONTENT`. Tested                                        |
+| ORG-05 | Listings                            | Recruiter, Admin | Web, app | 7     | 4          | Mocked   | Web and mobile: drafts, listings with the agency, published and closed, with what the seat may do next as text. No editor and no sending for approval. Read-only: one fictional person's seats from the API behind `DEMO_CONTENT`. Tested |
+| ORG-06 | Listing editor and submission terms | Recruiter, Admin | Web      | 7     | 4          | Designed |                                                                                                                                                                                                                                           |
+| ORG-07 | Applicant review board              | Recruiter, Admin | Web, app | 7     | 4          | Designed |                                                                                                                                                                                                                                           |
+| ORG-08 | Applicant detail                    | Recruiter, Admin | Web, app | 7     | 4          | Designed |                                                                                                                                                                                                                                           |
+| ORG-09 | Shortlists and team notes           | All seats        | Web, app | 7     | 4          | Designed |                                                                                                                                                                                                                                           |
+| ORG-10 | Talent search                       | Recruiter, Admin | Web, app | 7     | 4          | Designed |                                                                                                                                                                                                                                           |
+| ORG-11 | Organization inbox                  | Recruiter, Admin | Web, app | 6     | 4          | Designed |                                                                                                                                                                                                                                           |
+| ORG-12 | Reports                             | Admin, Owner     | Web      | 7     | 4          | Designed |                                                                                                                                                                                                                                           |
+| ORG-13 | Plan and invoices                   | Owner            | Web      | 8     | 4          | Designed |                                                                                                                                                                                                                                           |
+| ORG-14 | Single sign-on settings             | Owner            | Web      | 8     | 4          | Designed |                                                                                                                                                                                                                                           |
 
 ## Investor
 
