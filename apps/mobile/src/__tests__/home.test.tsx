@@ -171,8 +171,8 @@ describe('notifications', () => {
     expect(mockPush).toHaveBeenCalledWith('/notifications');
   });
 
-  it('the Notifications screen shows its empty state', async () => {
-    await render(<NotificationsScreen />);
-    expect(screen.getByRole('header', { name: 'No notifications yet' })).toBeOnTheScreen();
+  it('the Notifications screen shows its empty state when there is nothing to show', async () => {
+    await render(<NotificationsScreen load={async () => ({ ok: false, reason: 'not_found' })} />);
+    expect(await screen.findByRole('header', { name: 'No notifications yet' })).toBeOnTheScreen();
   });
 });

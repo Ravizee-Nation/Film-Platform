@@ -1,5 +1,5 @@
-import { SectionScreen } from '../../src/screens/SectionScreen';
+import { MessagesScreen } from '../../src/screens/MessagesScreen';
 
 export default function MessagesTab() {
-  return <SectionScreen section="messages" />;
+  return <MessagesScreen />;
 }

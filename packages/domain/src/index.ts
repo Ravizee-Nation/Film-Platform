@@ -10,3 +10,4 @@ export * from './opportunities';
 export * from './application-draft';
 export * from './studio';
 export * from './onboarding';
+export * from './messaging';

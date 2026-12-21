@@ -13,7 +13,7 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-21 (slice 6). Counts: Tested 14, Mocked 19, Scaffolded 12, Designed 57, Accepted 0. Total 102.
+Last updated: 2026-12-21 (slice 7). Counts: Tested 14, Mocked 24, Scaffolded 10, Designed 54, Accepted 0. Total 102.
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
@@ -87,18 +87,18 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Messages
 
-| ID     | Screen           | Who    | Surface  | Phase | Workstream | Status     | Notes             |
-| ------ | ---------------- | ------ | -------- | ----- | ---------- | ---------- | ----------------- |
-| MSG-01 | Inbox            | Member | App, web | 6     | 2          | Scaffolded | Empty-state shell |
-| MSG-02 | Conversation     | Member | App, web | 6     | 2          | Designed   |                   |
-| MSG-03 | Message requests | Member | App, web | 6     | 2          | Designed   |                   |
+| ID     | Screen           | Who    | Surface  | Phase | Workstream | Status | Notes                                                                                                                                                                                                                    |
+| ------ | ---------------- | ------ | -------- | ----- | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MSG-01 | Inbox            | Member | App, web | 6     | 2          | Mocked | Inbox with Unread and Requests filters, unread counts, verified markers and what each conversation is about. Nothing can be sent. Read-only: one fictional member's data from the API behind `DEMO_CONTENT`. Tested      |
+| MSG-02 | Conversation     | Member | App, web | 6     | 2          | Mocked | Messages by day, links to the profile and the opportunity. No composer: replying needs accounts (D7). Read-only: one fictional member's data from the API behind `DEMO_CONTENT`. Tested                                  |
+| MSG-03 | Message requests | Member | App, web | 6     | 2          | Mocked | Requests kept apart from the inbox; one message each; a safety warning on unverified senders. No accept, decline, block or report yet. Read-only: one fictional member's data from the API behind `DEMO_CONTENT`. Tested |
 
 ## Notifications
 
-| ID     | Screen                | Who    | Surface  | Phase | Workstream | Status     | Notes                                    |
-| ------ | --------------------- | ------ | -------- | ----- | ---------- | ---------- | ---------------------------------------- |
-| NTF-01 | Notifications         | Member | App, web | 6     | 2          | Scaffolded | Empty-state shell behind the header bell |
-| NTF-02 | Notification settings | Member | App, web | 6     | 2          | Designed   |                                          |
+| ID     | Screen                | Who    | Surface  | Phase | Workstream | Status | Notes                                                                                                                                                                                                                   |
+| ------ | --------------------- | ------ | -------- | ----- | ---------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NTF-01 | Notifications         | Member | App, web | 6     | 2          | Mocked | Grouped by Today, This week and Earlier; Unread filter; each leads to its conversation, listing or profile. Cannot be marked as read. Read-only: one fictional member's data from the API behind `DEMO_CONTENT`. Tested |
+| NTF-02 | Notification settings | Member | App, web | 6     | 2          | Mocked | The same four choices as setup, kept on the device; account and security notices always on. Nothing is delivered. Tested                                                                                                |
 
 ## Profile
 

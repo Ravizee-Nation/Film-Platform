@@ -128,6 +128,19 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Web: sign-up and sign-in pages                               | Stub      | Say accounts are not open and describe the verify-first flow. No fields; nothing is collected               |
 | Accounts, saved notification choices, organization, investor | Planned   | Need the authentication decision (D7); investor access also needs D12. Shown as "not available yet"         |
 
+## Slice 7: Messages and notifications (2026-12-21)
+
+| Component                                                        | Label     | Notes                                                                                                        |
+| ---------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
+| Messaging rules (`packages/domain/src/messaging.ts`)             | Complete  | Contract, inbox filters, unread counts, grouping by day, notification groups; shared by web and mobile       |
+| `GET /v1/messages/sample`, `/v1/messages/sample/{id}`            | Prototype | One fictional member's inbox behind `DEMO_CONTENT`. Read-only: there is no route that sends or changes       |
+| `GET /v1/notifications/sample`                                   | Prototype | The same fictional member's notifications; each leads to a conversation, listing or profile that exists      |
+| Web: inbox, conversation, requests, notifications                | Prototype | Server-rendered; browser-tested with accessibility scans in light and dark mode and at 320px                 |
+| Mobile: the same screens                                         | Prototype | Component-tested; iOS and Android bundles export; not yet run on a phone or simulator                        |
+| Notification settings                                            | Mock      | The setup choices, kept on the device (browser storage on web, memory on mobile). Nothing is delivered       |
+| Sending, requests (accept, decline), block, report, mark as read | Planned   | Need member accounts (D7), stored conversations with a participant check on every read, and moderation tools |
+| Push and email delivery                                          | Planned   | Needs D7 and an approved delivery service; no service is provisioned                                         |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements
