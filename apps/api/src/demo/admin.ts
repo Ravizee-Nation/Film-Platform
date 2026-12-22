@@ -2,12 +2,14 @@
 import {
   LISTING_REVIEW_TARGET_HOURS,
   REPORT_REVIEW_TARGET_HOURS,
+  SUBMISSION_FLAG_TARGET_HOURS,
   opportunityKindLabel,
   type AdminOverview,
   type ContentReport,
   type ListingReviewCase,
   type OpportunityKind,
   type StaffPermission,
+  type SubmissionFlag,
   type VerificationCase,
 } from '@film/domain';
 
@@ -339,7 +341,7 @@ function liveQueue(
 }
 
 /**
- * Queue counts the role is allowed to see. Verification, listings and reports reflect
+ * Queue counts the role is allowed to see. Verification, listings, reports and submissions reflect
  * the live demo queues; the rest are fixed numbers until those modules are built.
  */
 export function demoQueues(
@@ -348,6 +350,7 @@ export function demoQueues(
     cases: readonly VerificationCase[];
     listings: readonly ListingReviewCase[];
     reports: readonly ContentReport[];
+    flags: readonly SubmissionFlag[];
   },
   now: Date,
 ): AdminOverview['queues'] {
@@ -380,6 +383,16 @@ export function demoQueues(
         permission: 'reports.review',
       },
       live.reports.filter((item) => item.status === 'open').map((item) => item.firstReportedAt),
+      now,
+    ),
+    liveQueue(
+      {
+        module: 'submissions',
+        label: 'Submissions flagged',
+        targetHours: SUBMISSION_FLAG_TARGET_HOURS,
+        permission: 'submissions.oversee',
+      },
+      live.flags.filter((item) => item.status === 'open').map((item) => item.raisedAt),
       now,
     ),
     ...DEMO_QUEUES,

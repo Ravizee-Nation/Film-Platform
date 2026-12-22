@@ -114,4 +114,40 @@ describe('adminApi', () => {
       reason: 'conflict',
     });
   });
+
+  it('looks up people, opens one account, acts on it, and works submission flags', async () => {
+    const seen: string[] = [];
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        const url = new URL(request.url);
+        seen.push(`${request.method} ${url.pathname}${url.search}`);
+        if (request.method === 'POST') seen.push(JSON.stringify(await request.json()));
+        return json({ id: 'x', items: [], total: 0, demo: true });
+      },
+    });
+    const api = adminApi(client);
+    expect(await api.people({ q: 'amara', status: 'active' })).toMatchObject({ ok: true });
+    expect(await api.people()).toMatchObject({ ok: true });
+    expect(await api.person('mem-1')).toMatchObject({ ok: true });
+    expect(
+      await api.actOnPerson('mem-1', { action: 'restrict', reason: 'Repeated spam posts.' }),
+    ).toMatchObject({ ok: true });
+    expect(await api.submissionFlags()).toMatchObject({ ok: true });
+    expect(
+      await api.decideSubmissionFlag('sf-1', {
+        decision: 'end_access',
+        reason: 'Withdrawn by the creator.',
+      }),
+    ).toMatchObject({ ok: true });
+    expect(seen).toEqual([
+      'GET /admin/v1/people?q=amara&status=active',
+      'GET /admin/v1/people',
+      'GET /admin/v1/people/mem-1',
+      'POST /admin/v1/people/mem-1/action',
+      '{"action":"restrict","reason":"Repeated spam posts."}',
+      'GET /admin/v1/submission-flags',
+      'POST /admin/v1/submission-flags/sf-1/decision',
+      '{"decision":"end_access","reason":"Withdrawn by the creator."}',
+    ]);
+  });
 });

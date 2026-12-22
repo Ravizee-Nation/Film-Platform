@@ -1,12 +1,16 @@
 'use server';
 
 import {
+  accountActionSchema,
+  accountStatusLabel,
   listingDecisionSchema,
   listingDecisions,
   reasonSchema,
   reportDecisionSchema,
   reportDecisions,
   staffRoleSchema,
+  submissionFlagDecisionSchema,
+  submissionFlagStatusLabels,
   verificationDecisionSchema,
 } from '@film/domain';
 import { revalidatePath } from 'next/cache';
@@ -61,9 +65,10 @@ function parseDecision<T>(
   formData: FormData,
   schema: { safeParse: (value: unknown) => { success: true; data: T } | { success: false } },
   choose: string,
+  key: 'decision' | 'action' = 'decision',
 ): Parsed<T> {
   const parsed = schema.safeParse({
-    decision: formData.get('decision'),
+    [key]: formData.get('decision'),
     reason: formData.get('reason'),
   });
   const id = String(formData.get('caseId') ?? '');
@@ -129,5 +134,45 @@ export async function decideContentReport(
   return {
     status: 'done',
     message: `${result.data.subject.label} ${outcome}. The decision is in the audit log.`,
+  };
+}
+
+/** Restricts, suspends or reinstates a member account. The form sends the person's id. */
+export async function actOnPerson(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  const input = parseDecision(formData, accountActionSchema, 'Choose an action.', 'action');
+  if (!input.ok) return input.state;
+  const result = await (await staffApi()).actOnPerson(input.id, input.body);
+  if (!result.ok) {
+    return result.reason === 'conflict'
+      ? {
+          status: 'error',
+          message: 'That action no longer applies to this account. Reload to see its standing.',
+        }
+      : refusal(result);
+  }
+  refresh(`/people/${input.id}`);
+  refresh('/people');
+  return {
+    status: 'done',
+    message: `${result.data.name} is now ${accountStatusLabel(result.data.status).toLowerCase()}. The action is in the audit log.`,
+  };
+}
+
+/** Ends a recipient's access to a submitted work, or closes the flag with no action. */
+export async function decideSubmissionFlag(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  const input = parseDecision(formData, submissionFlagDecisionSchema, 'Choose a decision.');
+  if (!input.ok) return input.state;
+  const result = await (await staffApi()).decideSubmissionFlag(input.id, input.body);
+  if (!result.ok) return refusal(result);
+  refresh('/submissions');
+  return {
+    status: 'done',
+    message: `"${result.data.submission.title}": ${submissionFlagStatusLabels[result.data.status].toLowerCase()}. The decision is in the audit log.`,
   };
 }

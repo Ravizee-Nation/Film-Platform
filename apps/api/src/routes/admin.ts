@@ -3,6 +3,9 @@ import {
   adminOverviewSchema,
   auditQuerySchema,
   auditResponseSchema,
+  accountActionSchema,
+  accountStatusAfter,
+  accountStatusLabel,
   approvalBlocker,
   buildError,
   byLongestWaiting,
@@ -12,11 +15,21 @@ import {
   listingReviewListSchema,
   listingReviewCaseSchema,
   listingStatusAfter,
+  maskEmail,
+  matchesPerson,
+  memberAccountDetailSchema,
+  memberAccountListSchema,
+  peopleQuerySchema,
   LISTING_REVIEW_TARGET_HOURS,
   REPORT_REVIEW_TARGET_HOURS,
   reportDecisionSchema,
   reportStatusAfter,
   staffCan,
+  submissionFlagDecisionSchema,
+  submissionFlagListSchema,
+  submissionFlagSchema,
+  submissionFlagStatusAfter,
+  SUBMISSION_FLAG_TARGET_HOURS,
   staffIdentitySchema,
   verificationCaseSchema,
   verificationDecisionSchema,
@@ -26,6 +39,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { recordAudit, type AuditEvent } from '../admin/audit';
+import { createDemoAccounts, createDemoSubmissionFlags, type DemoAccount } from '../demo/accounts';
 import {
   VERIFICATION_TARGET_HOURS,
   createDemoListingCases,
@@ -52,7 +66,19 @@ export const adminRoutes: FastifyPluginAsyncZod<AdminRouteOptions> = async (app,
   const cases = options.demoContent === 'on' ? createDemoVerificationCases(now()) : [];
   const listings = options.demoContent === 'on' ? createDemoListingCases(now()) : [];
   const reports = options.demoContent === 'on' ? createDemoReports(now()) : [];
+  const accounts = options.demoContent === 'on' ? createDemoAccounts(now()) : [];
+  const flags = options.demoContent === 'on' ? createDemoSubmissionFlags(now()) : [];
   const demo = options.demoContent === 'on';
+
+  /** What leaves the server about an account: the address is masked, always. */
+  const publicAccount = ({ fullEmail, history: _history, ...account }: DemoAccount) => ({
+    ...account,
+    email: maskEmail(fullEmail),
+  });
+  const accountDetail = ({ fullEmail, ...account }: DemoAccount) => ({
+    ...account,
+    email: maskEmail(fullEmail),
+  });
 
   /** An organization counts as verified once its verification case here is approved. */
   const withLiveVerification = (item: (typeof listings)[number]) => ({
@@ -118,7 +144,7 @@ export const adminRoutes: FastifyPluginAsyncZod<AdminRouteOptions> = async (app,
     },
     async (request) => ({
       queues: demo
-        ? demoQueues(request.staff!.permissions, { cases, listings, reports }, now())
+        ? demoQueues(request.staff!.permissions, { cases, listings, reports, flags }, now())
         : [],
       demo,
     }),
@@ -327,6 +353,187 @@ export const adminRoutes: FastifyPluginAsyncZod<AdminRouteOptions> = async (app,
         },
         () => {
           item.status = reportStatusAfter(decision);
+          item.decidedBy = request.staff!.name;
+          return item;
+        },
+      );
+    },
+  );
+
+  app.get(
+    '/admin/v1/people',
+    {
+      config: { access: { staff: 'people.read' } },
+      schema: {
+        operationId: 'adminListPeople',
+        tags: ['admin'],
+        summary:
+          'Member accounts by name. Search by part of a name or by a whole email address. Addresses are returned masked.',
+        querystring: peopleQuerySchema,
+        response: withErrorResponses({ 200: memberAccountListSchema }),
+      },
+    },
+    async (request) => {
+      const { q, status } = request.query;
+      const items = accounts
+        .filter((account) => matchesPerson(account, account.fullEmail, q))
+        .filter((account) => !status || account.status === status)
+        .map(publicAccount);
+      return { items, total: items.length, demo };
+    },
+  );
+
+  app.get(
+    '/admin/v1/people/:id',
+    {
+      config: { access: { staff: 'people.read' } },
+      schema: {
+        operationId: 'adminGetPerson',
+        tags: ['admin'],
+        summary:
+          "One member account's standing and history. Opening it is recorded in the audit log.",
+        params: z.object({ id: z.string().min(1).max(64) }),
+        response: withErrorResponses({ 200: memberAccountDetailSchema }),
+      },
+    },
+    async (request, reply) => {
+      const account = accounts.find((candidate) => candidate.id === request.params.id);
+      if (!account) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'This account does not exist.', request.id));
+      }
+      return audited(
+        request,
+        reply,
+        { action: 'person.view', target: { type: 'person', id: account.id, label: account.name } },
+        () => accountDetail(account),
+      );
+    },
+  );
+
+  app.post(
+    '/admin/v1/people/:id/action',
+    {
+      config: { access: { staff: 'people.act' } },
+      schema: {
+        operationId: 'adminActOnPerson',
+        tags: ['admin'],
+        summary:
+          'Restrict, suspend or reinstate a member account. A reason is required and the action is audited.',
+        params: z.object({ id: z.string().min(1).max(64) }),
+        body: accountActionSchema,
+        response: withErrorResponses({ 200: memberAccountDetailSchema }),
+      },
+    },
+    async (request, reply) => {
+      const account = accounts.find((candidate) => candidate.id === request.params.id);
+      if (!account) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'This account does not exist.', request.id));
+      }
+      const { action, reason } = request.body;
+      const next = accountStatusAfter(account.status, action);
+      if (!next) {
+        return reply
+          .code(409)
+          .send(
+            buildError(
+              'CONFLICT',
+              `This account is ${accountStatusLabel(account.status).toLowerCase()}, so that action does not apply.`,
+              request.id,
+              { status: account.status },
+            ),
+          );
+      }
+      return audited(
+        request,
+        reply,
+        {
+          action: `person.${action}`,
+          target: { type: 'person', id: account.id, label: account.name },
+          reason,
+          details: { from: account.status, to: next },
+        },
+        () => {
+          account.status = next;
+          account.history.unshift({
+            at: now().toISOString(),
+            action,
+            by: request.staff!.name,
+            reason,
+          });
+          return accountDetail(account);
+        },
+      );
+    },
+  );
+
+  app.get(
+    '/admin/v1/submission-flags',
+    {
+      config: { access: { staff: 'submissions.oversee' } },
+      schema: {
+        operationId: 'adminListSubmissionFlags',
+        tags: ['admin'],
+        summary:
+          'Submissions that need a look, longest-waiting first. Facts about each submission only: the work itself is never returned.',
+        response: withErrorResponses({ 200: submissionFlagListSchema }),
+      },
+    },
+    async () => ({
+      items: byLongestWaiting(
+        flags,
+        (item) => item.status === 'open',
+        (item) => item.raisedAt,
+      ),
+      targetHours: SUBMISSION_FLAG_TARGET_HOURS,
+      demo,
+    }),
+  );
+
+  app.post(
+    '/admin/v1/submission-flags/:id/decision',
+    {
+      config: { access: { staff: 'submissions.oversee' } },
+      schema: {
+        operationId: 'adminDecideSubmissionFlag',
+        tags: ['admin'],
+        summary:
+          "End the recipient's access to a submitted work, or close the flag with no action. A reason is required and the decision is audited.",
+        params: z.object({ id: z.string().min(1).max(64) }),
+        body: submissionFlagDecisionSchema,
+        response: withErrorResponses({ 200: submissionFlagSchema }),
+      },
+    },
+    async (request, reply) => {
+      const item = flags.find((candidate) => candidate.id === request.params.id);
+      if (!item) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'This flag does not exist.', request.id));
+      }
+      if (item.status !== 'open') {
+        return reply.code(409).send(
+          buildError('CONFLICT', 'This flag has already been decided.', request.id, {
+            status: item.status,
+          }),
+        );
+      }
+      const { decision, reason } = request.body;
+      return audited(
+        request,
+        reply,
+        {
+          action: 'submission.decide',
+          target: { type: 'submission', id: item.submission.id, label: item.submission.title },
+          reason,
+          details: { decision, flag: item.id, kind: item.kind },
+        },
+        () => {
+          item.status = submissionFlagStatusAfter(decision);
+          if (decision === 'end_access') item.submission.seatsWithAccess = 0;
           item.decidedBy = request.staff!.name;
           return item;
         },

@@ -2,6 +2,9 @@ import type {
   AuditEntry,
   ContentReport,
   ListingReviewCase,
+  MemberAccount,
+  MemberAccountDetail,
+  SubmissionFlag,
   VerificationCase,
 } from '@film/contracts';
 import { rolePermissions } from '@film/domain';
@@ -13,8 +16,11 @@ import { AdminNav } from './AdminNav';
 import { AuditTable, formatAuditTime } from './AuditTable';
 import { ListingReviewCard } from './ListingReviewCard';
 import { OverviewTable } from './OverviewTable';
+import { PeopleSearch, PeopleTable, PersonSummary } from './People';
+import { PersonActionCard } from './PersonActionCard';
 import { ReportCard } from './ReportCard';
 import { FailureState } from './States';
+import { SubmissionFlagCard } from './SubmissionFlagCard';
 import { VerificationCaseCard } from './VerificationCaseCard';
 
 const pathname = vi.hoisted(() => ({ value: '/' }));
@@ -403,6 +409,215 @@ describe('ReportCard', () => {
       />,
     );
     expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
+  });
+});
+
+const amara: MemberAccount = {
+  id: 'mem-amara',
+  name: 'Amara Okafor',
+  email: 'a••••@example.test',
+  headline: 'Actor and voice artist',
+  location: 'London',
+  joinedAt: '2026-05-14T12:00:00.000Z',
+  status: 'active',
+  openReports: 0,
+  organizations: [],
+  synthetic: true,
+};
+const callum: MemberAccountDetail = {
+  ...amara,
+  id: 'mem-callum',
+  name: 'Callum Reyes',
+  email: 'c••••@example.test',
+  headline: 'Casting',
+  status: 'restricted',
+  openReports: 6,
+  organizations: ['Brightway Extras (Owner)'],
+  history: [
+    {
+      at: '2026-12-07T12:00:00.000Z',
+      action: 'restrict',
+      by: 'Mei Tanaka',
+      reason: 'Posts asked applicants to pay.',
+    },
+    { at: '2026-11-28T12:00:00.000Z', action: 'joined', by: 'Callum Reyes' },
+  ],
+};
+
+describe('People', () => {
+  it('the search is a plain GET form that keeps what was searched', () => {
+    render(<PeopleSearch q="okaf" status="restricted" />);
+    const form = screen.getByRole('search');
+    expect(form).toHaveAttribute('action', '/people');
+    expect(form).toHaveAttribute('method', 'get');
+    const box = screen.getByRole('searchbox', { name: 'Name, or a whole email address' });
+    expect(box).toHaveValue('okaf');
+    expect(box).toHaveAttribute('maxlength', '80');
+    expect(box).toHaveAccessibleDescription(/Part of an address finds nothing/);
+    expect(screen.getByRole('combobox', { name: 'Standing' })).toHaveValue('restricted');
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Any',
+      'Active',
+      'Restricted',
+      'Suspended',
+    ]);
+  });
+
+  it('lists accounts with a masked address, standing in words, and a link to each', () => {
+    render(<PeopleTable items={[amara, callum]} />);
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent('Amara Okafor');
+    expect(rows[0]).toHaveTextContent('a••••@example.test');
+    expect(rows[0]).toHaveTextContent('Active');
+    expect(rows[1]).toHaveTextContent('Restricted');
+    expect(rows[1]).toHaveTextContent('6');
+    expect(screen.getByRole('link', { name: 'Amara Okafor' })).toHaveAttribute(
+      'href',
+      '/people/mem-amara',
+    );
+  });
+
+  it('explains an empty result and offers a way back', () => {
+    render(<PeopleTable items={[]} />);
+    expect(screen.getByRole('heading', { name: 'No accounts match' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Clear' })).toHaveAttribute('href', '/people');
+  });
+
+  it('an account shows its standing, what that means, and its history with who and why', () => {
+    render(<PersonSummary person={callum} />);
+    expect(screen.getByText('Standing').nextElementSibling).toHaveTextContent('Restricted');
+    expect(
+      screen.getByText('Can sign in and read, but cannot post, message, apply or submit work.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Organization seats').nextElementSibling).toHaveTextContent(
+      'Brightway Extras (Owner)',
+    );
+    expect(screen.getByText(/Staff do not see passwords, private messages/)).toBeInTheDocument();
+    const rows = within(
+      screen.getByRole('table', { name: 'Account history, newest first' }),
+    ).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('2026-12-07 12:00 UTC');
+    expect(rows[1]).toHaveTextContent('RestrictedMei TanakaPosts asked applicants to pay.');
+    expect(rows[2]).toHaveTextContent('JoinedCallum Reyes—');
+  });
+
+  it.each([
+    ['active', ['restrict', 'suspend']],
+    ['restricted', ['suspend', 'reinstate']],
+    ['suspended', ['reinstate']],
+  ] as const)('a %s account is offered only the actions that apply', (status, actions) => {
+    render(<PersonActionCard person={{ ...callum, status }} decide={vi.fn()} />);
+    expect(
+      within(screen.getByRole('group', { name: 'Action' }))
+        .getAllByRole('radio')
+        .map((radio) => radio.getAttribute('value')),
+    ).toEqual([...actions]);
+    expect(screen.getByLabelText(/Reason \(required/)).toHaveAccessibleDescription(
+      /The member is told this reason/,
+    );
+  });
+
+  it('submits the person, the action and the reason', async () => {
+    const decide = vi.fn(
+      async (_previous: DecisionState, formData: FormData): Promise<DecisionState> => {
+        expect(Object.fromEntries(formData)).toEqual({
+          caseId: 'mem-callum',
+          decision: 'suspend',
+          reason: 'Posting continued while restricted.',
+        });
+        return { status: 'done', message: 'Callum Reyes is now suspended.' };
+      },
+    );
+    render(<PersonActionCard person={callum} decide={decide} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Suspend' }));
+    fireEvent.change(screen.getByLabelText(/Reason \(required/), {
+      target: { value: 'Posting continued while restricted.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Record action' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('now suspended');
+  });
+});
+
+const openFlag: SubmissionFlag = {
+  id: 'sf-1',
+  kind: 'access_after_withdrawal',
+  note: 'Withdrawn by the creator two days ago.',
+  submission: {
+    id: 'sub-1',
+    title: 'The Salt Road',
+    workType: 'Screenplay',
+    creator: 'Priya Shah',
+    recipient: 'Northlight Pictures',
+    listing: 'Regional stories: open call',
+    sentAt: '2026-11-06T12:00:00.000Z',
+    seatsWithAccess: 3,
+  },
+  raisedAt: '2026-12-09T08:00:00.000Z',
+  status: 'open',
+  synthetic: true,
+};
+
+describe('SubmissionFlagCard', () => {
+  it('shows who sent what to whom and who can open it, and says the work cannot be opened', () => {
+    render(<SubmissionFlagCard item={openFlag} now={NOW} targetHours={24} decide={vi.fn()} />);
+    const card = screen.getByRole('article', { name: 'The Salt Road' });
+    expect(card).toHaveTextContent('Screenplay · by Priya Shah · sent to Northlight Pictures');
+    expect(card).toHaveTextContent('Waiting 1d 4h · over target');
+    expect(card).toHaveTextContent('Access kept after withdrawal');
+    expect(card).toHaveTextContent('Withdrawn by the creator two days ago.');
+    expect(within(card).getByText('Can open it now').nextElementSibling).toHaveTextContent(
+      '3 seat holders',
+    );
+    expect(within(card).getByText('Sent').nextElementSibling).toHaveTextContent('2026-11-06');
+    expect(card).toHaveTextContent('You cannot open this work.');
+    expect(within(card).queryByRole('link')).toBeNull();
+  });
+
+  it('offers ending access or no action, and submits the choice with its reason', async () => {
+    const decide = vi.fn(
+      async (_previous: DecisionState, formData: FormData): Promise<DecisionState> => {
+        expect(Object.fromEntries(formData)).toEqual({
+          caseId: 'sf-1',
+          decision: 'end_access',
+          reason: 'The creator withdrew this work.',
+        });
+        return { status: 'done', message: '"The Salt Road": access ended.' };
+      },
+    );
+    render(<SubmissionFlagCard item={openFlag} now={NOW} targetHours={24} decide={decide} />);
+    expect(
+      within(screen.getByRole('group', { name: 'Decision' }))
+        .getAllByRole('radio')
+        .map((radio) => radio.getAttribute('value')),
+    ).toEqual(['end_access', 'no_action']);
+    fireEvent.click(screen.getByRole('radio', { name: 'End recipient access' }));
+    fireEvent.change(screen.getByLabelText(/Reason \(required/), {
+      target: { value: 'The creator withdrew this work.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Record decision' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('access ended');
+  });
+
+  it.each([
+    ['access_ended', 0, 'Access ended by Mei Tanaka', 'Nobody'],
+    ['cleared', 1, 'No action by Mei Tanaka', '1 seat holder'],
+  ] as const)('a flag that is %s says so and offers no form', (status, seats, text, who) => {
+    render(
+      <SubmissionFlagCard
+        item={{
+          ...openFlag,
+          status,
+          decidedBy: 'Mei Tanaka',
+          submission: { ...openFlag.submission, seatsWithAccess: seats },
+        }}
+        now={NOW}
+        targetHours={24}
+        decide={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.getByText('Can open it now').nextElementSibling).toHaveTextContent(who);
     expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
   });
 });

@@ -55,6 +55,21 @@ const ROUTES: {
     permission: 'reports.review',
     payload: { decision: 'remove', reason: REASON },
   },
+  { method: 'GET', url: '/admin/v1/people', permission: 'people.read' },
+  { method: 'GET', url: '/admin/v1/people/mem-amara', permission: 'people.read' },
+  {
+    method: 'POST',
+    url: '/admin/v1/people/mem-amara/action',
+    permission: 'people.act',
+    payload: { action: 'restrict', reason: REASON },
+  },
+  { method: 'GET', url: '/admin/v1/submission-flags', permission: 'submissions.oversee' },
+  {
+    method: 'POST',
+    url: '/admin/v1/submission-flags/sf-salt-road-withdrawn/decision',
+    permission: 'submissions.oversee',
+    payload: { decision: 'end_access', reason: REASON },
+  },
   { method: 'GET', url: '/admin/v1/audit-log', permission: 'audit.read_own' },
 ];
 
@@ -69,7 +84,7 @@ describe('admin access: who can reach what', () => {
       );
     const covered = ROUTES.map(
       (route) =>
-        `${route.method} ${route.url.replace(/vc-ridgeway|lr-harbor-market-scene|rp-fee-casting/, '{id}')}`,
+        `${route.method} ${route.url.replace(/vc-ridgeway|lr-harbor-market-scene|rp-fee-casting|mem-amara|sf-salt-road-withdrawn/, '{id}')}`,
     );
     expect(declared.sort()).toEqual(covered.sort());
   });
@@ -213,9 +228,15 @@ describe('admin endpoints', () => {
         .queues.map((q) => q.module);
     expect(await queuesFor('analyst')).toEqual([]);
     expect(await queuesFor('verification_officer')).toEqual(['verification', 'listings']);
-    expect(await queuesFor('moderator')).toEqual(['listings', 'reports', 'ip', 'profiles']);
+    expect(await queuesFor('moderator')).toEqual([
+      'listings',
+      'reports',
+      'submissions',
+      'ip',
+      'profiles',
+    ]);
     expect(await queuesFor('support_agent')).toEqual(['support']);
-    expect((await queuesFor('owner')).length).toBe(6);
+    expect((await queuesFor('owner')).length).toBe(7);
   });
 
   it('the verification queue is longest-waiting first, with checks as evidence', async () => {

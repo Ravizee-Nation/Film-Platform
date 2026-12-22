@@ -497,6 +497,91 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/v1/people': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Member accounts by name. Search by part of a name or by a whole email address. Addresses are returned masked. */
+    get: operations['adminListPeople'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/people/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One member account's standing and history. Opening it is recorded in the audit log. */
+    get: operations['adminGetPerson'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/people/{id}/action': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Restrict, suspend or reinstate a member account. A reason is required and the action is audited. */
+    post: operations['adminActOnPerson'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/submission-flags': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Submissions that need a look, longest-waiting first. Facts about each submission only: the work itself is never returned. */
+    get: operations['adminListSubmissionFlags'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/submission-flags/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** End the recipient's access to a submitted work, or close the flag with no action. A reason is required and the decision is audited. */
+    post: operations['adminDecideSubmissionFlag'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/v1/audit-log': {
     parameters: {
       query?: never;
@@ -1012,6 +1097,86 @@ export interface components {
     ReportDecisionInput: {
       /** @enum {string} */
       decision: 'dismiss' | 'remove';
+      reason: string;
+    };
+    AccountActionInput: {
+      /** @enum {string} */
+      action: 'restrict' | 'suspend' | 'reinstate';
+      reason: string;
+    };
+    MemberAccountInput: {
+      id: string;
+      name: string;
+      email: string;
+      headline: string;
+      location: string;
+      /** Format: date-time */
+      joinedAt: string;
+      /** @enum {string} */
+      status: 'active' | 'restricted' | 'suspended';
+      openReports: number;
+      organizations: string[];
+      synthetic: boolean;
+    };
+    MemberAccountDetailInput: {
+      id: string;
+      name: string;
+      email: string;
+      headline: string;
+      location: string;
+      /** Format: date-time */
+      joinedAt: string;
+      /** @enum {string} */
+      status: 'active' | 'restricted' | 'suspended';
+      openReports: number;
+      organizations: string[];
+      synthetic: boolean;
+      history: {
+        /** Format: date-time */
+        at: string;
+        /** @enum {string} */
+        action: 'joined' | 'restrict' | 'suspend' | 'reinstate';
+        by: string;
+        reason?: string;
+      }[];
+    };
+    MemberAccountListInput: {
+      items: components['schemas']['MemberAccountInput'][];
+      total: number;
+      demo: boolean;
+    };
+    SubmissionFlagInput: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        'access_after_withdrawal' | 'recipient_unverified' | 'creator_complaint' | 'held_too_long';
+      note: string;
+      submission: {
+        id: string;
+        title: string;
+        workType: string;
+        creator: string;
+        recipient: string;
+        listing: string;
+        /** Format: date-time */
+        sentAt: string;
+        seatsWithAccess: number;
+      };
+      /** Format: date-time */
+      raisedAt: string;
+      /** @enum {string} */
+      status: 'open' | 'access_ended' | 'cleared';
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    SubmissionFlagListInput: {
+      items: components['schemas']['SubmissionFlagInput'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    SubmissionFlagDecisionInput: {
+      /** @enum {string} */
+      decision: 'end_access' | 'no_action';
       reason: string;
     };
     OpportunitySummaryInput: {
@@ -2468,6 +2633,86 @@ export interface components {
     ReportDecision: {
       /** @enum {string} */
       decision: 'dismiss' | 'remove';
+      reason: string;
+    };
+    AccountAction: {
+      /** @enum {string} */
+      action: 'restrict' | 'suspend' | 'reinstate';
+      reason: string;
+    };
+    MemberAccount: {
+      id: string;
+      name: string;
+      email: string;
+      headline: string;
+      location: string;
+      /** Format: date-time */
+      joinedAt: string;
+      /** @enum {string} */
+      status: 'active' | 'restricted' | 'suspended';
+      openReports: number;
+      organizations: string[];
+      synthetic: boolean;
+    };
+    MemberAccountDetail: {
+      id: string;
+      name: string;
+      email: string;
+      headline: string;
+      location: string;
+      /** Format: date-time */
+      joinedAt: string;
+      /** @enum {string} */
+      status: 'active' | 'restricted' | 'suspended';
+      openReports: number;
+      organizations: string[];
+      synthetic: boolean;
+      history: {
+        /** Format: date-time */
+        at: string;
+        /** @enum {string} */
+        action: 'joined' | 'restrict' | 'suspend' | 'reinstate';
+        by: string;
+        reason?: string;
+      }[];
+    };
+    MemberAccountList: {
+      items: components['schemas']['MemberAccount'][];
+      total: number;
+      demo: boolean;
+    };
+    SubmissionFlag: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        'access_after_withdrawal' | 'recipient_unverified' | 'creator_complaint' | 'held_too_long';
+      note: string;
+      submission: {
+        id: string;
+        title: string;
+        workType: string;
+        creator: string;
+        recipient: string;
+        listing: string;
+        /** Format: date-time */
+        sentAt: string;
+        seatsWithAccess: number;
+      };
+      /** Format: date-time */
+      raisedAt: string;
+      /** @enum {string} */
+      status: 'open' | 'access_ended' | 'cleared';
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    SubmissionFlagList: {
+      items: components['schemas']['SubmissionFlag'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    SubmissionFlagDecision: {
+      /** @enum {string} */
+      decision: 'end_access' | 'no_action';
       reason: string;
     };
     OpportunitySummary: {
@@ -4611,6 +4856,213 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ContentReport'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListPeople: {
+    parameters: {
+      query?: {
+        q?: string;
+        status?: 'active' | 'restricted' | 'suspended';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MemberAccountList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminGetPerson: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MemberAccountDetail'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminActOnPerson: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AccountActionInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MemberAccountDetail'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListSubmissionFlags: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubmissionFlagList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminDecideSubmissionFlag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmissionFlagDecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SubmissionFlag'];
         };
       };
       /** @description Default Response */
