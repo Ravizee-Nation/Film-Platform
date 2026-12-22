@@ -1,6 +1,14 @@
 'use server';
 
-import { reasonSchema, staffRoleSchema, verificationDecisionSchema } from '@film/domain';
+import {
+  listingDecisionSchema,
+  listingDecisions,
+  reasonSchema,
+  reportDecisionSchema,
+  reportDecisions,
+  staffRoleSchema,
+  verificationDecisionSchema,
+} from '@film/domain';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -22,6 +30,11 @@ export async function choosePreviewRole(formData: FormData): Promise<void> {
 export type DecisionState =
   { status: 'idle' } | { status: 'done'; message: string } | { status: 'error'; message: string };
 
+type Refusal = Extract<
+  Awaited<ReturnType<Awaited<ReturnType<typeof staffApi>>['me']>>,
+  { ok: false }
+>;
+
 const failures: Record<string, string> = {
   unauthenticated: 'Your staff session has ended. Sign in again.',
   forbidden: 'Your staff role does not allow this decision.',
@@ -31,27 +44,90 @@ const failures: Record<string, string> = {
   unavailable: 'The decision was not saved. Nothing has changed. Try again.',
 };
 
+/** More exact wording for refusals the API explains. Anything else keeps the general message. */
+const details: Record<string, string> = {
+  organization_unverified:
+    'This organization is not verified yet, so the listing cannot be approved. Nothing has changed.',
+};
+
+const refusal = (failure: Refusal): DecisionState => ({
+  status: 'error',
+  message: (failure.detail && details[failure.detail]) || failures[failure.reason]!,
+});
+
+type Parsed<T> = { ok: true; id: string; body: T } | { ok: false; state: DecisionState };
+
+function parseDecision<T>(
+  formData: FormData,
+  schema: { safeParse: (value: unknown) => { success: true; data: T } | { success: false } },
+  choose: string,
+): Parsed<T> {
+  const parsed = schema.safeParse({
+    decision: formData.get('decision'),
+    reason: formData.get('reason'),
+  });
+  const id = String(formData.get('caseId') ?? '');
+  if (parsed.success && id) return { ok: true, id, body: parsed.data };
+  const reasonOk = reasonSchema.safeParse(formData.get('reason')).success;
+  return {
+    ok: false,
+    state: { status: 'error', message: reasonOk ? choose : failures.invalid! },
+  };
+}
+
+function refresh(path: string): void {
+  revalidatePath(path);
+  revalidatePath('/');
+  revalidatePath('/audit');
+}
+
 /** Records an approve or deny decision. The API checks the permission and writes the audit record. */
 export async function decideVerificationCase(
   _previous: DecisionState,
   formData: FormData,
 ): Promise<DecisionState> {
-  const parsed = verificationDecisionSchema.safeParse({
-    decision: formData.get('decision'),
-    reason: formData.get('reason'),
-  });
-  const id = String(formData.get('caseId') ?? '');
-  if (!parsed.success || !id) {
-    const reasonOk = reasonSchema.safeParse(formData.get('reason')).success;
-    return { status: 'error', message: reasonOk ? 'Choose approve or deny.' : failures.invalid! };
-  }
-  const result = await (await staffApi()).decideVerification(id, parsed.data);
-  if (!result.ok) return { status: 'error', message: failures[result.reason]! };
-  revalidatePath('/verification');
-  revalidatePath('/');
-  revalidatePath('/audit');
+  const input = parseDecision(formData, verificationDecisionSchema, 'Choose approve or deny.');
+  if (!input.ok) return input.state;
+  const result = await (await staffApi()).decideVerification(input.id, input.body);
+  if (!result.ok) return refusal(result);
+  refresh('/verification');
+  refresh('/listings');
   return {
     status: 'done',
     message: `${result.data.organization.name} ${result.data.status}. The decision is in the audit log.`,
+  };
+}
+
+/** Records a listing decision: approve, send back for changes, or reject. */
+export async function decideListingReview(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  const input = parseDecision(formData, listingDecisionSchema, 'Choose a decision.');
+  if (!input.ok) return input.state;
+  const result = await (await staffApi()).decideListingReview(input.id, input.body);
+  if (!result.ok) return refusal(result);
+  refresh('/listings');
+  const outcome = listingDecisions.find((item) => item.key === input.body.decision)!.outcome;
+  return {
+    status: 'done',
+    message: `"${result.data.listing.title}" ${outcome}. The decision is in the audit log.`,
+  };
+}
+
+/** Records a moderation decision on a reported item: no action, or remove the content. */
+export async function decideContentReport(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  const input = parseDecision(formData, reportDecisionSchema, 'Choose a decision.');
+  if (!input.ok) return input.state;
+  const result = await (await staffApi()).decideContentReport(input.id, input.body);
+  if (!result.ok) return refusal(result);
+  refresh('/reports');
+  const outcome = reportDecisions.find((item) => item.key === input.body.decision)!.outcome;
+  return {
+    status: 'done',
+    message: `${result.data.subject.label} ${outcome}. The decision is in the audit log.`,
   };
 }

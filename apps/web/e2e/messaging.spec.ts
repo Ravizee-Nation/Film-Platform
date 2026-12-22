@@ -84,7 +84,9 @@ test('Notifications: grouped, filterable, and each leads to what it is about', a
   await page.getByRole('link', { name: 'Notifications' }).click();
   await expect(page).toHaveURL('/notifications');
   await expect(main(page).getByRole('note')).toContainText('cannot be marked as read');
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  // "Today" is checked in unit tests with a fixed clock: just after midnight UTC the
+  // newest sample notification is yesterday's, so that group is correctly absent here.
+  await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Earlier' })).toBeVisible();
 
   await page.getByRole('link', { name: /^Unread/ }).click();

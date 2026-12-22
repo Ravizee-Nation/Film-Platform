@@ -24,4 +24,10 @@ export const moduleSummaries: Record<AdminModule['key'], string> = {
 };
 
 /** Modules that have a working screen in this build. */
-export const builtModules: readonly AdminModule['key'][] = ['overview', 'verification', 'security'];
+export const builtModules: readonly AdminModule['key'][] = [
+  'overview',
+  'verification',
+  'listings',
+  'reports',
+  'security',
+];

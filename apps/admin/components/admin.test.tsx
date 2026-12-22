@@ -1,4 +1,9 @@
-import type { AuditEntry, VerificationCase } from '@film/contracts';
+import type {
+  AuditEntry,
+  ContentReport,
+  ListingReviewCase,
+  VerificationCase,
+} from '@film/contracts';
 import { rolePermissions } from '@film/domain';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,7 +11,9 @@ import type { DecisionState } from '../lib/actions';
 import { builtModules } from '../lib/modules';
 import { AdminNav } from './AdminNav';
 import { AuditTable, formatAuditTime } from './AuditTable';
+import { ListingReviewCard } from './ListingReviewCard';
 import { OverviewTable } from './OverviewTable';
+import { ReportCard } from './ReportCard';
 import { FailureState } from './States';
 import { VerificationCaseCard } from './VerificationCaseCard';
 
@@ -44,7 +51,7 @@ describe('AdminNav', () => {
       within(partners)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Verification', 'Seats and subscriptionsPlanned', 'Listing approvalsPlanned']);
+    ).toEqual(['Verification', 'Seats and subscriptionsPlanned', 'Listing approvals']);
     expect(screen.getByRole('link', { name: 'Verification' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -185,6 +192,217 @@ describe('VerificationCaseCard', () => {
       />,
     );
     expect(screen.getByText('Denied by Theo Lindqvist')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
+  });
+});
+
+const pendingListing: ListingReviewCase = {
+  id: 'lr-1',
+  listing: {
+    id: 'lst-1',
+    title: 'Background artists for a market scene',
+    kind: 'Casting call',
+    location: 'Liverpool',
+    pay: '£110 per day',
+    summary: 'Forty background artists for two shoot days.',
+  },
+  organization: { id: 'org-1', name: 'Harbor Lane Casting', verified: true },
+  submittedBy: 'Ben Foster',
+  submittedAt: '2026-12-09T10:00:00.000Z',
+  status: 'pending',
+  checks: [{ name: 'Pay', result: 'pass', note: 'A day rate is stated.' }],
+  synthetic: true,
+};
+
+describe('ListingReviewCard', () => {
+  it('shows the listing as written, who sent it, its checks and how long it has waited', () => {
+    render(<ListingReviewCard item={pendingListing} now={NOW} targetHours={24} decide={vi.fn()} />);
+    const card = screen.getByRole('article', { name: 'Background artists for a market scene' });
+    expect(card).toHaveTextContent('Casting call · Harbor Lane Casting · Liverpool');
+    expect(card).toHaveTextContent('Waiting 1d 2h · over target');
+    expect(card).toHaveTextContent('Forty background artists for two shoot days.');
+    expect(within(card).getByText('Pay').nextElementSibling).toHaveTextContent('£110 per day');
+    expect(within(card).getByText('Organization').nextElementSibling).toHaveTextContent('Verified');
+    expect(within(card).getByText('Sent by').nextElementSibling).toHaveTextContent('Ben Foster');
+    expect(within(card).getByRole('list', { name: 'Automatic checks' })).toHaveTextContent(
+      'PassedPay. A day rate is stated.',
+    );
+  });
+
+  it('offers approve, request changes and reject, each needing a reason', () => {
+    render(<ListingReviewCard item={pendingListing} now={NOW} targetHours={24} decide={vi.fn()} />);
+    expect(
+      within(screen.getByRole('group', { name: 'Decision' }))
+        .getAllByRole('radio')
+        .map((radio) => radio.getAttribute('value')),
+    ).toEqual(['approve', 'request_changes', 'reject']);
+    expect(screen.getByLabelText(/Reason \(required/)).toBeRequired();
+    expect(screen.getByLabelText(/Reason \(required/)).toHaveAccessibleDescription(
+      /The organization sees this reason/,
+    );
+  });
+
+  it('does not offer approval for an unverified organization, and says why', () => {
+    render(
+      <ListingReviewCard
+        item={{
+          ...pendingListing,
+          organization: { id: 'org-2', name: 'Asante Films', verified: false },
+        }}
+        now={NOW}
+        targetHours={24}
+        decide={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('radio', { name: 'Approve' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Request changes' })).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent('Asante Films is not verified yet');
+    expect(screen.getByText('Organization').nextElementSibling).toHaveTextContent('Not verified');
+  });
+
+  it('submits the case, decision and reason, then confirms the outcome', async () => {
+    const decide = vi.fn(
+      async (_previous: DecisionState, formData: FormData): Promise<DecisionState> => {
+        expect(Object.fromEntries(formData)).toEqual({
+          caseId: 'lr-1',
+          decision: 'request_changes',
+          reason: 'Please state the shoot dates.',
+        });
+        return { status: 'done', message: 'Sent back for changes.' };
+      },
+    );
+    render(<ListingReviewCard item={pendingListing} now={NOW} targetHours={24} decide={decide} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Request changes' }));
+    fireEvent.change(screen.getByLabelText(/Reason \(required/), {
+      target: { value: 'Please state the shoot dates.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Record decision' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Sent back for changes.');
+  });
+
+  it.each([
+    ['approved', 'Approved by Priya Nair'],
+    ['changes_requested', 'Changes requested by Priya Nair'],
+    ['rejected', 'Rejected by Priya Nair'],
+  ] as const)('a listing that is %s says so in words and offers no form', (status, text) => {
+    render(
+      <ListingReviewCard
+        item={{ ...pendingListing, status, decidedBy: 'Priya Nair' }}
+        now={NOW}
+        targetHours={24}
+        decide={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
+  });
+});
+
+const openReport: ContentReport = {
+  id: 'rp-1',
+  subject: {
+    type: 'message',
+    id: 'msg-1',
+    label: 'Message from Victor Hale',
+    author: 'Victor Hale',
+    excerpt: 'Come to my flat on Saturday evening.',
+  },
+  category: 'unsafe',
+  reportCount: 1,
+  reporterNote: 'Asked me to meet alone at a private address.',
+  firstReportedAt: '2026-12-10T05:00:00.000Z',
+  status: 'open',
+  synthetic: true,
+};
+
+describe('ReportCard', () => {
+  it('shows what was reported, why, and how many people reported it, never who', () => {
+    render(<ReportCard item={openReport} now={NOW} targetHours={12} decide={vi.fn()} />);
+    const card = screen.getByRole('article', { name: 'Message from Victor Hale' });
+    expect(card).toHaveTextContent(
+      'Message · Unsafe or inappropriate request · reported by 1 person',
+    );
+    expect(card).toHaveTextContent('Waiting 7h');
+    expect(card).not.toHaveTextContent('over target');
+    expect(within(card).getByRole('blockquote', { name: 'Reported content' })).toHaveTextContent(
+      'Come to my flat on Saturday evening.',
+    );
+    expect(card).toHaveTextContent('Asked me to meet alone at a private address.');
+    expect(card).toHaveTextContent('The rest of the conversation is not open to moderators.');
+  });
+
+  it('counts several reporters and leaves out the conversation note for other content', () => {
+    render(
+      <ReportCard
+        item={{
+          ...openReport,
+          reportCount: 6,
+          category: 'scam',
+          subject: { ...openReport.subject, type: 'post', label: 'Post by Callum Reyes' },
+        }}
+        now={NOW}
+        targetHours={12}
+        decide={vi.fn()}
+      />,
+    );
+    const card = screen.getByRole('article', { name: 'Post by Callum Reyes' });
+    expect(card).toHaveTextContent('Post · Scam or request for money · reported by 6 people');
+    expect(card).not.toHaveTextContent('rest of the conversation');
+  });
+
+  it('offers no action or removal, and submits the choice with its reason', async () => {
+    const decide = vi.fn(
+      async (_previous: DecisionState, formData: FormData): Promise<DecisionState> => {
+        expect(Object.fromEntries(formData)).toEqual({
+          caseId: 'rp-1',
+          decision: 'remove',
+          reason: 'Unsafe request to meet alone.',
+        });
+        return { status: 'done', message: 'Message from Victor Hale removed.' };
+      },
+    );
+    render(<ReportCard item={openReport} now={NOW} targetHours={12} decide={decide} />);
+    expect(
+      within(screen.getByRole('group', { name: 'Decision' }))
+        .getAllByRole('radio')
+        .map((radio) => radio.getAttribute('value')),
+    ).toEqual(['dismiss', 'remove']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Remove content' }));
+    fireEvent.change(screen.getByLabelText(/Reason \(required/), {
+      target: { value: 'Unsafe request to meet alone.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Record decision' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('removed');
+  });
+
+  it("shows the server's refusal as an alert and keeps the form", async () => {
+    const decide = vi.fn(async (): Promise<DecisionState> => ({
+      status: 'error',
+      message: 'Your staff role does not allow this decision.',
+    }));
+    render(<ReportCard item={openReport} now={NOW} targetHours={12} decide={decide} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'No action' }));
+    fireEvent.change(screen.getByLabelText(/Reason \(required/), {
+      target: { value: 'Not against the rules.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Record decision' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('does not allow');
+    expect(screen.getByRole('button', { name: 'Record decision' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['removed', 'Removed by Noor Haddad'],
+    ['dismissed', 'No action by Noor Haddad'],
+  ] as const)('a report that is %s says so in words and offers no form', (status, text) => {
+    render(
+      <ReportCard
+        item={{ ...openReport, status, decidedBy: 'Noor Haddad' }}
+        now={NOW}
+        targetHours={12}
+        decide={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
   });
 });

@@ -429,6 +429,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/v1/listing-reviews': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Partner listings awaiting agency approval, longest-waiting first. */
+    get: operations['adminListListingReviews'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/listing-reviews/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a listing, send it back for changes, or reject it. A reason is required and the decision is audited. A listing from an unverified organization cannot be approved. */
+    post: operations['adminDecideListingReview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/content-reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Reported posts, profiles, messages and listings, longest-waiting first. Reporters are never named. */
+    get: operations['adminListContentReports'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/content-reports/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Close a report with no action or remove the reported content. A reason is required and the decision is audited. */
+    post: operations['adminDecideContentReport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/v1/audit-log': {
     parameters: {
       query?: never;
@@ -875,6 +943,76 @@ export interface components {
         targetHours: number;
       }[];
       demo: boolean;
+    };
+    ListingReviewCaseInput: {
+      id: string;
+      listing: {
+        id: string;
+        title: string;
+        kind: string;
+        location: string;
+        pay: string;
+        summary: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      submittedBy: string;
+      /** Format: date-time */
+      submittedAt: string;
+      /** @enum {string} */
+      status: 'pending' | 'approved' | 'changes_requested' | 'rejected';
+      checks: {
+        name: string;
+        /** @enum {string} */
+        result: 'pass' | 'warn' | 'fail';
+        note: string;
+      }[];
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    ListingReviewListInput: {
+      items: components['schemas']['ListingReviewCaseInput'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    ListingDecisionInput: {
+      /** @enum {string} */
+      decision: 'approve' | 'request_changes' | 'reject';
+      reason: string;
+    };
+    ContentReportInput: {
+      id: string;
+      subject: {
+        /** @enum {string} */
+        type: 'post' | 'profile' | 'message' | 'listing';
+        id: string;
+        label: string;
+        author: string;
+        excerpt: string;
+      };
+      /** @enum {string} */
+      category: 'scam' | 'harassment' | 'impersonation' | 'spam' | 'unsafe' | 'other';
+      reportCount: number;
+      reporterNote: string;
+      /** Format: date-time */
+      firstReportedAt: string;
+      /** @enum {string} */
+      status: 'open' | 'dismissed' | 'removed';
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    ContentReportListInput: {
+      items: components['schemas']['ContentReportInput'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    ReportDecisionInput: {
+      /** @enum {string} */
+      decision: 'dismiss' | 'remove';
+      reason: string;
     };
     OpportunitySummaryInput: {
       id: string;
@@ -2261,6 +2399,76 @@ export interface components {
         targetHours: number;
       }[];
       demo: boolean;
+    };
+    ListingReviewCase: {
+      id: string;
+      listing: {
+        id: string;
+        title: string;
+        kind: string;
+        location: string;
+        pay: string;
+        summary: string;
+      };
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      submittedBy: string;
+      /** Format: date-time */
+      submittedAt: string;
+      /** @enum {string} */
+      status: 'pending' | 'approved' | 'changes_requested' | 'rejected';
+      checks: {
+        name: string;
+        /** @enum {string} */
+        result: 'pass' | 'warn' | 'fail';
+        note: string;
+      }[];
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    ListingReviewList: {
+      items: components['schemas']['ListingReviewCase'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    ListingDecision: {
+      /** @enum {string} */
+      decision: 'approve' | 'request_changes' | 'reject';
+      reason: string;
+    };
+    ContentReport: {
+      id: string;
+      subject: {
+        /** @enum {string} */
+        type: 'post' | 'profile' | 'message' | 'listing';
+        id: string;
+        label: string;
+        author: string;
+        excerpt: string;
+      };
+      /** @enum {string} */
+      category: 'scam' | 'harassment' | 'impersonation' | 'spam' | 'unsafe' | 'other';
+      reportCount: number;
+      reporterNote: string;
+      /** Format: date-time */
+      firstReportedAt: string;
+      /** @enum {string} */
+      status: 'open' | 'dismissed' | 'removed';
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    ContentReportList: {
+      items: components['schemas']['ContentReport'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    ReportDecision: {
+      /** @enum {string} */
+      decision: 'dismiss' | 'remove';
+      reason: string;
     };
     OpportunitySummary: {
       id: string;
@@ -4239,6 +4447,170 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['VerificationCase'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListListingReviews: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListingReviewList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminDecideListingReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ListingDecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListingReviewCase'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListContentReports: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentReportList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminDecideContentReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportDecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentReport'];
         };
       };
       /** @description Default Response */

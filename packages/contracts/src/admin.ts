@@ -5,13 +5,24 @@ export type AdminOverview = ApiSchemas['AdminOverview'];
 export type VerificationList = ApiSchemas['VerificationList'];
 export type VerificationCase = ApiSchemas['VerificationCase'];
 export type VerificationDecision = ApiSchemas['VerificationDecision'];
+export type ListingReviewList = ApiSchemas['ListingReviewList'];
+export type ListingReviewCase = ApiSchemas['ListingReviewCase'];
+export type ListingDecision = ApiSchemas['ListingDecision'];
+export type ContentReportList = ApiSchemas['ContentReportList'];
+export type ContentReport = ApiSchemas['ContentReport'];
+export type ReportDecision = ApiSchemas['ReportDecision'];
 export type AuditPage = ApiSchemas['AuditResponse'];
 export type AuditEntry = ApiSchemas['AuditEntry'];
 
 /** Why an admin call did not return data. Screens map each to its own state. */
 export type AdminFailure =
   'unauthenticated' | 'forbidden' | 'not_found' | 'conflict' | 'invalid' | 'unavailable';
-export type AdminResult<T> = { ok: true; data: T } | { ok: false; reason: AdminFailure };
+/**
+ * `detail` is the machine-readable status the API attached to a refusal, when it sent one
+ * (for example "organization_unverified"), so a screen can explain a conflict precisely.
+ */
+export type AdminResult<T> =
+  { ok: true; data: T } | { ok: false; reason: AdminFailure; detail?: string };
 
 const reasons: Record<number, AdminFailure> = {
   400: 'invalid',
@@ -21,13 +32,24 @@ const reasons: Record<number, AdminFailure> = {
   409: 'conflict',
 };
 
+function detailOf(error: unknown): string | undefined {
+  const status = (error as { error?: { details?: { status?: unknown } } } | undefined)?.error
+    ?.details?.status;
+  return typeof status === 'string' ? status : undefined;
+}
+
 async function call<T>(
-  run: () => Promise<{ data?: T; response: Response }>,
+  run: () => Promise<{ data?: T; error?: unknown; response: Response }>,
 ): Promise<AdminResult<T>> {
   try {
-    const { data, response } = await run();
+    const { data, error, response } = await run();
     if (data !== undefined) return { ok: true, data };
-    return { ok: false, reason: reasons[response.status] ?? 'unavailable' };
+    const detail = detailOf(error);
+    return {
+      ok: false,
+      reason: reasons[response.status] ?? 'unavailable',
+      ...(detail === undefined ? {} : { detail }),
+    };
   } catch {
     return { ok: false, reason: 'unavailable' };
   }
@@ -46,6 +68,16 @@ export function adminApi(client: ApiClient) {
           params: { path: { id } },
           body,
         }),
+      ),
+    listingReviews: () => call<ListingReviewList>(() => client.GET('/admin/v1/listing-reviews')),
+    decideListingReview: (id: string, body: ListingDecision) =>
+      call<ListingReviewCase>(() =>
+        client.POST('/admin/v1/listing-reviews/{id}/decision', { params: { path: { id } }, body }),
+      ),
+    contentReports: () => call<ContentReportList>(() => client.GET('/admin/v1/content-reports')),
+    decideContentReport: (id: string, body: ReportDecision) =>
+      call<ContentReport>(() =>
+        client.POST('/admin/v1/content-reports/{id}/decision', { params: { path: { id } }, body }),
       ),
     auditLog: (query: { cursor?: string; limit?: number } = {}) =>
       call<AuditPage>(() => client.GET('/admin/v1/audit-log', { params: { query } })),
