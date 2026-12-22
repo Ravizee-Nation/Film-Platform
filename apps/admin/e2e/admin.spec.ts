@@ -12,8 +12,13 @@ async function expectNoAccessibilityViolations(page: Page) {
 async function viewAs(page: Page, role: string) {
   await page.goto('/');
   await page.getByLabel('View as').selectOption({ label: role });
-  await page.getByRole('button', { name: 'Switch' }).click();
+  // Wait for the role change itself: the address is already "/" before it completes.
+  await Promise.all([
+    page.waitForResponse((response) => response.request().method() === 'POST'),
+    page.getByRole('button', { name: 'Switch' }).click(),
+  ]);
   await expect(page).toHaveURL('/');
+  await expect(page.getByLabel('View as').locator('option:checked')).toHaveText(role);
 }
 
 test('without a staff identity nothing is shown and there is no navigation', async ({ page }) => {
@@ -47,7 +52,7 @@ test('a verification officer sees only their modules and queues', async ({ page 
     'Overview',
     'Verification',
     'Seats and subscriptionsPlanned',
-    'Listing approvalsPlanned',
+    'Listing approvals',
     'Security and audit',
   ]);
   await expect(page.getByRole('rowheader')).toHaveText([
@@ -132,10 +137,11 @@ test('a role without permission is refused by the server, and the owner sees the
 test('the owner sees all sixteen modules; unbuilt ones say so honestly', async ({ page }) => {
   await viewAs(page, 'Agency owner');
   await expect(page.getByRole('navigation', { name: 'Admin' }).getByRole('link')).toHaveCount(16);
-  await page.getByRole('link', { name: /Reports and moderation/ }).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Reports and moderation' }),
-  ).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Admin' })
+    .getByRole('link', { name: /Rights complaints/ })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Rights complaints' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Planned: not built yet' })).toBeVisible();
   const missing = await page.goto('/no-such-module');
   expect(missing!.status()).toBe(404);
@@ -147,21 +153,23 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto('/');
     await expectNoAccessibilityViolations(page);
     await viewAs(page, 'Agency owner');
-    for (const path of ['/', '/verification', '/audit', '/people']) {
+    for (const path of ['/', '/verification', '/listings', '/reports', '/audit', '/people']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectNoAccessibilityViolations(page);
     }
     await viewAs(page, 'Analyst');
-    await page.goto('/verification');
-    await expectNoAccessibilityViolations(page);
+    for (const path of ['/verification', '/listings', '/reports']) {
+      await page.goto(path);
+      await expectNoAccessibilityViolations(page);
+    }
   });
 }
 
 test('usable at tablet width without horizontal scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await viewAs(page, 'Agency owner');
-  for (const path of ['/', '/verification', '/audit']) {
+  for (const path of ['/', '/verification', '/listings', '/reports', '/audit']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

@@ -61,6 +61,10 @@ describe('system routes', () => {
     };
     expect(Object.keys(spec.paths).sort()).toEqual([
       '/admin/v1/audit-log',
+      '/admin/v1/content-reports',
+      '/admin/v1/content-reports/{id}/decision',
+      '/admin/v1/listing-reviews',
+      '/admin/v1/listing-reviews/{id}/decision',
       '/admin/v1/me',
       '/admin/v1/overview',
       '/admin/v1/verification-cases',

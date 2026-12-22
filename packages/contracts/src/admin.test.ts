@@ -62,4 +62,56 @@ describe('adminApi', () => {
       ok: true,
     });
   });
+
+  it('reads both queues and posts listing and report decisions to the right case', async () => {
+    const seen: string[] = [];
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        const path = new URL(request.url).pathname;
+        seen.push(`${request.method} ${path}`);
+        if (request.method === 'POST') {
+          const body = (await request.json()) as { decision: string };
+          return json({ id: path.split('/')[4], status: body.decision });
+        }
+        return json({ items: [], targetHours: 24, demo: true });
+      },
+    });
+    const api = adminApi(client);
+    expect(await api.listingReviews()).toMatchObject({ ok: true, data: { items: [] } });
+    expect(await api.contentReports()).toMatchObject({ ok: true });
+    expect(
+      await api.decideListingReview('lr-1', {
+        decision: 'request_changes',
+        reason: 'State the day rate.',
+      }),
+    ).toMatchObject({ ok: true, data: { id: 'lr-1', status: 'request_changes' } });
+    expect(
+      await api.decideContentReport('rp-1', { decision: 'remove', reason: 'Asks for a fee.' }),
+    ).toMatchObject({ ok: true, data: { id: 'rp-1' } });
+    expect(seen).toEqual([
+      'GET /admin/v1/listing-reviews',
+      'GET /admin/v1/content-reports',
+      'POST /admin/v1/listing-reviews/lr-1/decision',
+      'POST /admin/v1/content-reports/rp-1/decision',
+    ]);
+  });
+
+  it('passes on why the API refused, when it says', async () => {
+    const refusal = (details?: object) =>
+      createApiClient('http://api.test', {
+        fetch: async () =>
+          json({ error: { code: 'CONFLICT', message: 'x', requestId: 'r', details } }, 409),
+      });
+    const body = { decision: 'approve', reason: 'Pay and dates are clear.' } as const;
+    expect(
+      await adminApi(refusal({ status: 'organization_unverified' })).decideListingReview(
+        'lr-1',
+        body,
+      ),
+    ).toEqual({ ok: false, reason: 'conflict', detail: 'organization_unverified' });
+    expect(await adminApi(refusal()).decideListingReview('lr-1', body)).toEqual({
+      ok: false,
+      reason: 'conflict',
+    });
+  });
 });

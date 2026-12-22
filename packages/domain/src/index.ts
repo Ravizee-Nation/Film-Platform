@@ -6,6 +6,7 @@ export * from './feed-state';
 export * from './directory';
 export * from './list-state';
 export * from './staff';
+export * from './moderation';
 export * from './opportunities';
 export * from './application-draft';
 export * from './studio';

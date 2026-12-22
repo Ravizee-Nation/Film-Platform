@@ -41,6 +41,20 @@ const ROUTES: {
     permission: 'organizations.verify',
     payload: { decision: 'approve', reason: REASON },
   },
+  { method: 'GET', url: '/admin/v1/listing-reviews', permission: 'listings.review' },
+  {
+    method: 'POST',
+    url: '/admin/v1/listing-reviews/lr-harbor-market-scene/decision',
+    permission: 'listings.review',
+    payload: { decision: 'approve', reason: REASON },
+  },
+  { method: 'GET', url: '/admin/v1/content-reports', permission: 'reports.review' },
+  {
+    method: 'POST',
+    url: '/admin/v1/content-reports/rp-fee-casting/decision',
+    permission: 'reports.review',
+    payload: { decision: 'remove', reason: REASON },
+  },
   { method: 'GET', url: '/admin/v1/audit-log', permission: 'audit.read_own' },
 ];
 
@@ -54,7 +68,8 @@ describe('admin access: who can reach what', () => {
         Object.keys(methods).map((method) => `${method.toUpperCase()} ${path}`),
       );
     const covered = ROUTES.map(
-      (route) => `${route.method} ${route.url.replace('vc-ridgeway', '{id}')}`,
+      (route) =>
+        `${route.method} ${route.url.replace(/vc-ridgeway|lr-harbor-market-scene|rp-fee-casting/, '{id}')}`,
     );
     expect(declared.sort()).toEqual(covered.sort());
   });
@@ -198,6 +213,7 @@ describe('admin endpoints', () => {
         .queues.map((q) => q.module);
     expect(await queuesFor('analyst')).toEqual([]);
     expect(await queuesFor('verification_officer')).toEqual(['verification', 'listings']);
+    expect(await queuesFor('moderator')).toEqual(['listings', 'reports', 'ip', 'profiles']);
     expect(await queuesFor('support_agent')).toEqual(['support']);
     expect((await queuesFor('owner')).length).toBe(6);
   });
