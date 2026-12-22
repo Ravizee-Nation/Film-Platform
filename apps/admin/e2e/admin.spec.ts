@@ -153,13 +153,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto('/');
     await expectNoAccessibilityViolations(page);
     await viewAs(page, 'Agency owner');
-    for (const path of ['/', '/verification', '/listings', '/reports', '/audit', '/people']) {
+    for (const path of [
+      '/',
+      '/verification',
+      '/listings',
+      '/reports',
+      '/submissions',
+      '/people',
+      '/people/mem-amara',
+      '/people?q=nobody-here',
+      '/audit',
+      '/seats',
+    ]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectNoAccessibilityViolations(page);
     }
     await viewAs(page, 'Analyst');
-    for (const path of ['/verification', '/listings', '/reports']) {
+    for (const path of ['/verification', '/listings', '/reports', '/people', '/submissions']) {
       await page.goto(path);
       await expectNoAccessibilityViolations(page);
     }
@@ -169,7 +180,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('usable at tablet width without horizontal scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await viewAs(page, 'Agency owner');
-  for (const path of ['/', '/verification', '/listings', '/reports', '/audit']) {
+  for (const path of [
+    '/',
+    '/verification',
+    '/listings',
+    '/reports',
+    '/submissions',
+    '/people',
+    '/people/mem-amara',
+    '/audit',
+  ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

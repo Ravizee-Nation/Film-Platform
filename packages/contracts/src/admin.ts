@@ -11,6 +11,13 @@ export type ListingDecision = ApiSchemas['ListingDecision'];
 export type ContentReportList = ApiSchemas['ContentReportList'];
 export type ContentReport = ApiSchemas['ContentReport'];
 export type ReportDecision = ApiSchemas['ReportDecision'];
+export type MemberAccountList = ApiSchemas['MemberAccountList'];
+export type MemberAccount = ApiSchemas['MemberAccount'];
+export type MemberAccountDetail = ApiSchemas['MemberAccountDetail'];
+export type AccountAction = ApiSchemas['AccountAction'];
+export type SubmissionFlagList = ApiSchemas['SubmissionFlagList'];
+export type SubmissionFlag = ApiSchemas['SubmissionFlag'];
+export type SubmissionFlagDecision = ApiSchemas['SubmissionFlagDecision'];
 export type AuditPage = ApiSchemas['AuditResponse'];
 export type AuditEntry = ApiSchemas['AuditEntry'];
 
@@ -78,6 +85,24 @@ export function adminApi(client: ApiClient) {
     decideContentReport: (id: string, body: ReportDecision) =>
       call<ContentReport>(() =>
         client.POST('/admin/v1/content-reports/{id}/decision', { params: { path: { id } }, body }),
+      ),
+    people: (query: { q?: string; status?: MemberAccount['status'] } = {}) =>
+      call<MemberAccountList>(() => client.GET('/admin/v1/people', { params: { query } })),
+    person: (id: string) =>
+      call<MemberAccountDetail>(() =>
+        client.GET('/admin/v1/people/{id}', { params: { path: { id } } }),
+      ),
+    actOnPerson: (id: string, body: AccountAction) =>
+      call<MemberAccountDetail>(() =>
+        client.POST('/admin/v1/people/{id}/action', { params: { path: { id } }, body }),
+      ),
+    submissionFlags: () => call<SubmissionFlagList>(() => client.GET('/admin/v1/submission-flags')),
+    decideSubmissionFlag: (id: string, body: SubmissionFlagDecision) =>
+      call<SubmissionFlag>(() =>
+        client.POST('/admin/v1/submission-flags/{id}/decision', {
+          params: { path: { id } },
+          body,
+        }),
       ),
     auditLog: (query: { cursor?: string; limit?: number } = {}) =>
       call<AuditPage>(() => client.GET('/admin/v1/audit-log', { params: { query } })),

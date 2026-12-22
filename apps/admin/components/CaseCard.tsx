@@ -24,6 +24,8 @@ export function CaseCard({
   options,
   hint,
   blocked,
+  legend = 'Decision',
+  submitLabel = 'Record decision',
   decide,
   children,
 }: {
@@ -39,6 +41,8 @@ export function CaseCard({
   hint: string;
   /** Why one of the usual choices is not offered for this case. */
   blocked?: string;
+  legend?: string;
+  submitLabel?: string;
   decide: DecideAction;
   children?: ReactNode;
 }) {
@@ -88,7 +92,7 @@ export function CaseCard({
             </p>
           ) : null}
           <fieldset>
-            <legend>Decision</legend>
+            <legend>{legend}</legend>
             {options.map((option) => (
               <label className="radio" key={option.value}>
                 <input type="radio" name="decision" value={option.value} required /> {option.label}
@@ -111,7 +115,7 @@ export function CaseCard({
             </p>
           </div>
           <button type="submit" className="button" disabled={pending}>
-            {pending ? 'Saving…' : 'Record decision'}
+            {pending ? 'Saving…' : submitLabel}
           </button>
           {state.status === 'error' ? (
             <p role="alert" className="form-error">

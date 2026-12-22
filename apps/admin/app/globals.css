@@ -103,6 +103,7 @@ p {
 }
 
 select,
+input[type='search'],
 textarea {
   font: inherit;
   padding: var(--space-sm);
@@ -112,8 +113,32 @@ textarea {
   color: var(--color-text);
 }
 
-select {
+select,
+input[type='search'] {
   min-height: 40px;
+}
+
+.panel.search {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-md) var(--space-lg);
+  align-items: flex-start;
+}
+
+.panel.search .field:first-child {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.panel.search .button {
+  margin-top: 26px;
+}
+
+caption {
+  text-align: left;
+  font-weight: 600;
+  padding: var(--space-sm);
 }
 
 textarea {
