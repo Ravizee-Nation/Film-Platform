@@ -335,6 +335,17 @@ This slice adds no authentication code and no session, cookie or credential hand
 | Requesting status, asking for access, opening documents, introductions, the owner's decisions                               | Planned        | Blocked on decision D12 (legal and regulatory review), member accounts (D7) and private file storage                                                                                  |
 | Investment transactions, securities offers, escrow, fundraising, payments                                                   | Not authorized | Not built and not planned. Each needs separate legal, regulatory, technical and owner approval                                                                                        |
 
+## Slice 25: Admin appeals, partner status and staff sign-in description (2026-12-23)
+
+| Component                                                                                    | Label     | Notes                                                                                                                                                    |
+| -------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Queue rules (`packages/domain/src/staff-queues.ts`)                                          | Complete  | Two more queues on the shared shape, permissions `appeals.review` and `partners.review`, and the rule that the original decider may not decide an appeal |
+| `GET /admin/v1/appeals`, `POST /admin/v1/appeals/{id}/decision`                              | Prototype | Audited before applying. The original decider is refused with 409 and the attempt is audited as denied. Synthetic appeals                                |
+| `GET /admin/v1/partner-status-requests`, `POST .../{id}/decision`                            | Prototype | Audited. Holds no financial details. Synthetic requests                                                                                                  |
+| Admin `/appeals`, `/partner-status`                                                          | Prototype | Both appear on the overview for the roles that work them                                                                                                 |
+| Admin `/staff-sign-in`                                                                       | Scaffold  | Describes staff sign-in. No fields; signs nobody in                                                                                                      |
+| Staff sign-in, telling the appellant, actually reversing a decision, partner status criteria | Planned   | Need D7, member accounts, and legal review (D12)                                                                                                         |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

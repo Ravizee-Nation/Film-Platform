@@ -44,6 +44,8 @@ export const staffPermissions = [
   'submissions.oversee',
   'reports.review',
   'ip.review',
+  'appeals.review',
+  'partners.review',
   'news.publish',
   'support.handle',
   'security.read',
@@ -68,6 +70,7 @@ export const rolePermissions: Record<StaffRole, readonly StaffPermission[]> = {
     'organizations.verify',
     'seats.manage',
     'listings.review',
+    'partners.review',
     'audit.read_own',
   ],
   moderator: [
@@ -79,6 +82,7 @@ export const rolePermissions: Record<StaffRole, readonly StaffPermission[]> = {
     'submissions.oversee',
     'reports.review',
     'ip.review',
+    'appeals.review',
     'audit.read_own',
   ],
   support_agent: ['overview.read', 'people.read', 'support.handle', 'audit.read_own'],
@@ -90,7 +94,7 @@ export function staffCan(role: StaffRole, permission: StaffPermission): boolean 
   return rolePermissions[role].includes(permission);
 }
 
-/** The fifteen admin modules, in navigation order, each gated by one permission. */
+/** The admin modules, in navigation order, each gated by one permission. */
 export const adminModules = [
   {
     key: 'overview',
@@ -122,6 +126,13 @@ export const adminModules = [
     group: 'Partners',
   },
   {
+    key: 'partner_status',
+    label: 'Partner status',
+    path: '/partner-status',
+    permission: 'partners.review',
+    group: 'Partners',
+  },
+  {
     key: 'listings',
     label: 'Listing approvals',
     path: '/listings',
@@ -147,6 +158,13 @@ export const adminModules = [
     label: 'Rights complaints',
     path: '/rights',
     permission: 'ip.review',
+    group: 'Trust and safety',
+  },
+  {
+    key: 'appeals',
+    label: 'Appeals',
+    path: '/appeals',
+    permission: 'appeals.review',
     group: 'Trust and safety',
   },
   {

@@ -14,6 +14,10 @@ export const moduleSummaries: Record<AdminModule['key'], string> = {
   reports:
     'Work the queue of reported posts, profiles, messages and listings, and record each action.',
   ip: 'Handle copyright and other rights complaints, counter-notices and disputes.',
+  appeals:
+    'Decide appeals against staff decisions. The person who made the decision cannot decide its appeal.',
+  partner_status:
+    'Review requests for partner status from investors, sponsors and strategic partners.',
   news: 'Write and publish agency announcements and industry news to the Home feed.',
   support: 'Track support requests and incidents through to resolution.',
   security: 'Every staff action and every refused admin request, with who, what, when and why.',
@@ -34,6 +38,8 @@ export const builtModules: readonly AdminModule['key'][] = [
   'submissions',
   'reports',
   'ip',
+  'appeals',
+  'partner_status',
   'news',
   'support',
   'security',

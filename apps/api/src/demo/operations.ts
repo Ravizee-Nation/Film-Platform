@@ -137,6 +137,151 @@ const SUPPORT: readonly DemoCase[] = [
   },
 ];
 
+/**
+ * Appeals against staff decisions. Each names who made the original decision (a preview
+ * staff member), so the rule that someone else decides can be seen working.
+ */
+const APPEALS: readonly DemoCase[] = [
+  {
+    id: 'ap-listing-rejected',
+    hoursAgo: 80,
+    title: 'Harbor Lane Casting: listing rejected',
+    subtitle: 'Appeal by the organization’s Owner seat',
+    originalDecisionBy: 'Mei Tanaka',
+    originalDeciderId: 'preview-moderator',
+    facts: [
+      { label: 'Original decision', value: 'Listing rejected' },
+      { label: 'Decided by', value: 'Mei Tanaka, moderator' },
+      { label: 'Reason given', value: 'The pay was described as “exposure”.' },
+    ],
+    sections: [
+      {
+        heading: 'What the appeal says',
+        text: 'The listing has been corrected to state a day rate, and the organization asks for it to be reviewed again.',
+      },
+      {
+        heading: 'What has changed since',
+        text: 'The draft now states a paid day rate and removes the word “exposure”.',
+      },
+    ],
+  },
+  {
+    id: 'ap-profile-hidden',
+    hoursAgo: 30,
+    title: 'Victor Hale: profile hidden from Discover',
+    subtitle: 'Appeal by the member',
+    originalDecisionBy: 'Sana Iqbal',
+    originalDeciderId: 'preview-administrator',
+    facts: [
+      { label: 'Original decision', value: 'Hidden from Discover' },
+      { label: 'Decided by', value: 'Sana Iqbal, administrator' },
+      { label: 'Reason given', value: 'Three credits could not be confirmed.' },
+    ],
+    sections: [
+      {
+        heading: 'What the appeal says',
+        text: 'The member says two of the productions were released under different titles and has named them.',
+      },
+      {
+        heading: 'What has changed since',
+        text: 'Two of the three credits now match a public record under the titles given. One still does not.',
+      },
+    ],
+  },
+  {
+    id: 'ap-verification-denied',
+    hoursAgo: 12,
+    title: 'Ridgeway Films: verification denied',
+    subtitle: 'Appeal by the organization’s Owner seat',
+    originalDecisionBy: 'Theo Lindqvist',
+    originalDeciderId: 'preview-verification_officer',
+    facts: [
+      { label: 'Original decision', value: 'Verification denied' },
+      { label: 'Decided by', value: 'Theo Lindqvist, verification officer' },
+      { label: 'Reason given', value: 'The web domain did not match the company record.' },
+    ],
+    sections: [
+      {
+        heading: 'What the appeal says',
+        text: 'The company changed its trading name this year and says the record has since been updated.',
+      },
+      {
+        heading: 'What has changed since',
+        text: 'The public company record now shows the new trading name.',
+      },
+    ],
+  },
+];
+
+/** Requests for partner status. No financial details are held or asked for here. */
+const PARTNER_STATUS: readonly DemoCase[] = [
+  {
+    id: 'ps-longshore',
+    hoursAgo: 140,
+    title: 'Marcus Hale',
+    subtitle: 'Longshore Media · Co-production partner',
+    facts: [
+      { label: 'Acting for', value: 'Longshore Media (verified organization)' },
+      { label: 'Wants to hear about', value: 'Returning drama, limited series' },
+      { label: 'Automatic checks', value: 'Email domain matches the organization' },
+    ],
+    sections: [
+      {
+        heading: 'What they told us',
+        text: 'Head of development at a production company that co-produces television drama.',
+      },
+      {
+        heading: 'What staff should confirm',
+        text: 'That the person holds a seat at the organization and may act for it.',
+      },
+    ],
+  },
+  {
+    id: 'ps-atlas',
+    hoursAgo: 50,
+    title: 'Noor Haddad',
+    subtitle: 'Atlas Brand Studio · Sponsor',
+    facts: [
+      { label: 'Acting for', value: 'Atlas Brand Studio (not yet verified)' },
+      { label: 'Wants to hear about', value: 'Series and music video sponsorship' },
+      { label: 'Automatic checks', value: 'Organization is still in the verification queue' },
+    ],
+    sections: [
+      {
+        heading: 'What they told us',
+        text: 'Partnerships lead at an agency that places brands in screen productions.',
+      },
+      {
+        heading: 'What staff should confirm',
+        text: 'The organization’s verification should be decided first.',
+      },
+    ],
+  },
+  {
+    id: 'ps-individual',
+    hoursAgo: 6,
+    title: 'Elias Brandt',
+    subtitle: 'Acting alone · Financing partner',
+    facts: [
+      { label: 'Acting for', value: 'Themselves' },
+      { label: 'Wants to hear about', value: 'Feature films in development' },
+      { label: 'Automatic checks', value: 'None available for an individual' },
+    ],
+    sections: [
+      {
+        heading: 'What they told us',
+        text: 'An individual who has supported two independent features and wants to hear about more.',
+      },
+      {
+        heading: 'What staff should confirm',
+        text: 'Whether individuals may be approved at all is undecided. It waits on legal advice.',
+      },
+    ],
+  },
+];
+
+export const createDemoAppealCases = (now: Date) => cases(APPEALS, now);
+export const createDemoPartnerStatusCases = (now: Date) => cases(PARTNER_STATUS, now);
 export const createDemoProfileCases = (now: Date) => cases(PROFILES, now);
 export const createDemoSupportCases = (now: Date) => cases(SUPPORT, now);
 

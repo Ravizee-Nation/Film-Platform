@@ -348,3 +348,144 @@ describe('insights, system, staff and settings', () => {
     expect((await get('/admin/v1/staff', 'owner')).json()).toEqual({ members: [], demo: false });
   });
 });
+
+// Slice 25: appeals and partner status.
+describe('appeals', () => {
+  const url = (id: string) => `/admin/v1/appeals/${id}/decision`;
+
+  it('lists appeals longest-waiting first, naming who made the original decision', async () => {
+    app = await createTestApp();
+    const list = staffCaseListSchema.parse((await get('/admin/v1/appeals', 'moderator')).json());
+    expect(list.targetHours).toBe(72);
+    expect(list.items.map((item) => [item.id, item.originalDecisionBy])).toEqual([
+      ['ap-listing-rejected', 'Mei Tanaka'],
+      ['ap-profile-hidden', 'Sana Iqbal'],
+      ['ap-verification-denied', 'Theo Lindqvist'],
+    ]);
+  });
+
+  it('refuses the person who made the original decision, changes nothing, and audits the attempt', async () => {
+    const audit = createMemoryAuditStore();
+    app = await createTestApp({ audit });
+    // The preview moderator is Mei Tanaka, who rejected this listing.
+    const refused = await post(url('ap-listing-rejected'), 'moderator', {
+      decision: 'uphold',
+      reason: REASON,
+    });
+    expect(refused.statusCode).toBe(409);
+    const error = errorResponseSchema.parse(refused.json()).error;
+    expect(error.message).toMatch(/someone else must decide/);
+    expect(error.details).toMatchObject({ status: 'same_reviewer' });
+    const list = staffCaseListSchema.parse((await get('/admin/v1/appeals', 'moderator')).json());
+    expect(list.items.find((item) => item.id === 'ap-listing-rejected')?.status).toBe('open');
+    const rows = await audit.list({ limit: 10 });
+    expect(rows[0]).toMatchObject({
+      action: 'appeal.decide',
+      outcome: 'denied',
+      target: { id: 'ap-listing-rejected' },
+      details: { refused: 'same_reviewer' },
+    });
+  });
+
+  it('lets a different staff member decide, with the reason audited before the change', async () => {
+    const audit = createMemoryAuditStore();
+    app = await createTestApp({ audit });
+    const decided = await post(url('ap-listing-rejected'), 'administrator', {
+      decision: 'overturn',
+      reason: REASON,
+    });
+    expect(decided.statusCode).toBe(200);
+    expect(staffCaseSchema.parse(decided.json())).toMatchObject({
+      status: 'overturned',
+      decidedBy: 'Sana Iqbal (preview)',
+    });
+    expect((await audit.list({ limit: 10 }))[0]).toMatchObject({
+      action: 'appeal.decide',
+      outcome: 'allowed',
+      reason: REASON,
+    });
+    // The administrator's own earlier decision is closed to them too.
+    expect(
+      (
+        await post(url('ap-profile-hidden'), 'administrator', {
+          decision: 'uphold',
+          reason: REASON,
+        })
+      ).statusCode,
+    ).toBe(409);
+    expect(
+      (await post(url('ap-listing-rejected'), 'owner', { decision: 'uphold', reason: REASON }))
+        .statusCode,
+    ).toBe(409); // already decided
+  });
+
+  it('needs a reason and a known decision, and applies nothing if the audit write fails', async () => {
+    app = await createTestApp();
+    for (const payload of [{ decision: 'overturn' }, { decision: 'delete', reason: REASON }]) {
+      expect((await post(url('ap-verification-denied'), 'moderator', payload)).statusCode).toBe(
+        400,
+      );
+    }
+    await app.close();
+    app = await createTestApp({ audit: failing() });
+    expect(
+      (
+        await post(url('ap-verification-denied'), 'moderator', {
+          decision: 'overturn',
+          reason: REASON,
+        })
+      ).statusCode,
+    ).toBe(503);
+    const list = staffCaseListSchema.parse((await get('/admin/v1/appeals', 'moderator')).json());
+    expect(list.items.every((item) => item.status === 'open')).toBe(true);
+  });
+});
+
+describe('partner status requests', () => {
+  it('is worked by verification staff and holds no financial details or offers', async () => {
+    app = await createTestApp();
+    const response = await get('/admin/v1/partner-status-requests', 'verification_officer');
+    const list = staffCaseListSchema.parse(response.json());
+    expect(list.items.map((item) => item.id)).toEqual([
+      'ps-longshore',
+      'ps-atlas',
+      'ps-individual',
+    ]);
+    expect(response.body).not.toMatch(/[$£€]|net worth|income|accredit|@example\.test|"email"/i);
+    expect((await get('/admin/v1/partner-status-requests', 'moderator')).statusCode).toBe(403);
+    expect((await get('/admin/v1/appeals', 'verification_officer')).statusCode).toBe(403);
+  });
+
+  it('records approve, more information and decline, each audited', async () => {
+    const audit = createMemoryAuditStore();
+    app = await createTestApp({ audit });
+    const decide = (id: string, decision: string) =>
+      post(`/admin/v1/partner-status-requests/${id}/decision`, 'verification_officer', {
+        decision,
+        reason: REASON,
+      });
+    expect(staffCaseSchema.parse((await decide('ps-longshore', 'approve')).json()).status).toBe(
+      'partner_approved',
+    );
+    expect(
+      staffCaseSchema.parse((await decide('ps-atlas', 'more_information')).json()).status,
+    ).toBe('information_requested');
+    expect(staffCaseSchema.parse((await decide('ps-individual', 'decline')).json()).status).toBe(
+      'partner_declined',
+    );
+    const rows = await audit.list({ limit: 10 });
+    expect(rows.slice(0, 3).every((row) => row.action === 'partner_status.decide')).toBe(true);
+  });
+
+  it('both queues appear on the overview only for roles that work them', async () => {
+    app = await createTestApp();
+    const modules = async (role: string) =>
+      adminOverviewSchema
+        .parse((await get('/admin/v1/overview', role)).json())
+        .queues.map((queue) => queue.module);
+    expect(await modules('moderator')).toContain('appeals');
+    expect(await modules('moderator')).not.toContain('partner_status');
+    expect(await modules('verification_officer')).toContain('partner_status');
+    expect(await modules('support_agent')).not.toContain('appeals');
+  });
+});

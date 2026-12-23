@@ -24,6 +24,9 @@ export function FailureState({ reason, what }: { reason: AdminFailure; what: str
     return (
       <Message tone="restricted" title="Staff sign-in required">
         <p>You are not signed in as agency staff, so {what} cannot be shown.</p>
+        <p>
+          <a href="/staff-sign-in">How staff sign-in will work</a>
+        </p>
       </Message>
     );
   }
