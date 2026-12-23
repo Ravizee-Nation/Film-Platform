@@ -86,6 +86,23 @@ export async function fetchSampleApplication(
   }
 }
 
+export type StudioSharing = ApiSchemas['StudioSharing'];
+export type SampleSharingResult = { ok: true; sharing: StudioSharing } | NotLoaded;
+
+/** Loads who can open the fictional member's work. Never throws. */
+export async function fetchSampleSharing(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<SampleSharingResult> {
+  try {
+    const { data, response } = await client.GET('/v1/studio/sample/sharing', { signal });
+    if (data) return { ok: true, sharing: data };
+    return { ok: false, reason: response.status === 404 ? 'not_found' : 'unavailable' };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export type ProjectDetail = ApiSchemas['ProjectDetail'];
 export type OrganizationDetail = ApiSchemas['OrganizationDetail'];
 export type ProjectResult = { ok: true; project: ProjectDetail } | NotLoaded;

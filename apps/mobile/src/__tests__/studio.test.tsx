@@ -332,6 +332,34 @@ describe('StudioItemsScreen: portfolio', () => {
   });
 });
 
+describe('StudioItemsScreen: editing', () => {
+  it('an item can be edited in place, with the rights confirmed again, or the edit cancelled', async () => {
+    const store = createMemoryStudioStore(sample);
+    await render(<StudioItemsScreen mode="portfolio" store={store} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit Table read' }));
+    expect(screen.getByRole('header', { name: 'Edit Table read' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Title')).toHaveProp('value', 'Table read');
+    await fireEvent.changeText(screen.getByLabelText('Title'), 'Table read, act one');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(store.get().portfolio[1]!.title).toBe('Table read');
+    await fireEvent.press(screen.getByRole('checkbox', { name: /I made this/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.getByTestId('studio-status')).toHaveTextContent('Table read, act one updated.');
+    expect(store.get().portfolio.map((item) => [item.id, item.title])).toEqual([
+      ['item-1', 'Writing sample'],
+      ['item-2', 'Table read, act one'],
+      ['item-3', 'Studio headshot'],
+    ]);
+    expect(screen.getByRole('header', { name: 'Add a portfolio item' })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit Writing sample' }));
+    await fireEvent.changeText(screen.getByLabelText('Title'), 'Changed');
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    expect(store.get().portfolio[0]!.title).toBe('Writing sample');
+    expect(screen.getByLabelText('Title')).toHaveProp('value', '');
+  });
+});
+
 describe('StudioItemsScreen: written works', () => {
   it('states that ownership stays with the member, and never offers Public', async () => {
     await render(<StudioItemsScreen mode="works" store={createMemoryStudioStore(sample)} />);

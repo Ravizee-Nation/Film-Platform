@@ -7,15 +7,19 @@ export const studioPages = [
   { key: 'credits', label: 'Credits', path: '/studio/credits' },
   { key: 'portfolio', label: 'Portfolio', path: '/studio/portfolio' },
   { key: 'works', label: 'Written works', path: '/studio/works' },
+  { key: 'sharing', label: 'Sharing', path: '/studio/sharing' },
 ] as const;
 export type StudioPageKey = (typeof studioPages)[number]['key'];
 
 /** The frame every Creator Studio page shares: title, the device-draft notice and its own menu. */
 export function StudioShell({
   current,
+  notice,
   children,
 }: {
   current: StudioPageKey;
+  /** Replaces the device-draft notice on pages that do not show the draft. */
+  notice?: string;
   children: ReactNode;
 }) {
   const page = studioPages.find((candidate) => candidate.key === current)!;
@@ -28,8 +32,8 @@ export function StudioShell({
         </p>
       </header>
       <p className="banner" role="note">
-        This is a draft on this device. Nothing is published, uploaded or sent to the platform.
-        Saving to your account opens with member accounts.
+        {notice ??
+          'This is a draft on this device. Nothing is published, uploaded or sent to the platform. Saving to your account opens with member accounts.'}
       </p>
       <nav aria-label="Creator Studio" className="studio-nav">
         <ul>

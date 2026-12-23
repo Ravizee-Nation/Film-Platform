@@ -9,6 +9,7 @@ import {
   fetchProject,
   fetchSampleApplication,
   fetchSampleApplications,
+  fetchSampleSharing,
   fetchPersonProfile,
   fetchSampleConversation,
   fetchSampleApplicant,
@@ -501,6 +502,7 @@ describe('applications, project and organization helpers', () => {
       'detail',
     ],
     ['a project', (c: ReturnType<typeof createApiClient>) => fetchProject(c, 'p'), 'project'],
+    ['sharing', (c: ReturnType<typeof createApiClient>) => fetchSampleSharing(c), 'sharing'],
     [
       'an organization',
       (c: ReturnType<typeof createApiClient>) => fetchOrganization(c, 'o'),

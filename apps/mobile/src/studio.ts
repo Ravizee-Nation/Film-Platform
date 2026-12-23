@@ -1,4 +1,10 @@
-import { createApiClient, fetchSampleStudio, type SampleStudioResult } from '@film/contracts';
+import {
+  createApiClient,
+  fetchSampleSharing,
+  fetchSampleStudio,
+  type SampleSharingResult,
+  type SampleStudioResult,
+} from '@film/contracts';
 import { emptyStudio, type StudioDraft } from '@film/domain';
 import { useCallback, useSyncExternalStore } from 'react';
 import { apiBaseUrl } from './api';
@@ -47,3 +53,7 @@ export function useStudio(store: StudioStore): { draft: StudioDraft; change: Stu
   );
   return { draft, change };
 }
+
+export type SharingLoader = () => Promise<SampleSharingResult>;
+export const loadSampleSharing: SharingLoader = () =>
+  fetchSampleSharing(createApiClient(apiBaseUrl()));

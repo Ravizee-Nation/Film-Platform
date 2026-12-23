@@ -1,3 +1,4 @@
+import type { StudioSharing } from '@film/contracts';
 import type { SampleStudioResult } from '@film/contracts';
 import { emptyStudio, type StudioDraft } from '@film/domain';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -8,6 +9,7 @@ import { ItemsEditor } from './ItemsEditor';
 import { MyProfile } from './MyProfile';
 import { ProfileEditor } from './ProfileEditor';
 import { StudioOverview, type SampleLoader } from './StudioOverview';
+import { Sharing } from './Sharing';
 import { StudioShell } from './StudioShell';
 
 const sample: StudioDraft = {
@@ -88,7 +90,7 @@ describe('StudioShell', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Overview', 'Profile', 'Credits', 'Portfolio', 'Written works']);
+    ).toEqual(['Overview', 'Profile', 'Credits', 'Portfolio', 'Written works', 'Sharing']);
     expect(within(nav).getByRole('link', { name: 'Credits' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -421,6 +423,49 @@ describe('ItemsEditor: portfolio', () => {
     );
     expect(saved().works).toEqual(sample.works);
   });
+
+  it('an item can be edited in place: same id and position, rights confirmed again', async () => {
+    const { storage, saved } = memory(sample);
+    render(<ItemsEditor mode="portfolio" storage={storage} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Table read' }));
+    expect(screen.getByRole('heading', { name: 'Edit Table read' })).toBeVisible();
+    expect(screen.getByLabelText('Title')).toHaveValue('Table read');
+    expect(screen.getByRole('checkbox', { name: /I made this/ })).not.toBeChecked();
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Table read, act one' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Confirm that this is yours to show.',
+    );
+    expect(saved().portfolio[1]!.title).toBe('Table read');
+    fireEvent.click(screen.getByRole('checkbox', { name: /I made this/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Table read, act one updated.');
+    await waitFor(() =>
+      expect(saved().portfolio.map((item) => [item.id, item.title])).toEqual([
+        ['item-1', 'Writing sample'],
+        ['item-2', 'Table read, act one'],
+        ['item-3', 'Studio headshot'],
+      ]),
+    );
+    expect(saved().portfolio[1]!.visibility).toBe(sample.portfolio[1]!.visibility);
+    expect(screen.getByRole('heading', { name: 'Add a portfolio item' })).toBeVisible();
+    expect(screen.getByLabelText('Title')).toHaveValue('');
+  });
+
+  it('an edit can be cancelled, and removing the entry being edited ends the edit', async () => {
+    const { storage, saved } = memory(sample);
+    render(<ItemsEditor mode="works" storage={storage} />);
+    const first = sample.works[0]!.title;
+    fireEvent.click(await screen.findByRole('button', { name: `Edit ${first}` }));
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Changed' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('heading', { name: 'Add a work' })).toBeVisible();
+    expect(saved() ?? sample).toMatchObject({ works: sample.works });
+    fireEvent.click(screen.getByRole('button', { name: `Edit ${first}` }));
+    fireEvent.click(screen.getByRole('button', { name: `Remove ${first}` }));
+    expect(screen.getByRole('heading', { name: 'Add a work' })).toBeVisible();
+    await waitFor(() => expect(saved().works.map((work) => work.title)).not.toContain(first));
+  });
 });
 
 describe('ItemsEditor: written works', () => {
@@ -559,5 +604,127 @@ describe('browserStudioStorage', () => {
     expect(screen.getByLabelText('Name you work under')).toHaveValue('Amara');
     broken.mockRestore();
     blockedWrite.mockRestore();
+  });
+});
+
+describe('Sharing', () => {
+  const party = (name: string, id: string | null = null) => ({
+    name,
+    kind: 'organization' as const,
+    verified: true,
+    id,
+  });
+  const sharing: StudioSharing = {
+    viewer: { name: 'Lena Park', profileId: 'mem-lena' },
+    demo: true,
+    shares: [
+      {
+        id: 's1',
+        recipient: party('Northlight Pictures', 'org-northlight'),
+        items: ['Pitch deck', 'One-page synopsis'],
+        reason: 'application',
+        context: 'Pitch decks wanted',
+        applicationId: 'app-1',
+        grantedAt: '2026-12-15T09:00:00.000Z',
+        status: 'active',
+        endedAt: null,
+        endedReason: null,
+      },
+      {
+        id: 's2',
+        recipient: party('Asante Films'),
+        items: ['Showreel'],
+        reason: 'application',
+        context: 'Two Chairs',
+        applicationId: null,
+        grantedAt: '2026-12-01T09:00:00.000Z',
+        status: 'ended',
+        endedAt: '2026-12-10T09:00:00.000Z',
+        endedReason: 'The application was closed.',
+      },
+    ],
+    requests: [
+      {
+        id: 'r1',
+        requester: party('Harbor Lane Casting', 'org-harbor-lane'),
+        work: { title: 'Salt Road', kind: 'screenplay' },
+        message: 'We would like to read the full draft.',
+        requestedAt: '2026-12-22T09:00:00.000Z',
+        status: 'pending',
+        decidedAt: null,
+      },
+      {
+        id: 'r2',
+        requester: { name: 'Kofi Asante', kind: 'person', verified: false, id: 'mem-kofi' },
+        work: { title: 'Small Hours', kind: 'script' },
+        message: '',
+        requestedAt: '2026-12-02T09:00:00.000Z',
+        status: 'declined',
+        decidedAt: '2026-12-03T09:00:00.000Z',
+      },
+    ],
+  };
+
+  it('says how many can open the work now, and lists exactly what each can open', () => {
+    render(<Sharing sharing={sharing} />);
+    expect(
+      screen.getByText('1 person or organization can open your work right now.'),
+    ).toBeVisible();
+    const active = screen.getByRole('list', { name: 'Who can open your work now (1)' });
+    expect(within(active).getByText('Can open: Pitch deck, One-page synopsis')).toBeVisible();
+    expect(
+      within(active).getByText(/Sent with an application · Pitch decks wanted · since 15 Dec 2026/),
+    ).toBeVisible();
+    expect(within(active).getByRole('link', { name: 'Northlight Pictures' })).toHaveAttribute(
+      'href',
+      '/organizations/org-northlight',
+    );
+    expect(within(active).getByRole('link', { name: 'See the application' })).toHaveAttribute(
+      'href',
+      '/applications/app-1',
+    );
+  });
+
+  it('shows ended access with when and why, separately', () => {
+    render(<Sharing sharing={sharing} />);
+    const ended = screen.getByRole('list', { name: 'Access that has ended (1)' });
+    expect(
+      within(ended).getByText('Access ended 10 Dec 2026. The application was closed.'),
+    ).toBeVisible();
+    expect(within(ended).queryByRole('link')).toBeNull();
+  });
+
+  it('shows a waiting request with its message, and offers no way to answer it yet', () => {
+    render(<Sharing sharing={sharing} />);
+    const waiting = screen.getByRole('region', { name: 'Requests waiting for you (1)' });
+    expect(within(waiting).getByText('“We would like to read the full draft.”')).toBeVisible();
+    expect(within(waiting).getByRole('note')).toHaveTextContent(
+      'Until you approve a request, they can see only that the work exists.',
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+    const decided = screen.getByRole('list', { name: 'Requests you have answered (1)' });
+    expect(within(decided).getByText('Declined')).toBeVisible();
+    expect(within(decided).getByRole('link', { name: 'Kofi Asante' })).toHaveAttribute(
+      'href',
+      '/people/mem-kofi',
+    );
+  });
+
+  it('with nothing shared, says so plainly', () => {
+    render(<Sharing sharing={{ ...sharing, shares: [], requests: [] }} />);
+    expect(screen.getByText('Nobody else can open your work right now.')).toBeVisible();
+    expect(screen.getByText('Nobody is waiting on an answer.')).toBeVisible();
+    expect(screen.queryByRole('heading', { name: /Access that has ended/ })).toBeNull();
+  });
+
+  it('the shell shows the page’s own notice in place of the device-draft notice', () => {
+    render(
+      <StudioShell current="sharing" notice="Demonstration. Lena Park is fictional.">
+        <p>x</p>
+      </StudioShell>,
+    );
+    expect(screen.getByRole('note')).toHaveTextContent('Demonstration. Lena Park is fictional.');
+    expect(screen.queryByText(/This is a draft on this device/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Sharing' })).toHaveAttribute('aria-current', 'page');
   });
 });

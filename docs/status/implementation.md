@@ -276,6 +276,16 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | The platform operator's page (`org-ravizee`)                    | Prototype | The agency publishes listings, so it has a page. It is not marked fictional and is not listed in Discover. Its description is placeholder wording                                       |
 | Access requests, following, saved searches                      | Planned   | Need member accounts (D7). Material access must be decided by the owner and enforced by the server before any real material is stored                                                   |
 
+## Slice 19: Sharing and in-place editing in Creator Studio (2026-12-23)
+
+| Component                                                | Label     | Notes                                                                                                                                                                          |
+| -------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sharing rules (`packages/domain/src/sharing.ts`)         | Complete  | A share names its recipient, the items they can open, why, since when, and how it ended. A request is pending, approved or declined                                            |
+| `GET /v1/studio/sample/sharing`                          | Prototype | Public, demonstration only: one fictional member's shares and requests. Application shares are derived from the sample applications, so the two screens agree. Item names only |
+| Web `/studio/sharing`; mobile `studio/sharing`           | Prototype | Read-only. Loading, nothing shared, and failed states                                                                                                                          |
+| Editing a portfolio item or work in place                | Prototype | Web and mobile. Keeps the entry's id and position; the rights confirmation is required again on each save. Device draft only                                                   |
+| Approving or declining a request, ending access, uploads | Planned   | Need member accounts (D7) and private file storage. The server must enforce every share on every open, and record each one                                                     |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

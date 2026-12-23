@@ -107,6 +107,7 @@ describe('system routes', () => {
       '/v1/people/{id}',
       '/v1/projects/{id}',
       '/v1/studio/sample',
+      '/v1/studio/sample/sharing',
       '/v1/workspace/sample',
       '/v1/workspace/sample/{organizationId}',
       '/v1/workspace/sample/{organizationId}/inbox',
