@@ -111,8 +111,8 @@ test('a role without permission is refused by the server, and the owner sees the
   await viewAs(page, 'Analyst');
   await expect(page.getByRole('navigation', { name: 'Admin' }).getByRole('link')).toHaveText([
     'Overview',
-    'InsightsPlanned',
-    'System healthPlanned',
+    'Insights',
+    'System health',
   ]);
   await page.goto('/verification');
   await expect(page.getByRole('heading', { name: 'Restricted access' })).toBeVisible();
@@ -134,15 +134,19 @@ test('a role without permission is refused by the server, and the owner sees the
   await expect(denied.first()).toContainText('Denied');
 });
 
-test('the owner sees all sixteen modules; unbuilt ones say so honestly', async ({ page }) => {
+test('the owner sees all sixteen modules, each with a working screen', async ({ page }) => {
   await viewAs(page, 'Agency owner');
-  await expect(page.getByRole('navigation', { name: 'Admin' }).getByRole('link')).toHaveCount(16);
-  await page
-    .getByRole('navigation', { name: 'Admin' })
-    .getByRole('link', { name: /Profile review/ })
-    .click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Profile review' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Planned: not built yet' })).toBeVisible();
+  const links = page.getByRole('navigation', { name: 'Admin' }).getByRole('link');
+  await expect(links).toHaveCount(16);
+  await expect(page.getByRole('navigation', { name: 'Admin' })).not.toContainText('Planned');
+  for (const href of await links.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('href')!),
+  )) {
+    await page.goto(href);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Planned: not built yet' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Restricted access' })).toHaveCount(0);
+  }
   const missing = await page.goto('/no-such-module');
   expect(missing!.status()).toBe(404);
 });
@@ -167,6 +171,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       '/seats/org-harbor-lane',
       '/rights',
       '/profiles',
+      '/support',
+      '/announcements',
+      '/insights',
+      '/system',
+      '/staff',
+      '/settings',
     ]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -202,6 +212,11 @@ test('usable at tablet width without horizontal scrolling', async ({ page }) => 
     '/seats',
     '/seats/org-harbor-lane',
     '/rights',
+    '/profiles',
+    '/announcements',
+    '/insights',
+    '/staff',
+    '/settings',
     '/audit',
   ]) {
     await page.goto(path);

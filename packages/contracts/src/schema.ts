@@ -684,6 +684,194 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/v1/profile-reviews': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Public profiles flagged for a manual check, longest-waiting first. No contact details or private content. */
+    get: operations['adminListProfileReviews'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/profile-reviews/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Records a decision. A reason is required and the decision is audited. */
+    post: operations['adminDecideProfileReview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/support-requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Support requests, longest-waiting first. No contact details or private content. */
+    get: operations['adminListSupportRequests'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/support-requests/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Records a decision. A reason is required and the decision is audited. */
+    post: operations['adminDecideSupportRequest'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/announcements': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Agency announcements: drafts, published and withdrawn, newest first. */
+    get: operations['adminListAnnouncements'];
+    put?: never;
+    /** Saves a new announcement as a draft. Nothing is published. */
+    post: operations['adminDraftAnnouncement'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/announcements/{id}/publication': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Publishes a draft announcement. Audited. */
+    post: operations['adminPublishAnnouncement'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/announcements/{id}/withdrawal': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Withdraws a published announcement. A reason is required. Audited. */
+    post: operations['adminWithdrawAnnouncement'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/insights': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Totals only. Counts from 1 to 4 are withheld. No personal records. */
+    get: operations['adminGetInsights'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/system': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Live status of this API and its database, and which modes are switched on. */
+    get: operations['adminGetSystemStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/staff': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Agency staff and the role each holds. Read-only until staff sign-in exists. */
+    get: operations['adminListStaff'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Platform settings as they are now. Read-only: each is set in code or by the environment. */
+    get: operations['adminGetSettings'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2299,6 +2487,123 @@ export interface components {
       decision: 'remove' | 'request_info' | 'reject';
       reason: string;
     };
+    StaffCaseInput: {
+      id: string;
+      title: string;
+      subtitle: string;
+      facts: {
+        label: string;
+        value: string;
+      }[];
+      sections: {
+        heading: string;
+        text: string;
+      }[];
+      /** Format: date-time */
+      openedAt: string;
+      status: string;
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    StaffCaseListInput: {
+      items: components['schemas']['StaffCaseInput'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    ProfileReviewDecisionInput: {
+      /** @enum {string} */
+      decision: 'clear' | 'request_changes' | 'hide';
+      reason: string;
+    };
+    SupportDecisionInput: {
+      /** @enum {string} */
+      decision: 'resolve' | 'escalate';
+      reason: string;
+    };
+    AnnouncementDraftInput: {
+      title: string;
+      body: string;
+      /** @enum {string} */
+      audience: 'everyone' | 'creators' | 'partners';
+    };
+    AnnouncementInput: {
+      title: string;
+      body: string;
+      /** @enum {string} */
+      audience: 'everyone' | 'creators' | 'partners';
+      id: string;
+      /** @enum {string} */
+      status: 'draft' | 'published' | 'withdrawn';
+      author: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      publishedAt?: string;
+      publishedBy?: string;
+      withdrawnBy?: string;
+      synthetic: boolean;
+    };
+    AnnouncementListInput: {
+      items: components['schemas']['AnnouncementInput'][];
+      demo: boolean;
+    };
+    AnnouncementWithdrawalInput: {
+      reason: string;
+    };
+    AdminInsightsInput: {
+      period: string;
+      groups: {
+        heading: string;
+        figures: {
+          label: string;
+          value: number | null;
+        }[];
+      }[];
+      /** Format: date-time */
+      generatedAt: string;
+      demo: boolean;
+    };
+    AdminSystemStatusInput: {
+      environment: string;
+      apiVersion: string;
+      checks: {
+        name: string;
+        ok: boolean;
+        note: string;
+      }[];
+      /** Format: date-time */
+      checkedAt: string;
+    };
+    StaffDirectoryInput: {
+      members: {
+        id: string;
+        name: string;
+        /** @enum {string} */
+        role:
+          | 'owner'
+          | 'administrator'
+          | 'verification_officer'
+          | 'moderator'
+          | 'support_agent'
+          | 'analyst'
+          | 'editor';
+        twoFactor: boolean;
+        /** Format: date-time */
+        lastActiveAt: string;
+      }[];
+      demo: boolean;
+    };
+    PlatformSettingsInput: {
+      groups: {
+        heading: string;
+        settings: {
+          label: string;
+          value: string;
+          /** @enum {string} */
+          source: 'code' | 'environment';
+        }[];
+      }[];
+    };
     HealthResponse: {
       /** @constant */
       status: 'ok';
@@ -3909,6 +4214,123 @@ export interface components {
       /** @enum {string} */
       decision: 'remove' | 'request_info' | 'reject';
       reason: string;
+    };
+    StaffCase: {
+      id: string;
+      title: string;
+      subtitle: string;
+      facts: {
+        label: string;
+        value: string;
+      }[];
+      sections: {
+        heading: string;
+        text: string;
+      }[];
+      /** Format: date-time */
+      openedAt: string;
+      status: string;
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    StaffCaseList: {
+      items: components['schemas']['StaffCase'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    ProfileReviewDecision: {
+      /** @enum {string} */
+      decision: 'clear' | 'request_changes' | 'hide';
+      reason: string;
+    };
+    SupportDecision: {
+      /** @enum {string} */
+      decision: 'resolve' | 'escalate';
+      reason: string;
+    };
+    AnnouncementDraft: {
+      title: string;
+      body: string;
+      /** @enum {string} */
+      audience: 'everyone' | 'creators' | 'partners';
+    };
+    Announcement: {
+      title: string;
+      body: string;
+      /** @enum {string} */
+      audience: 'everyone' | 'creators' | 'partners';
+      id: string;
+      /** @enum {string} */
+      status: 'draft' | 'published' | 'withdrawn';
+      author: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      publishedAt?: string;
+      publishedBy?: string;
+      withdrawnBy?: string;
+      synthetic: boolean;
+    };
+    AnnouncementList: {
+      items: components['schemas']['Announcement'][];
+      demo: boolean;
+    };
+    AnnouncementWithdrawal: {
+      reason: string;
+    };
+    AdminInsights: {
+      period: string;
+      groups: {
+        heading: string;
+        figures: {
+          label: string;
+          value: number | null;
+        }[];
+      }[];
+      /** Format: date-time */
+      generatedAt: string;
+      demo: boolean;
+    };
+    AdminSystemStatus: {
+      environment: string;
+      apiVersion: string;
+      checks: {
+        name: string;
+        ok: boolean;
+        note: string;
+      }[];
+      /** Format: date-time */
+      checkedAt: string;
+    };
+    StaffDirectory: {
+      members: {
+        id: string;
+        name: string;
+        /** @enum {string} */
+        role:
+          | 'owner'
+          | 'administrator'
+          | 'verification_officer'
+          | 'moderator'
+          | 'support_agent'
+          | 'analyst'
+          | 'editor';
+        twoFactor: boolean;
+        /** Format: date-time */
+        lastActiveAt: string;
+      }[];
+      demo: boolean;
+    };
+    PlatformSettings: {
+      groups: {
+        heading: string;
+        settings: {
+          label: string;
+          value: string;
+          /** @enum {string} */
+          source: 'code' | 'environment';
+        }[];
+      }[];
     };
   };
   responses: never;
@@ -5543,6 +5965,486 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AuditResponse'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListProfileReviews: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffCaseList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminDecideProfileReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ProfileReviewDecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffCase'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListSupportRequests: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffCaseList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminDecideSupportRequest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SupportDecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffCase'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListAnnouncements: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AnnouncementList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminDraftAnnouncement: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AnnouncementDraftInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Announcement'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminPublishAnnouncement: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Announcement'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminWithdrawAnnouncement: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AnnouncementWithdrawalInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Announcement'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminGetInsights: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminInsights'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminGetSystemStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminSystemStatus'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListStaff: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffDirectory'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminGetSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PlatformSettings'];
         };
       };
       /** @description Default Response */

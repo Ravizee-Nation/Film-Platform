@@ -47,10 +47,10 @@ import {
   verificationDecisionSchema,
   verificationListSchema,
 } from '@film/domain';
-import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { recordAudit, type AuditEvent } from '../admin/audit';
+import { auditedWith } from '../admin/audited';
+import { createAdminQueues, type AdminQueues } from '../admin/state';
 import { createDemoAccounts, createDemoSubmissionFlags, type DemoAccount } from '../demo/accounts';
 import {
   VERIFICATION_TARGET_HOURS,
@@ -66,6 +66,8 @@ export interface AdminRouteOptions {
   audit: AuditStore;
   demoContent: 'on' | 'off';
   now?: () => Date;
+  /** Queues owned by other admin plugins, so the overview can count them. */
+  queues?: AdminQueues;
 }
 
 /**
@@ -109,28 +111,8 @@ export const adminRoutes: FastifyPluginAsyncZod<AdminRouteOptions> = async (app,
     },
   });
 
-  /**
-   * Writes the audit record, then applies the change. If the record cannot be stored the
-   * change is not applied and the caller is told nothing was saved.
-   */
-  async function audited<T>(
-    request: FastifyRequest,
-    reply: FastifyReply,
-    event: Omit<AuditEvent, 'outcome'>,
-    apply: () => T,
-  ) {
-    try {
-      await recordAudit(options.audit, request, request.staff!, { ...event, outcome: 'allowed' });
-    } catch (error) {
-      request.log.error({ err: error }, 'audit write failed; decision not applied');
-      return reply
-        .code(503)
-        .send(
-          buildError('SERVICE_UNAVAILABLE', 'The decision was not saved. Try again.', request.id),
-        );
-    }
-    return apply();
-  }
+  const audited = auditedWith(options.audit);
+  const queues = options.queues ?? createAdminQueues(options.demoContent, now());
 
   app.get(
     '/admin/v1/me',
@@ -161,7 +143,7 @@ export const adminRoutes: FastifyPluginAsyncZod<AdminRouteOptions> = async (app,
       queues: demo
         ? demoQueues(
             request.staff!.permissions,
-            { cases, listings, reports, flags, complaints },
+            { cases, listings, reports, flags, complaints, ...queues },
             now(),
           )
         : [],
