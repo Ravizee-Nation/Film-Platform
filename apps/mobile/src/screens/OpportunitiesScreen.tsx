@@ -100,6 +100,11 @@ export function OpportunitiesScreen({ load = loadOpportunities }: { load?: Oppor
           </Text>
         </View>
       ) : null}
+      <Button
+        variant="secondary"
+        label="My applications"
+        onPress={() => router.push('/applications')}
+      />
       <SearchField
         label="Search by title, organization or role"
         value={text}

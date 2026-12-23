@@ -1108,3 +1108,35 @@ textarea.input {
 .feed-card h2 a {
   color: inherit;
 }
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--space-md);
+  border-left: 2px solid var(--color-border);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.timeline p {
+  margin: 0;
+}
+
+.timeline__title {
+  font-weight: 600;
+}
+
+.answers {
+  margin: 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.answers dt {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.answers dd {
+  margin: 0;
+}

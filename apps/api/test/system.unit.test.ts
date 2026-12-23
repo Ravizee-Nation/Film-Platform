@@ -92,6 +92,8 @@ describe('system routes', () => {
       '/admin/v1/verification-cases/{id}/decision',
       '/health',
       '/ready',
+      '/v1/applications/sample',
+      '/v1/applications/sample/{id}',
       '/v1/discover',
       '/v1/feed',
       '/v1/feed/{id}',

@@ -2,6 +2,7 @@ import { fetchOpportunities, type OpportunityQuery } from '@film/contracts';
 import { opportunityQuerySchema } from '@film/domain';
 import { sectionByKey } from '@film/ui';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Opportunities, type OpportunityFilters } from '../../components/Opportunities';
 import { serverApiClient } from '../../lib/api';
 import { OPPORTUNITY_PAGE_SIZE } from '../../lib/opportunity-filters';
@@ -40,6 +41,20 @@ export default async function OpportunitiesPage({
       <header className="page-header">
         <h1>{label}</h1>
         <p className="muted">{summary}</p>
+        <nav aria-label="Your opportunities">
+          <ul className="chips chips--links">
+            <li>
+              <Link className="chip" href="/applications">
+                My applications
+              </Link>
+            </li>
+            <li>
+              <Link className="chip" href="/opportunities/saved">
+                Saved
+              </Link>
+            </li>
+          </ul>
+        </nav>
       </header>
       <Opportunities
         initialFilters={filters}

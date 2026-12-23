@@ -257,6 +257,16 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Web `/posts/new`, mobile `post/new`                           | Prototype | A draft on the device, checked against the rules. On the web it survives a reload; in the app it lasts while the app is open               |
 | Posting, commenting, applause, saving, reporting, attachments | Planned   | Need member accounts (D7), media storage, rate limits, and the moderation queue connected to real content                                  |
 
+## Slice 17: Applications tracker and saved listings (2026-12-23)
+
+| Component                                                           | Label     | Notes                                                                                                                                                          |
+| ------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Member application rules (`packages/domain/src/my-applications.ts`) | Complete  | The member's own status words and what each means, which applications can be withdrawn, filters and counts, and the saved-listings list (up to 50)             |
+| `GET /v1/applications/sample`, `GET /v1/applications/sample/{id}`   | Prototype | Public, demonstration only: one fictional member's applications. Nothing from the reviewing team's side is included. No route sends or withdraws               |
+| Web `/applications`, `/applications/{id}`; mobile equivalents       | Prototype | Filters have their own address on the web. Loading, empty, not found and failed states                                                                         |
+| Web saved listings (`/opportunities/saved`, Save toggle)            | Prototype | Kept in the browser. Listings are reloaded so status and deadlines are current; a same-origin route (`/api/opportunities/{id}`) validates the id               |
+| Sending, withdrawing, saved listings on the account, mobile saved   | Planned   | Need member accounts (D7) and private file storage. Real applications must be readable only by the member who sent them and the organization they were sent to |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

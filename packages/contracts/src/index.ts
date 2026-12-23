@@ -44,6 +44,48 @@ export async function fetchFeedItem(
   }
 }
 
+export type MyApplications = ApiSchemas['MyApplications'];
+export type MyApplicationSummary = MyApplications['items'][number];
+export type MyApplicationDetail = ApiSchemas['MyApplicationDetail'];
+type NotLoaded = { ok: false; reason: 'not_found' | 'unavailable' };
+export type SampleApplicationsResult = { ok: true; applications: MyApplications } | NotLoaded;
+export type SampleApplicationResult = { ok: true; detail: MyApplicationDetail } | NotLoaded;
+
+/**
+ * Loads the fictional member's applications. "not_found" means demonstration
+ * content is off here; "unavailable" means it could not be loaded. Never throws.
+ */
+export async function fetchSampleApplications(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<SampleApplicationsResult> {
+  try {
+    const { data, response } = await client.GET('/v1/applications/sample', { signal });
+    if (data) return { ok: true, applications: data };
+    return { ok: false, reason: response.status === 404 ? 'not_found' : 'unavailable' };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Loads one fictional application with its receipt and timeline. Never throws. */
+export async function fetchSampleApplication(
+  client: ApiClient,
+  id: string,
+  signal?: AbortSignal,
+): Promise<SampleApplicationResult> {
+  try {
+    const { data, response } = await client.GET('/v1/applications/sample/{id}', {
+      params: { path: { id } },
+      signal,
+    });
+    if (data) return { ok: true, detail: data };
+    return { ok: false, reason: response.status === 404 ? 'not_found' : 'unavailable' };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export type DiscoverPage = ApiSchemas['DiscoverResponse'];
 export type DiscoverItem = DiscoverPage['items'][number];
 export type PersonSummary = ApiSchemas['PersonSummary'];

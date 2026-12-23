@@ -58,8 +58,9 @@ cannot be switched on in production.
 13. **Slice 13 (PR 30):** Agency admin People (account lookup and standing) and submission oversight.
 14. **Slice 14 (PR 31):** Agency admin partner seats and rights complaints.
 15. **Slice 15 (PR 32):** The seven remaining agency admin modules: profile review, support, announcements, insights, system health, roles and access, settings.
-16. **Slice 16 (this pull request):** Home: an article or post on its own page with comments, and the post composer.
-17. Then the remaining member and partner screens, and demonstration-only sign-in and investor screens, each as its own slice.
+16. **Slice 16 (PR 33):** Home: an article or post on its own page with comments, and the post composer.
+17. **Slice 17 (this pull request):** Opportunities: my applications tracker, application receipt and timeline, saved listings.
+18. Then the remaining member and partner screens, and demonstration-only sign-in and investor screens, each as its own slice.
 
 Database tables arrive with the first slice that stores real data. Until accounts are approved (D7),
 slices use synthetic data behind `DEMO_CONTENT` and never present mock sign-in as security.
