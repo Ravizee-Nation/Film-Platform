@@ -19,6 +19,9 @@ export default async function WorkspacesPage() {
           their team.
         </p>
       </header>
+      <p>
+        <Link href="/workspace/register">Register an organization</Link>
+      </p>
       {result.ok ? (
         <Memberships page={result.page} />
       ) : result.reason === 'not_found' ? (

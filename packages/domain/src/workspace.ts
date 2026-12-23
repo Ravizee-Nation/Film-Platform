@@ -97,6 +97,7 @@ export const workspaceSections = [
   { key: 'profile', label: 'Organization profile', permission: 'profile.read' },
   { key: 'verification', label: 'Verification', permission: 'verification.read' },
   { key: 'team', label: 'Team and seats', permission: 'team.read' },
+  { key: 'plan', label: 'Plan and sign-in', permission: 'plan.manage' },
 ] as const satisfies readonly { key: string; label: string; permission: SeatPermission }[];
 export type WorkspaceSectionKey = (typeof workspaceSections)[number]['key'];
 export function isWorkspaceSection(value: string): value is WorkspaceSectionKey {

@@ -64,8 +64,9 @@ cannot be switched on in production.
 19. **Slice 19 (PR 36):** Creator Studio: who can open my work (shares and access requests), and editing an entry in place.
 20. **Slice 20 (PR 37):** Creator Studio: the project editor.
 21. **Slice 21 (PR 38):** Settings: account, privacy, your data, help, and the policies page.
-22. **Slice 22 (this pull request):** A read-only walkthrough of the sign-up, sign-in and recovery screens.
-23. Then the remaining member and partner screens, and demonstration-only sign-in and investor screens, each as its own slice.
+22. **Slice 22 (PR 39):** A read-only walkthrough of the sign-up, sign-in and recovery screens.
+23. **Slice 23 (this pull request):** Registering an organization, and the Owner-only plan and sign-in page.
+24. Then the remaining member and partner screens, and demonstration-only sign-in and investor screens, each as its own slice.
 
 Database tables arrive with the first slice that stores real data. Until accounts are approved (D7),
 slices use synthetic data behind `DEMO_CONTENT` and never present mock sign-in as security.

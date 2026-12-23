@@ -46,6 +46,7 @@ describe('talent search by seat', () => {
       'profile',
       'verification',
       'team',
+      'plan',
     ]);
   });
 });
