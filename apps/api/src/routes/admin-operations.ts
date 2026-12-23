@@ -191,8 +191,12 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod<AdminOperationsOptions
       },
     },
     async (request, reply) => {
+      // Named fields, not a spread: only these three values come from the request.
+      const { title, body, audience } = request.body;
       const item: Announcement = {
-        ...request.body,
+        title,
+        body,
+        audience,
         id: `an-${uuidv7()}`,
         status: 'draft',
         author: request.staff!.name,
@@ -216,15 +220,23 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod<AdminOperationsOptions
   );
 
   const find = (id: string) => announcements.find((candidate) => candidate.id === id);
-  const wrongState = (item: Announcement) =>
-    buildError(
-      'CONFLICT',
-      item.status === 'withdrawn'
-        ? 'This announcement was withdrawn and cannot be changed.'
-        : `This announcement is ${item.status === 'draft' ? 'still a draft' : 'already published'}.`,
-      'request',
-      { status: item.status },
-    );
+  const wrongState = (status: Announcement['status'], requestId: string) => {
+    if (status === 'withdrawn') {
+      return buildError(
+        'CONFLICT',
+        'This announcement was withdrawn and cannot be changed.',
+        requestId,
+        { status: 'withdrawn' },
+      );
+    }
+    return status === 'draft'
+      ? buildError('CONFLICT', 'This announcement is still a draft.', requestId, {
+          status: 'draft',
+        })
+      : buildError('CONFLICT', 'This announcement is already published.', requestId, {
+          status: 'published',
+        });
+  };
 
   app.post(
     '/admin/v1/announcements/:id/publication',
@@ -246,8 +258,7 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod<AdminOperationsOptions
           .send(buildError('NOT_FOUND', 'This announcement does not exist.', request.id));
       }
       if (announcementNext(item.status) !== 'publish') {
-        const error = wrongState(item);
-        return reply.code(409).send({ error: { ...error.error, requestId: request.id } });
+        return reply.code(409).send(wrongState(item.status, request.id));
       }
       return audited(
         request,
@@ -288,8 +299,7 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod<AdminOperationsOptions
           .send(buildError('NOT_FOUND', 'This announcement does not exist.', request.id));
       }
       if (announcementNext(item.status) !== 'withdraw') {
-        const error = wrongState(item);
-        return reply.code(409).send({ error: { ...error.error, requestId: request.id } });
+        return reply.code(409).send(wrongState(item.status, request.id));
       }
       return audited(
         request,
