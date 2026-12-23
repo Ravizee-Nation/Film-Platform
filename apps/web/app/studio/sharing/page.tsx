@@ -21,7 +21,12 @@ export default async function Page() {
       }
     >
       {result.ok ? (
-        <Sharing sharing={result.sharing} />
+        <>
+          <Sharing sharing={result.sharing} />
+          <p>
+            <Link href="/studio/pitch-requests">Requests to read a pitch</Link>
+          </p>
+        </>
       ) : result.reason === 'not_found' ? (
         <StateMessage
           title="Nothing has been shared"

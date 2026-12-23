@@ -9,6 +9,9 @@ import {
   fetchProject,
   fetchSampleApplication,
   fetchSampleAccount,
+  fetchSampleInvestorOverview,
+  fetchSampleInvestorProject,
+  fetchSamplePitchRequests,
   fetchSampleApplications,
   fetchSampleSharing,
   fetchPersonProfile,
@@ -505,6 +508,17 @@ describe('applications, project and organization helpers', () => {
     ['a project', (c: ReturnType<typeof createApiClient>) => fetchProject(c, 'p'), 'project'],
     ['sharing', (c: ReturnType<typeof createApiClient>) => fetchSampleSharing(c), 'sharing'],
     ['account', (c: ReturnType<typeof createApiClient>) => fetchSampleAccount(c), 'account'],
+    [
+      'overview',
+      (c: ReturnType<typeof createApiClient>) => fetchSampleInvestorOverview(c),
+      'overview',
+    ],
+    [
+      'detail',
+      (c: ReturnType<typeof createApiClient>) => fetchSampleInvestorProject(c, 'p'),
+      'detail',
+    ],
+    ['page', (c: ReturnType<typeof createApiClient>) => fetchSamplePitchRequests(c), 'page'],
     [
       'an organization',
       (c: ReturnType<typeof createApiClient>) => fetchOrganization(c, 'o'),

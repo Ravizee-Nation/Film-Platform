@@ -76,6 +76,11 @@ export function ProfileScreen({
           detail="Listings, applicants and team seats"
           onPress={() => router.push('/workspace')}
         />
+        <ListRow
+          label="Project partnerships"
+          detail="For approved investors, sponsors and partners"
+          onPress={() => router.push('/investor')}
+        />
       </Card>
 
       <Heading level="heading">Settings</Heading>
