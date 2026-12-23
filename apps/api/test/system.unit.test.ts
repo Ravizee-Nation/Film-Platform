@@ -99,6 +99,7 @@ describe('system routes', () => {
       '/v1/account/sample',
       '/v1/applications/sample',
       '/v1/applications/sample/{id}',
+      '/v1/connections/sample',
       '/v1/discover',
       '/v1/feed',
       '/v1/feed/{id}',

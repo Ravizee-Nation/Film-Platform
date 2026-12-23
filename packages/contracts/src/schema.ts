@@ -242,6 +242,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/connections/sample': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A fictional member’s connections, requests and follows. Followers are a count only. Demonstration content only; not the caller’s. */
+    get: operations['getSampleConnections'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/investor/sample': {
     parameters: {
       query?: never;
@@ -1521,6 +1538,138 @@ export interface components {
         title: string;
         format: string;
       }[];
+    };
+    ConnectionsOverviewInput: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      connections: {
+        id: string;
+        name: string;
+        headline: string;
+        /** @enum {string} */
+        primaryDiscipline:
+          | 'actor'
+          | 'voice_artist'
+          | 'dancer'
+          | 'choreographer'
+          | 'stunt_performer'
+          | 'comedian'
+          | 'musician'
+          | 'vocalist'
+          | 'composer'
+          | 'music_producer'
+          | 'sound_designer'
+          | 'screenwriter'
+          | 'playwright'
+          | 'script_editor'
+          | 'director'
+          | 'producer'
+          | 'assistant_director'
+          | 'cinematographer'
+          | 'editor'
+          | 'production_designer'
+          | 'costume_designer'
+          | 'makeup_artist'
+          | 'gaffer'
+          | 'sound_recordist'
+          | 'vfx_artist'
+          | 'casting_director'
+          | 'talent_agent'
+          | 'publicist';
+        location: string;
+        /** Format: date-time */
+        connectedAt: string;
+      }[];
+      incoming: {
+        id: string;
+        name: string;
+        headline: string;
+        /** @enum {string} */
+        primaryDiscipline:
+          | 'actor'
+          | 'voice_artist'
+          | 'dancer'
+          | 'choreographer'
+          | 'stunt_performer'
+          | 'comedian'
+          | 'musician'
+          | 'vocalist'
+          | 'composer'
+          | 'music_producer'
+          | 'sound_designer'
+          | 'screenwriter'
+          | 'playwright'
+          | 'script_editor'
+          | 'director'
+          | 'producer'
+          | 'assistant_director'
+          | 'cinematographer'
+          | 'editor'
+          | 'production_designer'
+          | 'costume_designer'
+          | 'makeup_artist'
+          | 'gaffer'
+          | 'sound_recordist'
+          | 'vfx_artist'
+          | 'casting_director'
+          | 'talent_agent'
+          | 'publicist';
+        location: string;
+        /** Format: date-time */
+        requestedAt: string;
+        note?: string;
+        mutualConnections: number;
+      }[];
+      outgoing: {
+        id: string;
+        name: string;
+        headline: string;
+        /** @enum {string} */
+        primaryDiscipline:
+          | 'actor'
+          | 'voice_artist'
+          | 'dancer'
+          | 'choreographer'
+          | 'stunt_performer'
+          | 'comedian'
+          | 'musician'
+          | 'vocalist'
+          | 'composer'
+          | 'music_producer'
+          | 'sound_designer'
+          | 'screenwriter'
+          | 'playwright'
+          | 'script_editor'
+          | 'director'
+          | 'producer'
+          | 'assistant_director'
+          | 'cinematographer'
+          | 'editor'
+          | 'production_designer'
+          | 'costume_designer'
+          | 'makeup_artist'
+          | 'gaffer'
+          | 'sound_recordist'
+          | 'vfx_artist'
+          | 'casting_director'
+          | 'talent_agent'
+          | 'publicist';
+        location: string;
+        /** Format: date-time */
+        requestedAt: string;
+      }[];
+      following: {
+        /** @enum {string} */
+        kind: 'person' | 'organization';
+        id: string;
+        name: string;
+        detail: string;
+      }[];
+      followerCount: number;
+      /** @constant */
+      demo: true;
     };
     OpportunitySummaryInput: {
       id: string;
@@ -3667,6 +3816,138 @@ export interface components {
         title: string;
         format: string;
       }[];
+    };
+    ConnectionsOverview: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      connections: {
+        id: string;
+        name: string;
+        headline: string;
+        /** @enum {string} */
+        primaryDiscipline:
+          | 'actor'
+          | 'voice_artist'
+          | 'dancer'
+          | 'choreographer'
+          | 'stunt_performer'
+          | 'comedian'
+          | 'musician'
+          | 'vocalist'
+          | 'composer'
+          | 'music_producer'
+          | 'sound_designer'
+          | 'screenwriter'
+          | 'playwright'
+          | 'script_editor'
+          | 'director'
+          | 'producer'
+          | 'assistant_director'
+          | 'cinematographer'
+          | 'editor'
+          | 'production_designer'
+          | 'costume_designer'
+          | 'makeup_artist'
+          | 'gaffer'
+          | 'sound_recordist'
+          | 'vfx_artist'
+          | 'casting_director'
+          | 'talent_agent'
+          | 'publicist';
+        location: string;
+        /** Format: date-time */
+        connectedAt: string;
+      }[];
+      incoming: {
+        id: string;
+        name: string;
+        headline: string;
+        /** @enum {string} */
+        primaryDiscipline:
+          | 'actor'
+          | 'voice_artist'
+          | 'dancer'
+          | 'choreographer'
+          | 'stunt_performer'
+          | 'comedian'
+          | 'musician'
+          | 'vocalist'
+          | 'composer'
+          | 'music_producer'
+          | 'sound_designer'
+          | 'screenwriter'
+          | 'playwright'
+          | 'script_editor'
+          | 'director'
+          | 'producer'
+          | 'assistant_director'
+          | 'cinematographer'
+          | 'editor'
+          | 'production_designer'
+          | 'costume_designer'
+          | 'makeup_artist'
+          | 'gaffer'
+          | 'sound_recordist'
+          | 'vfx_artist'
+          | 'casting_director'
+          | 'talent_agent'
+          | 'publicist';
+        location: string;
+        /** Format: date-time */
+        requestedAt: string;
+        note?: string;
+        mutualConnections: number;
+      }[];
+      outgoing: {
+        id: string;
+        name: string;
+        headline: string;
+        /** @enum {string} */
+        primaryDiscipline:
+          | 'actor'
+          | 'voice_artist'
+          | 'dancer'
+          | 'choreographer'
+          | 'stunt_performer'
+          | 'comedian'
+          | 'musician'
+          | 'vocalist'
+          | 'composer'
+          | 'music_producer'
+          | 'sound_designer'
+          | 'screenwriter'
+          | 'playwright'
+          | 'script_editor'
+          | 'director'
+          | 'producer'
+          | 'assistant_director'
+          | 'cinematographer'
+          | 'editor'
+          | 'production_designer'
+          | 'costume_designer'
+          | 'makeup_artist'
+          | 'gaffer'
+          | 'sound_recordist'
+          | 'vfx_artist'
+          | 'casting_director'
+          | 'talent_agent'
+          | 'publicist';
+        location: string;
+        /** Format: date-time */
+        requestedAt: string;
+      }[];
+      following: {
+        /** @enum {string} */
+        kind: 'person' | 'organization';
+        id: string;
+        name: string;
+        detail: string;
+      }[];
+      followerCount: number;
+      /** @constant */
+      demo: true;
     };
     OpportunitySummary: {
       id: string;
@@ -5966,6 +6247,44 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AccountOverview'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleConnections: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConnectionsOverview'];
         };
       };
       /** @description Default Response */

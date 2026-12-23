@@ -77,6 +77,11 @@ export function ProfileScreen({
           onPress={() => router.push('/workspace')}
         />
         <ListRow
+          label="Connections"
+          detail="People you are connected with, and who you follow"
+          onPress={() => router.push('/connections')}
+        />
+        <ListRow
           label="Project partnerships"
           detail="For approved investors, sponsors and partners"
           onPress={() => router.push('/investor')}

@@ -23,6 +23,9 @@ export default function ProfilePage() {
           <Link className="button button--secondary" href="/workspace">
             Organization workspaces
           </Link>
+          <Link className="button button--secondary" href="/profile/connections">
+            Connections
+          </Link>
           <Link className="button button--secondary" href="/investor">
             Project partnerships
           </Link>
