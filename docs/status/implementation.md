@@ -325,6 +325,16 @@ This slice adds no authentication code and no session, cookie or credential hand
 | Workspace section "Plan and sign-in"                                                      | Scaffold  | Owner seat only (`plan.manage`). Read-only: says no plan, price, payment or invoice exists and that single sign-on is off                 |
 | Creating an organization, the Owner seat, evidence upload, plans, billing, single sign-on | Planned   | Need member accounts (D7), private file storage, and owner decisions on pricing. No payment service is integrated                         |
 
+## Slice 24: Investor and project partnerships, demonstration only (2026-12-23)
+
+| Component                                                                                                                   | Label          | Notes                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Investor rules (`packages/domain/src/investor.ts`)                                                                          | Complete       | Status, access and introduction states, when a room is open, the room's and introductions' rules, and a pattern of amount and offer language that tests run over every sample payload |
+| `GET /v1/investor/sample`, `/v1/investor/sample/projects/{projectId}`, `/v1/studio/sample/pitch-requests`                   | Prototype      | Read-only, fictional, off unless demonstration content is on. The document room is sent only where access is granted and has not ended                                                |
+| Web `/investor`, `/investor/apply`, `/investor/projects/[id]`, `/studio/pitch-requests`; mobile `investor`, `investor/[id]` | Prototype      | Nothing can be pressed or typed. Every screen states that nothing is an offer and that the area is closed until legal review                                                          |
+| Requesting status, asking for access, opening documents, introductions, the owner's decisions                               | Planned        | Blocked on decision D12 (legal and regulatory review), member accounts (D7) and private file storage                                                                                  |
+| Investment transactions, securities offers, escrow, fundraising, payments                                                   | Not authorized | Not built and not planned. Each needs separate legal, regulatory, technical and owner approval                                                                                        |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

@@ -242,6 +242,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/investor/sample': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A fictional approved partner’s projects, access requests and introductions. Demonstration content only; carries no amounts or offers. */
+    get: operations['getSampleInvestorOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/investor/sample/projects/{projectId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One fictional project as the fictional partner may see it. The document room is included only where access is granted and has not ended. */
+    get: operations['getSampleInvestorProject'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/studio/sample/pitch-requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A fictional project owner’s view of who has asked to read their pitch. Demonstration content only. */
+    get: operations['getSamplePitchRequests'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/messages/sample': {
     parameters: {
       query?: never;
@@ -1403,6 +1454,301 @@ export interface components {
         format: string;
       }[];
     };
+    OpportunitySummaryInput: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        | 'casting_call'
+        | 'audition'
+        | 'gig'
+        | 'crew_job'
+        | 'collaboration'
+        | 'studio_request'
+        | 'competition'
+        | 'programme'
+        | 'event';
+      title: string;
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      summary: string;
+      location: string;
+      /** @enum {string} */
+      workMode: 'on_site' | 'remote' | 'hybrid';
+      /** @enum {string} */
+      compensation: 'paid' | 'expenses' | 'unpaid' | 'prize' | 'free';
+      compensationNote?: string;
+      disciplines: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      /** Format: date */
+      deadline?: string;
+      /** @enum {string} */
+      status: 'open' | 'closing_soon' | 'closed';
+      /** Format: date */
+      postedAt: string;
+      synthetic: boolean;
+    };
+    OpportunityDetailInput: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        | 'casting_call'
+        | 'audition'
+        | 'gig'
+        | 'crew_job'
+        | 'collaboration'
+        | 'studio_request'
+        | 'competition'
+        | 'programme'
+        | 'event';
+      title: string;
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      summary: string;
+      location: string;
+      /** @enum {string} */
+      workMode: 'on_site' | 'remote' | 'hybrid';
+      /** @enum {string} */
+      compensation: 'paid' | 'expenses' | 'unpaid' | 'prize' | 'free';
+      compensationNote?: string;
+      disciplines: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      /** Format: date */
+      deadline?: string;
+      /** @enum {string} */
+      status: 'open' | 'closing_soon' | 'closed';
+      /** Format: date */
+      postedAt: string;
+      synthetic: boolean;
+      description: string;
+      sections: {
+        heading: string;
+        items: string[];
+      }[];
+      eligibility: string[];
+      dates: string;
+      /** @enum {string} */
+      applyMode: 'application' | 'rsvp';
+      materials: {
+        key: string;
+        /** @enum {string} */
+        kind:
+          | 'headshot'
+          | 'showreel'
+          | 'self_tape'
+          | 'audio'
+          | 'resume'
+          | 'script'
+          | 'pitch_deck'
+          | 'portfolio';
+        label: string;
+        required: boolean;
+        note?: string;
+        originalWork: boolean;
+      }[];
+      questions: {
+        key: string;
+        label: string;
+        /** @enum {string} */
+        type: 'text' | 'long_text' | 'yes_no';
+        required: boolean;
+        maxLength: number;
+        help?: string;
+      }[];
+      reviewedBy: string;
+      rightsNotice: string;
+    };
+    OpportunityListInput: {
+      items: components['schemas']['OpportunitySummaryInput'][];
+      total: number;
+      nextCursor?: string;
+      locations: string[];
+      demo: boolean;
+    };
+    InvestorOverviewInput: {
+      viewer: {
+        name: string;
+        organization: string;
+      };
+      status: {
+        /** @enum {string} */
+        state: 'not_requested' | 'pending' | 'approved' | 'denied';
+        /** Format: date-time */
+        decidedAt?: string;
+      };
+      projects: {
+        id: string;
+        title: string;
+        format: string;
+        /** @enum {string} */
+        stage: 'Development' | 'Pre-production' | 'Production' | 'Post-production' | 'Released';
+        logline: string;
+        ownerName: string;
+        location: string;
+        openTo: (
+          'Financing partner' | 'Co-production partner' | 'Sponsor' | 'Distribution partner'
+        )[];
+        access: {
+          /** @enum {string} */
+          state: 'none' | 'requested' | 'granted' | 'declined' | 'expired';
+          /** Format: date */
+          expiresOn?: string;
+        };
+        saved: boolean;
+      }[];
+      requests: {
+        id: string;
+        projectId: string;
+        projectTitle: string;
+        /** @enum {string} */
+        status: 'requested' | 'granted' | 'declined' | 'expired';
+        /** Format: date-time */
+        requestedAt: string;
+        /** Format: date-time */
+        decidedAt?: string;
+        reply?: string;
+      }[];
+      introductions: {
+        id: string;
+        projectId: string;
+        projectTitle: string;
+        to: string;
+        /** @enum {string} */
+        status: 'requested' | 'accepted' | 'declined';
+        /** Format: date-time */
+        requestedAt: string;
+        followUp?: string;
+      }[];
+      /** @constant */
+      demo: true;
+    };
+    InvestorProjectInput: {
+      project: {
+        id: string;
+        title: string;
+        format: string;
+        /** @enum {string} */
+        stage: 'Development' | 'Pre-production' | 'Production' | 'Post-production' | 'Released';
+        logline: string;
+        ownerName: string;
+        location: string;
+        openTo: (
+          'Financing partner' | 'Co-production partner' | 'Sponsor' | 'Distribution partner'
+        )[];
+        access: {
+          /** @enum {string} */
+          state: 'none' | 'requested' | 'granted' | 'declined' | 'expired';
+          /** Format: date */
+          expiresOn?: string;
+        };
+        saved: boolean;
+      };
+      summary: string;
+      team: {
+        name: string;
+        role: string;
+      }[];
+      room: {
+        documents: {
+          id: string;
+          label: string;
+          /** @enum {string} */
+          kind: 'Pitch deck' | 'Treatment' | 'Script' | 'Schedule' | 'Team biographies';
+          pages: number;
+          /** Format: date */
+          addedOn: string;
+        }[];
+      } | null;
+      /** @constant */
+      demo: true;
+    };
+    PitchRequestsInput: {
+      viewer: {
+        name: string;
+      };
+      project: {
+        id: string;
+        title: string;
+      };
+      requests: {
+        id: string;
+        from: {
+          name: string;
+          organization: string;
+          agencyApproved: boolean;
+        };
+        /** @enum {string} */
+        status: 'requested' | 'granted' | 'declined' | 'expired';
+        /** Format: date-time */
+        requestedAt: string;
+        message: string;
+        /** Format: date */
+        expiresOn?: string;
+      }[];
+      /** @constant */
+      demo: true;
+    };
     StaffIdentityInput: {
       id: string;
       name: string;
@@ -1658,178 +2004,6 @@ export interface components {
       /** @enum {string} */
       decision: 'end_access' | 'no_action';
       reason: string;
-    };
-    OpportunitySummaryInput: {
-      id: string;
-      /** @enum {string} */
-      kind:
-        | 'casting_call'
-        | 'audition'
-        | 'gig'
-        | 'crew_job'
-        | 'collaboration'
-        | 'studio_request'
-        | 'competition'
-        | 'programme'
-        | 'event';
-      title: string;
-      organization: {
-        id: string;
-        name: string;
-        verified: boolean;
-      };
-      summary: string;
-      location: string;
-      /** @enum {string} */
-      workMode: 'on_site' | 'remote' | 'hybrid';
-      /** @enum {string} */
-      compensation: 'paid' | 'expenses' | 'unpaid' | 'prize' | 'free';
-      compensationNote?: string;
-      disciplines: (
-        | 'actor'
-        | 'voice_artist'
-        | 'dancer'
-        | 'choreographer'
-        | 'stunt_performer'
-        | 'comedian'
-        | 'musician'
-        | 'vocalist'
-        | 'composer'
-        | 'music_producer'
-        | 'sound_designer'
-        | 'screenwriter'
-        | 'playwright'
-        | 'script_editor'
-        | 'director'
-        | 'producer'
-        | 'assistant_director'
-        | 'cinematographer'
-        | 'editor'
-        | 'production_designer'
-        | 'costume_designer'
-        | 'makeup_artist'
-        | 'gaffer'
-        | 'sound_recordist'
-        | 'vfx_artist'
-        | 'casting_director'
-        | 'talent_agent'
-        | 'publicist'
-      )[];
-      /** Format: date */
-      deadline?: string;
-      /** @enum {string} */
-      status: 'open' | 'closing_soon' | 'closed';
-      /** Format: date */
-      postedAt: string;
-      synthetic: boolean;
-    };
-    OpportunityDetailInput: {
-      id: string;
-      /** @enum {string} */
-      kind:
-        | 'casting_call'
-        | 'audition'
-        | 'gig'
-        | 'crew_job'
-        | 'collaboration'
-        | 'studio_request'
-        | 'competition'
-        | 'programme'
-        | 'event';
-      title: string;
-      organization: {
-        id: string;
-        name: string;
-        verified: boolean;
-      };
-      summary: string;
-      location: string;
-      /** @enum {string} */
-      workMode: 'on_site' | 'remote' | 'hybrid';
-      /** @enum {string} */
-      compensation: 'paid' | 'expenses' | 'unpaid' | 'prize' | 'free';
-      compensationNote?: string;
-      disciplines: (
-        | 'actor'
-        | 'voice_artist'
-        | 'dancer'
-        | 'choreographer'
-        | 'stunt_performer'
-        | 'comedian'
-        | 'musician'
-        | 'vocalist'
-        | 'composer'
-        | 'music_producer'
-        | 'sound_designer'
-        | 'screenwriter'
-        | 'playwright'
-        | 'script_editor'
-        | 'director'
-        | 'producer'
-        | 'assistant_director'
-        | 'cinematographer'
-        | 'editor'
-        | 'production_designer'
-        | 'costume_designer'
-        | 'makeup_artist'
-        | 'gaffer'
-        | 'sound_recordist'
-        | 'vfx_artist'
-        | 'casting_director'
-        | 'talent_agent'
-        | 'publicist'
-      )[];
-      /** Format: date */
-      deadline?: string;
-      /** @enum {string} */
-      status: 'open' | 'closing_soon' | 'closed';
-      /** Format: date */
-      postedAt: string;
-      synthetic: boolean;
-      description: string;
-      sections: {
-        heading: string;
-        items: string[];
-      }[];
-      eligibility: string[];
-      dates: string;
-      /** @enum {string} */
-      applyMode: 'application' | 'rsvp';
-      materials: {
-        key: string;
-        /** @enum {string} */
-        kind:
-          | 'headshot'
-          | 'showreel'
-          | 'self_tape'
-          | 'audio'
-          | 'resume'
-          | 'script'
-          | 'pitch_deck'
-          | 'portfolio';
-        label: string;
-        required: boolean;
-        note?: string;
-        originalWork: boolean;
-      }[];
-      questions: {
-        key: string;
-        label: string;
-        /** @enum {string} */
-        type: 'text' | 'long_text' | 'yes_no';
-        required: boolean;
-        maxLength: number;
-        help?: string;
-      }[];
-      reviewedBy: string;
-      rightsNotice: string;
-    };
-    OpportunityListInput: {
-      items: components['schemas']['OpportunitySummaryInput'][];
-      total: number;
-      nextCursor?: string;
-      locations: string[];
-      demo: boolean;
     };
     StudioDraftInput: {
       /** @constant */
@@ -3412,6 +3586,301 @@ export interface components {
         format: string;
       }[];
     };
+    OpportunitySummary: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        | 'casting_call'
+        | 'audition'
+        | 'gig'
+        | 'crew_job'
+        | 'collaboration'
+        | 'studio_request'
+        | 'competition'
+        | 'programme'
+        | 'event';
+      title: string;
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      summary: string;
+      location: string;
+      /** @enum {string} */
+      workMode: 'on_site' | 'remote' | 'hybrid';
+      /** @enum {string} */
+      compensation: 'paid' | 'expenses' | 'unpaid' | 'prize' | 'free';
+      compensationNote?: string;
+      disciplines: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      /** Format: date */
+      deadline?: string;
+      /** @enum {string} */
+      status: 'open' | 'closing_soon' | 'closed';
+      /** Format: date */
+      postedAt: string;
+      synthetic: boolean;
+    };
+    OpportunityDetail: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        | 'casting_call'
+        | 'audition'
+        | 'gig'
+        | 'crew_job'
+        | 'collaboration'
+        | 'studio_request'
+        | 'competition'
+        | 'programme'
+        | 'event';
+      title: string;
+      organization: {
+        id: string;
+        name: string;
+        verified: boolean;
+      };
+      summary: string;
+      location: string;
+      /** @enum {string} */
+      workMode: 'on_site' | 'remote' | 'hybrid';
+      /** @enum {string} */
+      compensation: 'paid' | 'expenses' | 'unpaid' | 'prize' | 'free';
+      compensationNote?: string;
+      disciplines: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      /** Format: date */
+      deadline?: string;
+      /** @enum {string} */
+      status: 'open' | 'closing_soon' | 'closed';
+      /** Format: date */
+      postedAt: string;
+      synthetic: boolean;
+      description: string;
+      sections: {
+        heading: string;
+        items: string[];
+      }[];
+      eligibility: string[];
+      dates: string;
+      /** @enum {string} */
+      applyMode: 'application' | 'rsvp';
+      materials: {
+        key: string;
+        /** @enum {string} */
+        kind:
+          | 'headshot'
+          | 'showreel'
+          | 'self_tape'
+          | 'audio'
+          | 'resume'
+          | 'script'
+          | 'pitch_deck'
+          | 'portfolio';
+        label: string;
+        required: boolean;
+        note?: string;
+        originalWork: boolean;
+      }[];
+      questions: {
+        key: string;
+        label: string;
+        /** @enum {string} */
+        type: 'text' | 'long_text' | 'yes_no';
+        required: boolean;
+        maxLength: number;
+        help?: string;
+      }[];
+      reviewedBy: string;
+      rightsNotice: string;
+    };
+    OpportunityList: {
+      items: components['schemas']['OpportunitySummary'][];
+      total: number;
+      nextCursor?: string;
+      locations: string[];
+      demo: boolean;
+    };
+    InvestorOverview: {
+      viewer: {
+        name: string;
+        organization: string;
+      };
+      status: {
+        /** @enum {string} */
+        state: 'not_requested' | 'pending' | 'approved' | 'denied';
+        /** Format: date-time */
+        decidedAt?: string;
+      };
+      projects: {
+        id: string;
+        title: string;
+        format: string;
+        /** @enum {string} */
+        stage: 'Development' | 'Pre-production' | 'Production' | 'Post-production' | 'Released';
+        logline: string;
+        ownerName: string;
+        location: string;
+        openTo: (
+          'Financing partner' | 'Co-production partner' | 'Sponsor' | 'Distribution partner'
+        )[];
+        access: {
+          /** @enum {string} */
+          state: 'none' | 'requested' | 'granted' | 'declined' | 'expired';
+          /** Format: date */
+          expiresOn?: string;
+        };
+        saved: boolean;
+      }[];
+      requests: {
+        id: string;
+        projectId: string;
+        projectTitle: string;
+        /** @enum {string} */
+        status: 'requested' | 'granted' | 'declined' | 'expired';
+        /** Format: date-time */
+        requestedAt: string;
+        /** Format: date-time */
+        decidedAt?: string;
+        reply?: string;
+      }[];
+      introductions: {
+        id: string;
+        projectId: string;
+        projectTitle: string;
+        to: string;
+        /** @enum {string} */
+        status: 'requested' | 'accepted' | 'declined';
+        /** Format: date-time */
+        requestedAt: string;
+        followUp?: string;
+      }[];
+      /** @constant */
+      demo: true;
+    };
+    InvestorProject: {
+      project: {
+        id: string;
+        title: string;
+        format: string;
+        /** @enum {string} */
+        stage: 'Development' | 'Pre-production' | 'Production' | 'Post-production' | 'Released';
+        logline: string;
+        ownerName: string;
+        location: string;
+        openTo: (
+          'Financing partner' | 'Co-production partner' | 'Sponsor' | 'Distribution partner'
+        )[];
+        access: {
+          /** @enum {string} */
+          state: 'none' | 'requested' | 'granted' | 'declined' | 'expired';
+          /** Format: date */
+          expiresOn?: string;
+        };
+        saved: boolean;
+      };
+      summary: string;
+      team: {
+        name: string;
+        role: string;
+      }[];
+      room: {
+        documents: {
+          id: string;
+          label: string;
+          /** @enum {string} */
+          kind: 'Pitch deck' | 'Treatment' | 'Script' | 'Schedule' | 'Team biographies';
+          pages: number;
+          /** Format: date */
+          addedOn: string;
+        }[];
+      } | null;
+      /** @constant */
+      demo: true;
+    };
+    PitchRequests: {
+      viewer: {
+        name: string;
+      };
+      project: {
+        id: string;
+        title: string;
+      };
+      requests: {
+        id: string;
+        from: {
+          name: string;
+          organization: string;
+          agencyApproved: boolean;
+        };
+        /** @enum {string} */
+        status: 'requested' | 'granted' | 'declined' | 'expired';
+        /** Format: date-time */
+        requestedAt: string;
+        message: string;
+        /** Format: date */
+        expiresOn?: string;
+      }[];
+      /** @constant */
+      demo: true;
+    };
     StaffIdentity: {
       id: string;
       name: string;
@@ -3667,178 +4136,6 @@ export interface components {
       /** @enum {string} */
       decision: 'end_access' | 'no_action';
       reason: string;
-    };
-    OpportunitySummary: {
-      id: string;
-      /** @enum {string} */
-      kind:
-        | 'casting_call'
-        | 'audition'
-        | 'gig'
-        | 'crew_job'
-        | 'collaboration'
-        | 'studio_request'
-        | 'competition'
-        | 'programme'
-        | 'event';
-      title: string;
-      organization: {
-        id: string;
-        name: string;
-        verified: boolean;
-      };
-      summary: string;
-      location: string;
-      /** @enum {string} */
-      workMode: 'on_site' | 'remote' | 'hybrid';
-      /** @enum {string} */
-      compensation: 'paid' | 'expenses' | 'unpaid' | 'prize' | 'free';
-      compensationNote?: string;
-      disciplines: (
-        | 'actor'
-        | 'voice_artist'
-        | 'dancer'
-        | 'choreographer'
-        | 'stunt_performer'
-        | 'comedian'
-        | 'musician'
-        | 'vocalist'
-        | 'composer'
-        | 'music_producer'
-        | 'sound_designer'
-        | 'screenwriter'
-        | 'playwright'
-        | 'script_editor'
-        | 'director'
-        | 'producer'
-        | 'assistant_director'
-        | 'cinematographer'
-        | 'editor'
-        | 'production_designer'
-        | 'costume_designer'
-        | 'makeup_artist'
-        | 'gaffer'
-        | 'sound_recordist'
-        | 'vfx_artist'
-        | 'casting_director'
-        | 'talent_agent'
-        | 'publicist'
-      )[];
-      /** Format: date */
-      deadline?: string;
-      /** @enum {string} */
-      status: 'open' | 'closing_soon' | 'closed';
-      /** Format: date */
-      postedAt: string;
-      synthetic: boolean;
-    };
-    OpportunityDetail: {
-      id: string;
-      /** @enum {string} */
-      kind:
-        | 'casting_call'
-        | 'audition'
-        | 'gig'
-        | 'crew_job'
-        | 'collaboration'
-        | 'studio_request'
-        | 'competition'
-        | 'programme'
-        | 'event';
-      title: string;
-      organization: {
-        id: string;
-        name: string;
-        verified: boolean;
-      };
-      summary: string;
-      location: string;
-      /** @enum {string} */
-      workMode: 'on_site' | 'remote' | 'hybrid';
-      /** @enum {string} */
-      compensation: 'paid' | 'expenses' | 'unpaid' | 'prize' | 'free';
-      compensationNote?: string;
-      disciplines: (
-        | 'actor'
-        | 'voice_artist'
-        | 'dancer'
-        | 'choreographer'
-        | 'stunt_performer'
-        | 'comedian'
-        | 'musician'
-        | 'vocalist'
-        | 'composer'
-        | 'music_producer'
-        | 'sound_designer'
-        | 'screenwriter'
-        | 'playwright'
-        | 'script_editor'
-        | 'director'
-        | 'producer'
-        | 'assistant_director'
-        | 'cinematographer'
-        | 'editor'
-        | 'production_designer'
-        | 'costume_designer'
-        | 'makeup_artist'
-        | 'gaffer'
-        | 'sound_recordist'
-        | 'vfx_artist'
-        | 'casting_director'
-        | 'talent_agent'
-        | 'publicist'
-      )[];
-      /** Format: date */
-      deadline?: string;
-      /** @enum {string} */
-      status: 'open' | 'closing_soon' | 'closed';
-      /** Format: date */
-      postedAt: string;
-      synthetic: boolean;
-      description: string;
-      sections: {
-        heading: string;
-        items: string[];
-      }[];
-      eligibility: string[];
-      dates: string;
-      /** @enum {string} */
-      applyMode: 'application' | 'rsvp';
-      materials: {
-        key: string;
-        /** @enum {string} */
-        kind:
-          | 'headshot'
-          | 'showreel'
-          | 'self_tape'
-          | 'audio'
-          | 'resume'
-          | 'script'
-          | 'pitch_deck'
-          | 'portfolio';
-        label: string;
-        required: boolean;
-        note?: string;
-        originalWork: boolean;
-      }[];
-      questions: {
-        key: string;
-        label: string;
-        /** @enum {string} */
-        type: 'text' | 'long_text' | 'yes_no';
-        required: boolean;
-        maxLength: number;
-        help?: string;
-      }[];
-      reviewedBy: string;
-      rightsNotice: string;
-    };
-    OpportunityList: {
-      items: components['schemas']['OpportunitySummary'][];
-      total: number;
-      nextCursor?: string;
-      locations: string[];
-      demo: boolean;
     };
     StudioDraft: {
       /** @constant */
@@ -5573,6 +5870,122 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AccountOverview'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleInvestorOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InvestorOverview'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleInvestorProject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InvestorProject'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSamplePitchRequests: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PitchRequests'];
         };
       };
       /** @description Default Response */

@@ -4,6 +4,7 @@ export * from './system';
 export * from './feed';
 export * from './feed-state';
 export * from './directory';
+export * from './investor';
 export * from './list-state';
 export * from './staff';
 export * from './moderation';

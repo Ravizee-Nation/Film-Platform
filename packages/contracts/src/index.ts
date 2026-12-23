@@ -103,6 +103,61 @@ export async function fetchSampleAccount(
   }
 }
 
+export type InvestorOverview = ApiSchemas['InvestorOverview'];
+export type InvestorProject = ApiSchemas['InvestorProject'];
+export type PitchRequests = ApiSchemas['PitchRequests'];
+export type InvestorOverviewResult = { ok: true; overview: InvestorOverview } | NotLoaded;
+export type InvestorProjectResult = { ok: true; detail: InvestorProject } | NotLoaded;
+export type PitchRequestsResult = { ok: true; page: PitchRequests } | NotLoaded;
+
+const notLoaded = (status: number): NotLoaded => ({
+  ok: false,
+  reason: status === 404 ? 'not_found' : 'unavailable',
+});
+
+/** Loads the fictional partner's overview. Never throws. */
+export async function fetchSampleInvestorOverview(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<InvestorOverviewResult> {
+  try {
+    const { data, response } = await client.GET('/v1/investor/sample', { signal });
+    return data ? { ok: true, overview: data } : notLoaded(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Loads one project as the fictional partner may see it. Never throws. */
+export async function fetchSampleInvestorProject(
+  client: ApiClient,
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<InvestorProjectResult> {
+  try {
+    const { data, response } = await client.GET('/v1/investor/sample/projects/{projectId}', {
+      params: { path: { projectId } },
+      signal,
+    });
+    return data ? { ok: true, detail: data } : notLoaded(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Loads the fictional owner's pitch requests. Never throws. */
+export async function fetchSamplePitchRequests(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<PitchRequestsResult> {
+  try {
+    const { data, response } = await client.GET('/v1/studio/sample/pitch-requests', { signal });
+    return data ? { ok: true, page: data } : notLoaded(response.status);
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export type StudioSharing = ApiSchemas['StudioSharing'];
 export type SampleSharingResult = { ok: true; sharing: StudioSharing } | NotLoaded;
 
