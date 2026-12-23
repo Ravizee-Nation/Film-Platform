@@ -26,8 +26,8 @@ import { Field } from './Field';
 import { useStudio } from './useStudio';
 
 /**
- * Portfolio items and written works share one editor: a list where each entry's
- * visibility can be changed, and a form that adds an entry. They differ in their
+ * Portfolio items and written works share one editor: a list where each entry can be
+ * edited, re-scoped or removed, and a form that adds an entry or saves an edit. They differ in their
  * kinds, their wording, and the visibility levels on offer (works are never public).
  */
 const config = {
@@ -98,6 +98,8 @@ export function ItemsEditor({
   const [rights, setRights] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState('');
+  /** The entry being edited in the form, if any. */
+  const [editId, setEditId] = useState<string | null>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
 
@@ -132,10 +134,11 @@ export function ItemsEditor({
       added = item.title;
       change((current) => ({
         ...current,
-        portfolio: [
-          ...current.portfolio,
-          { id: nextEntryId(current.portfolio, c.prefix), ...item },
-        ],
+        portfolio: editId
+          ? current.portfolio.map((existing) =>
+              existing.id === editId ? { id: editId, ...item } : existing,
+            )
+          : [...current.portfolio, { id: nextEntryId(current.portfolio, c.prefix), ...item }],
       }));
     } else {
       const result = checkWork({
@@ -150,17 +153,37 @@ export function ItemsEditor({
       added = work.title;
       change((current) => ({
         ...current,
-        works: [...current.works, { id: nextEntryId(current.works, c.prefix), ...work }],
+        works: editId
+          ? current.works.map((existing) =>
+              existing.id === editId ? { id: editId, ...work } : existing,
+            )
+          : [...current.works, { id: nextEntryId(current.works, c.prefix), ...work }],
       }));
     }
+    resetForm();
+    setNotice(editId ? `${added} updated.` : `${added} added as ${visibilityLabel(visibility)}.`);
+    titleRef.current?.focus();
+  };
+  const resetForm = () => {
     setTitle('');
     setText('');
     setKind(c.kinds[0].key);
     setVisibility(DEFAULT_VISIBILITY);
     setRights(false);
     setErrors({});
-    setNotice(`${added} added as ${visibilityLabel(visibility)}.`);
-    titleRef.current?.focus();
+    setEditId(null);
+  };
+  /** Loads an entry into the form. The rights confirmation is asked again on every save. */
+  const startEdit = (row: Row) => {
+    setTitle(row.title);
+    setKind(row.kind);
+    setText(row.text);
+    setVisibility(row.visibility);
+    setRights(false);
+    setErrors({});
+    setNotice('');
+    setEditId(row.id);
+    requestAnimationFrame(() => titleRef.current?.focus());
   };
 
   const setRowVisibility = (row: Row, next: Visibility) => {
@@ -187,9 +210,11 @@ export function ItemsEditor({
         ? { ...current, portfolio: current.portfolio.filter((item) => item.id !== row.id) }
         : { ...current, works: current.works.filter((work) => work.id !== row.id) },
     );
+    if (editId === row.id) resetForm();
     setNotice(`${row.title} removed.`);
   };
   const errorKeys = Object.keys(errors);
+  const editingRow = rows.find((row) => row.id === editId);
   const chosenLevel = visibilityLevels.find((level) => level.key === visibility)!;
 
   return (
@@ -238,6 +263,15 @@ export function ItemsEditor({
                   <button
                     type="button"
                     className="button button--secondary"
+                    aria-label={`Edit ${row.title}`}
+                    aria-pressed={editId === row.id}
+                    onClick={() => startEdit(row)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="button button--secondary"
                     aria-label={`Remove ${row.title}`}
                     onClick={() => remove(row)}
                   >
@@ -250,13 +284,13 @@ export function ItemsEditor({
         )}
       </section>
 
-      {rows.length >= c.limit ? (
+      {rows.length >= c.limit && !editingRow ? (
         <p className="card muted">
           You have reached the limit of {c.limit}. Remove one to add another.
         </p>
       ) : (
         <form className="card stack" noValidate onSubmit={submit} aria-labelledby={`${mode}-add-h`}>
-          <h2 id={`${mode}-add-h`}>{c.addTitle}</h2>
+          <h2 id={`${mode}-add-h`}>{editingRow ? `Edit ${editingRow.title}` : c.addTitle}</h2>
           {errorKeys.length > 0 ? (
             <div className="error-summary card" role="alert" tabIndex={-1} ref={summaryRef}>
               <h3>
@@ -354,8 +388,13 @@ export function ItemsEditor({
           </div>
           <div className="actions">
             <button type="submit" className="button">
-              Add {c.noun}
+              {editingRow ? 'Save changes' : `Add ${c.noun}`}
             </button>
+            {editingRow ? (
+              <button type="button" className="button button--secondary" onClick={resetForm}>
+                Cancel
+              </button>
+            ) : null}
           </div>
         </form>
       )}

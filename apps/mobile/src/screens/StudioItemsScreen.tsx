@@ -114,6 +114,8 @@ export function StudioItemsScreen({
   const [notice, setNotice] = useState('');
   /** The entry whose visibility choices are open. */
   const [editing, setEditing] = useState<string | null>(null);
+  /** The entry loaded into the form for editing, if any. */
+  const [editId, setEditId] = useState<string | null>(null);
 
   const rows = rowsOf(draft, mode);
   const textField = mode === 'portfolio' ? 'description' : 'logline';
@@ -137,10 +139,11 @@ export function StudioItemsScreen({
       added = item.title;
       change((current) => ({
         ...current,
-        portfolio: [
-          ...current.portfolio,
-          { id: nextEntryId(current.portfolio, c.prefix), ...item },
-        ],
+        portfolio: editId
+          ? current.portfolio.map((existing) =>
+              existing.id === editId ? { id: editId, ...item } : existing,
+            )
+          : [...current.portfolio, { id: nextEntryId(current.portfolio, c.prefix), ...item }],
       }));
     } else {
       const result = checkWork({
@@ -155,16 +158,35 @@ export function StudioItemsScreen({
       added = work.title;
       change((current) => ({
         ...current,
-        works: [...current.works, { id: nextEntryId(current.works, c.prefix), ...work }],
+        works: editId
+          ? current.works.map((existing) =>
+              existing.id === editId ? { id: editId, ...work } : existing,
+            )
+          : [...current.works, { id: nextEntryId(current.works, c.prefix), ...work }],
       }));
     }
+    resetForm();
+    setNotice(editId ? `${added} updated.` : `${added} added as ${visibilityLabel(visibility)}.`);
+  };
+  const resetForm = () => {
     setTitle('');
     setText('');
     setKind(c.kinds[0]!.key);
     setVisibility(DEFAULT_VISIBILITY);
     setRights(false);
     setErrors({});
-    setNotice(`${added} added as ${visibilityLabel(visibility)}.`);
+    setEditId(null);
+  };
+  /** Loads an entry into the form. The rights confirmation is asked again on every save. */
+  const startEdit = (row: Row) => {
+    setTitle(row.title);
+    setKind(row.kind);
+    setText(row.text);
+    setVisibility(row.visibility);
+    setRights(false);
+    setErrors({});
+    setNotice('');
+    setEditId(row.id);
   };
 
   const setRowVisibility = (row: Row, next: Visibility) => {
@@ -192,9 +214,11 @@ export function StudioItemsScreen({
         ? { ...current, portfolio: current.portfolio.filter((item) => item.id !== row.id) }
         : { ...current, works: current.works.filter((work) => work.id !== row.id) },
     );
+    if (editId === row.id) resetForm();
     setNotice(`${row.title} removed.`);
   };
   const chosenLevel = visibilityLevels.find((level) => level.key === visibility)!;
+  const editingRow = rows.find((row) => row.id === editId);
 
   return (
     <Screen testID={`studio-${mode}`} form>
@@ -242,6 +266,11 @@ export function StudioItemsScreen({
                 />
                 <Button
                   variant="secondary"
+                  label={`Edit ${row.title}`}
+                  onPress={() => startEdit(row)}
+                />
+                <Button
+                  variant="secondary"
                   label={`Remove ${row.title}`}
                   onPress={() => remove(row)}
                 />
@@ -251,13 +280,13 @@ export function StudioItemsScreen({
         ))}
       </Card>
 
-      {rows.length >= c.limit ? (
+      {rows.length >= c.limit && !editingRow ? (
         <Card>
           <Text muted>You have reached the limit of {c.limit}. Remove one to add another.</Text>
         </Card>
       ) : (
         <Card>
-          <Heading level="heading">{c.addTitle}</Heading>
+          <Heading level="heading">{editingRow ? `Edit ${editingRow.title}` : c.addTitle}</Heading>
           <ErrorSummary errors={errors} />
           <TextField
             label="Title"
@@ -284,7 +313,8 @@ export function StudioItemsScreen({
             onChange={setVisibility}
           />
           <CheckRow label={c.rights} checked={rights} error={errors.rights} onChange={setRights} />
-          <Button label={`Add ${c.noun}`} onPress={add} />
+          <Button label={editingRow ? 'Save changes' : `Add ${c.noun}`} onPress={add} />
+          {editingRow ? <Button variant="secondary" label="Cancel" onPress={resetForm} /> : null}
         </Card>
       )}
     </Screen>

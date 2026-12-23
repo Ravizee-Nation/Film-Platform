@@ -208,6 +208,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/studio/sample/sharing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Who can open a fictional member’s work, and who has asked to. Names of items only, never the work. Demonstration content only. */
+    get: operations['getSampleSharing'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/messages/sample': {
     parameters: {
       query?: never;
@@ -1898,6 +1915,56 @@ export interface components {
         visibility: 'private' | 'on_request' | 'members';
       }[];
       sample: boolean;
+    };
+    StudioSharingInput: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      shares: {
+        id: string;
+        recipient: {
+          name: string;
+          /** @enum {string} */
+          kind: 'organization' | 'person';
+          verified: boolean;
+          id: string | null;
+        };
+        items: string[];
+        /** @enum {string} */
+        reason: 'application' | 'access_request' | 'direct';
+        context: string;
+        applicationId: string | null;
+        /** Format: date-time */
+        grantedAt: string;
+        /** @enum {string} */
+        status: 'active' | 'ended';
+        endedAt: string | null;
+        endedReason: string | null;
+      }[];
+      requests: {
+        id: string;
+        requester: {
+          name: string;
+          /** @enum {string} */
+          kind: 'organization' | 'person';
+          verified: boolean;
+          id: string | null;
+        };
+        work: {
+          title: string;
+          /** @enum {string} */
+          kind:
+            'screenplay' | 'script' | 'treatment' | 'pitch_deck' | 'music' | 'artwork' | 'other';
+        };
+        message: string;
+        /** Format: date-time */
+        requestedAt: string;
+        /** @enum {string} */
+        status: 'pending' | 'approved' | 'declined';
+        decidedAt: string | null;
+      }[];
+      demo: boolean;
     };
     ConversationSummaryInput: {
       id: string;
@@ -3830,6 +3897,56 @@ export interface components {
       }[];
       sample: boolean;
     };
+    StudioSharing: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      shares: {
+        id: string;
+        recipient: {
+          name: string;
+          /** @enum {string} */
+          kind: 'organization' | 'person';
+          verified: boolean;
+          id: string | null;
+        };
+        items: string[];
+        /** @enum {string} */
+        reason: 'application' | 'access_request' | 'direct';
+        context: string;
+        applicationId: string | null;
+        /** Format: date-time */
+        grantedAt: string;
+        /** @enum {string} */
+        status: 'active' | 'ended';
+        endedAt: string | null;
+        endedReason: string | null;
+      }[];
+      requests: {
+        id: string;
+        requester: {
+          name: string;
+          /** @enum {string} */
+          kind: 'organization' | 'person';
+          verified: boolean;
+          id: string | null;
+        };
+        work: {
+          title: string;
+          /** @enum {string} */
+          kind:
+            'screenplay' | 'script' | 'treatment' | 'pitch_deck' | 'music' | 'artwork' | 'other';
+        };
+        message: string;
+        /** Format: date-time */
+        requestedAt: string;
+        /** @enum {string} */
+        status: 'pending' | 'approved' | 'declined';
+        decidedAt: string | null;
+      }[];
+      demo: boolean;
+    };
     ConversationSummary: {
       id: string;
       /** @enum {string} */
@@ -5307,6 +5424,44 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['StudioDraft'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleSharing: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StudioSharing'];
         };
       };
       /** @description Default Response */
