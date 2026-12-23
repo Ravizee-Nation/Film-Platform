@@ -752,6 +752,254 @@
           "restrictedPortfolioCount"
         ]
       },
+      "ProjectDetailInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "project"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": ["Development", "Pre-production", "Production", "Post-production", "Released"]
+          },
+          "logline": {
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "seeking": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["person", "organization"]
+              },
+              "id": {
+                "type": ["string", "null"]
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["type", "id", "name"]
+          },
+          "synopsis": {
+            "type": "string"
+          },
+          "team": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "profileId": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["name", "role", "profileId"]
+            }
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "access": {
+                  "type": "string",
+                  "enum": ["public", "on_request"]
+                }
+              },
+              "required": ["label", "access"]
+            }
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "title"]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "title",
+          "format",
+          "stage",
+          "logline",
+          "ownerName",
+          "location",
+          "seeking",
+          "synthetic",
+          "owner",
+          "synopsis",
+          "team",
+          "materials",
+          "listings"
+        ]
+      },
+      "OrganizationDetailInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "organization"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "openOpportunities": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "deadline": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              },
+              "required": ["id", "title", "kind"]
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "title", "format"]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "kind",
+          "location",
+          "about",
+          "verified",
+          "openOpportunities",
+          "synthetic",
+          "listings",
+          "projects"
+        ]
+      },
       "StaffIdentityInput": {
         "type": "object",
         "properties": {
@@ -5862,6 +6110,262 @@
         ],
         "additionalProperties": false
       },
+      "ProjectDetail": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "project"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": ["Development", "Pre-production", "Production", "Post-production", "Released"]
+          },
+          "logline": {
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "seeking": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "voice_artist",
+                "dancer",
+                "choreographer",
+                "stunt_performer",
+                "comedian",
+                "musician",
+                "vocalist",
+                "composer",
+                "music_producer",
+                "sound_designer",
+                "screenwriter",
+                "playwright",
+                "script_editor",
+                "director",
+                "producer",
+                "assistant_director",
+                "cinematographer",
+                "editor",
+                "production_designer",
+                "costume_designer",
+                "makeup_artist",
+                "gaffer",
+                "sound_recordist",
+                "vfx_artist",
+                "casting_director",
+                "talent_agent",
+                "publicist"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["person", "organization"]
+              },
+              "id": {
+                "type": ["string", "null"]
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["type", "id", "name"],
+            "additionalProperties": false
+          },
+          "synopsis": {
+            "type": "string"
+          },
+          "team": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "profileId": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["name", "role", "profileId"],
+              "additionalProperties": false
+            }
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "access": {
+                  "type": "string",
+                  "enum": ["public", "on_request"]
+                }
+              },
+              "required": ["label", "access"],
+              "additionalProperties": false
+            }
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "title"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "title",
+          "format",
+          "stage",
+          "logline",
+          "ownerName",
+          "location",
+          "seeking",
+          "synthetic",
+          "owner",
+          "synopsis",
+          "team",
+          "materials",
+          "listings"
+        ],
+        "additionalProperties": false
+      },
+      "OrganizationDetail": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "organization"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "openOpportunities": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "deadline": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              },
+              "required": ["id", "title", "kind"],
+              "additionalProperties": false
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "title", "format"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "kind",
+          "location",
+          "about",
+          "verified",
+          "openOpportunities",
+          "synthetic",
+          "listings",
+          "projects"
+        ],
+        "additionalProperties": false
+      },
       "StaffIdentity": {
         "type": "object",
         "properties": {
@@ -10769,6 +11273,108 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PersonProfile"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{id}": {
+      "get": {
+        "operationId": "getProject",
+        "summary": "A public project page: the public description, team and open listings. Materials are named, never included.",
+        "tags": ["discover"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{id}": {
+      "get": {
+        "operationId": "getOrganization",
+        "summary": "A public organization page with its open listings and projects.",
+        "tags": ["discover"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationDetail"
                 }
               }
             }

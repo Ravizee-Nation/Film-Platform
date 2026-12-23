@@ -86,6 +86,47 @@ export async function fetchSampleApplication(
   }
 }
 
+export type ProjectDetail = ApiSchemas['ProjectDetail'];
+export type OrganizationDetail = ApiSchemas['OrganizationDetail'];
+export type ProjectResult = { ok: true; project: ProjectDetail } | NotLoaded;
+export type OrganizationResult = { ok: true; organization: OrganizationDetail } | NotLoaded;
+
+/** Loads a public project page. Never throws. */
+export async function fetchProject(
+  client: ApiClient,
+  id: string,
+  signal?: AbortSignal,
+): Promise<ProjectResult> {
+  try {
+    const { data, response } = await client.GET('/v1/projects/{id}', {
+      params: { path: { id } },
+      signal,
+    });
+    if (data) return { ok: true, project: data };
+    return { ok: false, reason: response.status === 404 ? 'not_found' : 'unavailable' };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Loads a public organization page. Never throws. */
+export async function fetchOrganization(
+  client: ApiClient,
+  id: string,
+  signal?: AbortSignal,
+): Promise<OrganizationResult> {
+  try {
+    const { data, response } = await client.GET('/v1/organizations/{id}', {
+      params: { path: { id } },
+      signal,
+    });
+    if (data) return { ok: true, organization: data };
+    return { ok: false, reason: response.status === 404 ? 'not_found' : 'unavailable' };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export type DiscoverPage = ApiSchemas['DiscoverResponse'];
 export type DiscoverItem = DiscoverPage['items'][number];
 export type PersonSummary = ApiSchemas['PersonSummary'];

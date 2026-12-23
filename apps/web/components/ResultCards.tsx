@@ -46,7 +46,9 @@ export function PersonCard({ person }: { person: PersonSummary }) {
 export function ProjectCard({ project }: { project: ProjectSummary }) {
   return (
     <article className="card result-card" aria-labelledby={`r-${project.id}`}>
-      <h2 id={`r-${project.id}`}>{project.title}</h2>
+      <h2 id={`r-${project.id}`}>
+        <Link href={`/projects/${project.id}`}>{project.title}</Link>
+      </h2>
       <ul className="facts" aria-label="Details">
         <li className="pill pill--primary">{project.format}</li>
         <li className="pill">{project.stage}</li>
@@ -72,7 +74,7 @@ export function OrganizationCard({ organization }: { organization: OrganizationS
         </span>
         <div>
           <h2 id={`r-${organization.id}`}>
-            {organization.name}
+            <Link href={`/organizations/${organization.id}`}>{organization.name}</Link>
             {organization.verified ? <span className="verified"> ✓ Verified partner</span> : null}
           </h2>
           <p className="muted small">

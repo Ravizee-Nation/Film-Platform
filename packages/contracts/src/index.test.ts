@@ -5,6 +5,10 @@ import {
   fetchFeedPage,
   fetchOpportunities,
   fetchOpportunity,
+  fetchOrganization,
+  fetchProject,
+  fetchSampleApplication,
+  fetchSampleApplications,
   fetchPersonProfile,
   fetchSampleConversation,
   fetchSampleApplicant,
@@ -466,5 +470,60 @@ describe('sample organization inbox and reports', () => {
     expect(await fetchSampleOrganizationInbox(broken, 'o')).toEqual(unavailable);
     expect(await fetchSampleOrganizationThread(broken, 'o', 't')).toEqual(unavailable);
     expect(await fetchSampleWorkspaceReport(broken, 'o')).toEqual(unavailable);
+  });
+});
+
+describe('applications, project and organization helpers', () => {
+  const respond = (status: number, body: unknown = {}) =>
+    createApiClient('http://api.test', {
+      fetch: vi.fn(
+        async () =>
+          new Response(JSON.stringify(body), {
+            status,
+            headers: { 'content-type': 'application/json' },
+          }),
+      ),
+    });
+  const offline = createApiClient('http://api.test', {
+    fetch: vi.fn(async () => {
+      throw new TypeError('offline');
+    }),
+  });
+  const cases = [
+    [
+      'applications',
+      (c: ReturnType<typeof createApiClient>) => fetchSampleApplications(c),
+      'applications',
+    ],
+    [
+      'one application',
+      (c: ReturnType<typeof createApiClient>) => fetchSampleApplication(c, 'a'),
+      'detail',
+    ],
+    ['a project', (c: ReturnType<typeof createApiClient>) => fetchProject(c, 'p'), 'project'],
+    [
+      'an organization',
+      (c: ReturnType<typeof createApiClient>) => fetchOrganization(c, 'o'),
+      'organization',
+    ],
+  ] as const;
+
+  it.each(cases)(
+    '%s: returns the body, and tells not-found from unavailable',
+    async (_n, call, key) => {
+      expect(await call(respond(200, { marker: 1 }))).toEqual({ ok: true, [key]: { marker: 1 } });
+      expect(await call(respond(404))).toEqual({ ok: false, reason: 'not_found' });
+      expect(await call(respond(500))).toEqual({ ok: false, reason: 'unavailable' });
+      expect(await call(offline)).toEqual({ ok: false, reason: 'unavailable' });
+    },
+  );
+
+  it('asks for the id it was given', async () => {
+    const fetchMock = vi.fn(async (request: Request) => {
+      expect(request.url).toBe('http://api.test/v1/projects/proj-salt-road');
+      return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+    });
+    await fetchProject(createApiClient('http://api.test', { fetch: fetchMock }), 'proj-salt-road');
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 });

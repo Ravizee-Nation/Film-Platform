@@ -8,10 +8,14 @@ import { Button, Chip, FeedCard, LoadingState, StateMessage, Text } from '../com
 import { loadFeedPage, type FeedLoader } from '../feed';
 import { usePalette } from '../theme';
 
-/** Where a feed link leads. Listings have their own screen; the rest open their section for now. */
+/** Where a feed link leads. Resources have no screen yet, so they open Discover. */
 function linkRoute(link: NonNullable<FeedItem['link']>): Href {
   if (link.type === 'opportunity' || link.type === 'event') {
     return { pathname: '/opportunity/[id]', params: { id: link.id } };
+  }
+  if (link.type === 'project') return { pathname: '/projects/[id]', params: { id: link.id } };
+  if (link.type === 'organization') {
+    return { pathname: '/organizations/[id]', params: { id: link.id } };
   }
   return '/discover';
 }

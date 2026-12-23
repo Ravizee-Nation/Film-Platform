@@ -13,7 +13,7 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-23 (slice 17). Counts: Tested 27, Mocked 41, Scaffolded 3, Designed 31, Accepted 0. Total 102.
+Last updated: 2026-12-23 (slice 18). Counts: Tested 29, Mocked 41, Scaffolded 3, Designed 31, Accepted 0. Total 104 (the blueprint's 102, plus the public project and organization pages added in slice 18).
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
@@ -65,12 +65,14 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Discover
 
-| ID      | Screen                                          | Who    | Surface  | Phase | Workstream | Status   | Notes                                                                                                                                    |
-| ------- | ----------------------------------------------- | ------ | -------- | ----- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| DISC-01 | Discover                                        | Member | App, web | 4     | 2          | Tested   | Functional on web and mobile against `GET /v1/discover`; synthetic data                                                                  |
-| DISC-02 | Search results: people, projects, organizations | Member | App, web | 4     | 2          | Tested   | People, projects and organizations; text search, counts, paging; people open profiles; project and organization detail screens not built |
-| DISC-03 | Filters                                         | Member | App, web | 4     | 2          | Tested   | Discipline group, location, availability; inline controls (no separate sheet yet)                                                        |
-| DISC-04 | Saved searches                                  | Member | App, web | 4     | 2          | Designed |                                                                                                                                          |
+| ID      | Screen                                          | Who    | Surface  | Phase | Workstream | Status   | Notes                                                                                                                                                                                                                                        |
+| ------- | ----------------------------------------------- | ------ | -------- | ----- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DISC-01 | Discover                                        | Member | App, web | 4     | 2          | Tested   | Functional on web and mobile against `GET /v1/discover`; synthetic data                                                                                                                                                                      |
+| DISC-02 | Search results: people, projects, organizations | Member | App, web | 4     | 2          | Tested   | People, projects and organizations; text search, counts, paging. Every result opens its own page                                                                                                                                             |
+| DISC-03 | Filters                                         | Member | App, web | 4     | 2          | Tested   | Discipline group, location, availability; inline controls (no separate sheet yet)                                                                                                                                                            |
+| DISC-04 | Saved searches                                  | Member | App, web | 4     | 2          | Designed |                                                                                                                                                                                                                                              |
+| DISC-05 | Project page (public)                           | Member | App, web | 4     | 2          | Tested   | Added in slice 18; the blueprint implied it without a number. Web `/projects/{id}` and mobile `projects/[id]` against `GET /v1/projects/{id}`. Materials are named with how they are shared, never shown. No access requests. Synthetic data |
+| DISC-06 | Organization page (public)                      | Member | App, web | 4     | 2          | Tested   | Added in slice 18. Web `/organizations/{id}` and mobile `organizations/[id]` against `GET /v1/organizations/{id}`: verification in words, open listings, projects. No follow or message actions. Synthetic data                              |
 
 ## Opportunities
 

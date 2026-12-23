@@ -5,19 +5,45 @@ import {
   disciplineLabel,
   discoverQuerySchema,
   discoverResponseSchema,
+  opportunityKindLabel,
+  organizationDetailSchema,
+  projectDetailSchema,
   personProfileSchema,
   type DiscoverItem,
   type DiscoverQuery,
+  type OrganizationSummary,
   type PersonProfile,
   type PersonSummary,
 } from '@film/domain';
 import { z } from 'zod';
-import { DEMO_ORGANIZATIONS, DEMO_PEOPLE, DEMO_PROJECTS } from '../demo/directory';
-import { openOpportunityCount } from '../demo/opportunities';
+import {
+  DEMO_ORGANIZATIONS,
+  DEMO_PEOPLE,
+  DEMO_PROJECTS,
+  DEMO_PROJECT_EXTRAS,
+} from '../demo/directory';
+import { demoOpportunities, openOpportunityCount } from '../demo/opportunities';
 import { withErrorResponses } from '../schemas';
+
+/**
+ * The agency publishes listings too, so it needs a page. It is the real operator,
+ * not an invented organization, and it is not listed in Discover.
+ */
+const PLATFORM_OPERATOR: OrganizationSummary = {
+  type: 'organization',
+  id: 'org-ravizee',
+  name: 'Ravizee Nation Agency',
+  kind: 'Platform operator',
+  location: '',
+  about: 'Ravizee Nation Agency owns and operates this platform.',
+  verified: true,
+  openOpportunities: 0,
+  synthetic: false,
+};
 
 export interface DiscoverRouteOptions {
   demoContent: 'on' | 'off';
+  now?: () => Date;
 }
 
 const encodeCursor = (offset: number) => Buffer.from(`o:${offset}`).toString('base64url');
@@ -174,6 +200,93 @@ export const discoverRoutes: FastifyPluginAsyncZod<DiscoverRouteOptions> = async
           );
       }
       return person;
+    },
+  );
+
+  const now = options.now ?? (() => new Date());
+
+  app.get(
+    '/v1/projects/:id',
+    {
+      config: { access: 'public' },
+      schema: {
+        operationId: 'getProject',
+        tags: ['discover'],
+        summary:
+          'A public project page: the public description, team and open listings. Materials are named, never included.',
+        params: z.object({ id: z.string().min(1).max(64) }),
+        response: withErrorResponses({ 200: projectDetailSchema }),
+      },
+    },
+    async (request, reply) => {
+      const project =
+        options.demoContent === 'on'
+          ? DEMO_PROJECTS.find((candidate) => candidate.id === request.params.id)
+          : undefined;
+      const extra = project ? DEMO_PROJECT_EXTRAS[project.id] : undefined;
+      if (!project || !extra) {
+        return reply
+          .code(404)
+          .send(
+            buildError('NOT_FOUND', 'This project does not exist or is not public.', request.id),
+          );
+      }
+      const open = demoOpportunities(now()).filter(
+        (listing) => listing.status !== 'closed' && extra.listingIds.includes(listing.id),
+      );
+      return {
+        ...project,
+        owner: extra.owner,
+        synopsis: extra.synopsis,
+        team: extra.team,
+        materials: extra.materials,
+        listings: open.map(({ id, title }) => ({ id, title })),
+      };
+    },
+  );
+
+  app.get(
+    '/v1/organizations/:id',
+    {
+      config: { access: 'public' },
+      schema: {
+        operationId: 'getOrganization',
+        tags: ['discover'],
+        summary: 'A public organization page with its open listings and projects.',
+        params: z.object({ id: z.string().min(1).max(64) }),
+        response: withErrorResponses({ 200: organizationDetailSchema }),
+      },
+    },
+    async (request, reply) => {
+      const organization =
+        options.demoContent === 'on'
+          ? [...DEMO_ORGANIZATIONS, PLATFORM_OPERATOR].find(
+              (candidate) => candidate.id === request.params.id,
+            )
+          : undefined;
+      if (!organization) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'This organization does not exist.', request.id));
+      }
+      const listings = demoOpportunities(now())
+        .filter(
+          (listing) => listing.organization.id === organization.id && listing.status !== 'closed',
+        )
+        .sort((a, b) => (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999'));
+      return {
+        ...organization,
+        openOpportunities: listings.length,
+        listings: listings.map(({ id, title, kind, deadline }) => ({
+          id,
+          title,
+          kind: opportunityKindLabel(kind),
+          ...(deadline ? { deadline } : {}),
+        })),
+        projects: DEMO_PROJECTS.filter(
+          (project) => DEMO_PROJECT_EXTRAS[project.id]?.owner.id === organization.id,
+        ).map(({ id, title, format }) => ({ id, title, format })),
+      };
     },
   );
 };

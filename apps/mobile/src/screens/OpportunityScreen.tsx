@@ -32,10 +32,13 @@ export function OpportunityScreen({
   load = loadOpportunity,
   onBack,
   onApply,
+  onOpenOrganization,
 }: {
   id: string;
   load?: OpportunityDetailLoader;
   onBack: () => void;
+  /** Opens the publisher's page. Leave out to show the name only. */
+  onOpenOrganization?: (id: string) => void;
   onApply: (id: string) => void;
 }) {
   const palette = usePalette();
@@ -108,6 +111,13 @@ export function OpportunityScreen({
           {listing.organization.name}
           {listing.organization.verified ? ' · ✓ Verified partner' : ' · Not yet verified'}
         </Text>
+        {onOpenOrganization ? (
+          <Button
+            variant="secondary"
+            label={`About ${listing.organization.name}`}
+            onPress={() => onOpenOrganization(listing.organization.id)}
+          />
+        ) : null}
         {facts.map(([term, value]) => (
           <View key={term} accessible accessibilityLabel={`${term}: ${value}`} style={styles.fact}>
             <Text variant="small" style={styles.term}>

@@ -25,13 +25,17 @@ function Avatar({ name, squared }: { name: string; squared?: boolean }) {
   );
 }
 
-/** One Discover result. People open their profile; projects and organizations are read-only for now. */
+/** One Discover result. Each opens its own page. */
 export function ResultCard({
   item,
   onOpenPerson,
+  onOpenProject,
+  onOpenOrganization,
 }: {
   item: DiscoverItem;
   onOpenPerson: (id: string) => void;
+  onOpenProject: (id: string) => void;
+  onOpenOrganization: (id: string) => void;
 }) {
   const palette = usePalette();
   const frame = [styles.card, { borderColor: palette.border, backgroundColor: palette.background }];
@@ -77,7 +81,14 @@ export function ResultCard({
 
   if (item.type === 'project') {
     return (
-      <View style={frame} testID={`result-${item.id}`}>
+      <Pressable
+        testID={`result-${item.id}`}
+        accessibilityRole="link"
+        accessibilityLabel={`${item.title}. ${item.format}, ${item.stage}, ${item.location}. By ${item.ownerName}.`}
+        accessibilityHint="Opens the project"
+        onPress={() => onOpenProject(item.id)}
+        style={({ pressed }) => [frame, pressed && { opacity: 0.7 }]}
+      >
         <Heading level="heading">{item.title}</Heading>
         <View style={styles.row}>
           <Pill label={item.format} />
@@ -91,12 +102,19 @@ export function ResultCard({
         {item.seeking.length > 0 ? (
           <Text variant="small">Seeking: {item.seeking.map(disciplineLabel).join(', ')}</Text>
         ) : null}
-      </View>
+      </Pressable>
     );
   }
 
   return (
-    <View style={frame} testID={`result-${item.id}`}>
+    <Pressable
+      testID={`result-${item.id}`}
+      accessibilityRole="link"
+      accessibilityLabel={`${item.name}${item.verified ? ', verified partner' : ''}. ${item.kind}, ${item.location}.`}
+      accessibilityHint="Opens the organization"
+      onPress={() => onOpenOrganization(item.id)}
+      style={({ pressed }) => [frame, pressed && { opacity: 0.7 }]}
+    >
       <View style={styles.head}>
         <Avatar name={item.name} squared />
         <View style={styles.who}>
@@ -120,7 +138,7 @@ export function ResultCard({
           ? 'No open opportunities'
           : `${item.openOpportunities} open ${item.openOpportunities === 1 ? 'opportunity' : 'opportunities'}`}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 

@@ -6,6 +6,7 @@ import {
   disciplineLabel,
   disciplines,
   discoverQuerySchema,
+  materialsLine,
 } from './directory';
 import { initialListState, listReducer, listStateFrom } from './list-state';
 
@@ -126,5 +127,16 @@ describe('listReducer', () => {
       requestId: 0,
     });
     expect(listStateFrom<Item, Query>({ q: '' }, null).status).toBe('error');
+  });
+});
+
+describe('materialsLine', () => {
+  it('says how much of a project is shared on request', () => {
+    expect(materialsLine([])).toBe('No materials have been added.');
+    expect(materialsLine([{ access: 'public' }])).toBe('Everything listed here is public.');
+    expect(materialsLine([{ access: 'on_request' }])).toBe('1 of 1 material is shared on request.');
+    expect(
+      materialsLine([{ access: 'public' }, { access: 'on_request' }, { access: 'on_request' }]),
+    ).toBe('2 of 3 materials are shared on request.');
   });
 });
