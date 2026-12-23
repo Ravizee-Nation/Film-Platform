@@ -21,6 +21,7 @@ export * from './applicants';
 export * from './listing-draft';
 export * from './shortlists';
 export * from './org-inbox';
+export * from './org-registration';
 export * from './reports';
 export * from './partner-seats';
 export * from './rights';

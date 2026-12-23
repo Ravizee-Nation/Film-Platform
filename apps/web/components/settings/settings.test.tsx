@@ -157,7 +157,7 @@ describe('device data', () => {
     const used = [...sources.matchAll(/(?:const KEY = '([a-z-]+)'|=> `([a-z-]+:)\$\{)/g)].map(
       (match) => match[1] ?? match[2],
     );
-    expect(used.length).toBeGreaterThanOrEqual(8);
+    expect(used.length).toBeGreaterThanOrEqual(9);
     expect([...new Set(used)].sort()).toEqual(deviceData.map((kind) => kind.prefix).sort());
   });
 

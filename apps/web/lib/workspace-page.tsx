@@ -8,6 +8,7 @@ import {
   Listings,
   OrganizationProfile,
   sectionLabel,
+  Plan,
   Team,
   Verification,
 } from '../components/workspace/Sections';
@@ -79,6 +80,7 @@ export async function WorkspacePage({
     profile: <OrganizationProfile workspace={workspace} />,
     verification: <Verification workspace={workspace} />,
     team: <Team workspace={workspace} />,
+    plan: <Plan workspace={workspace} />,
   };
   return (
     <WorkspaceShell workspace={workspace} current={section}>

@@ -11,6 +11,7 @@ export const deviceData = [
   { prefix: 'saved-listings', label: 'Saved opportunities' },
   { prefix: 'application-draft:', label: 'Application drafts' },
   { prefix: 'listing-draft:', label: 'Listing drafts in an organization workspace' },
+  { prefix: 'organization-draft', label: 'A draft organization registration' },
   { prefix: 'privacy-prefs', label: 'Privacy choices' },
 ] as const;
 

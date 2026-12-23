@@ -7,8 +7,10 @@ import {
   listingRuling,
   listingStateLabels,
   opportunityKindLabel,
+  planFacts,
   seatRoleLabel,
   seatUsage,
+  singleSignOnFacts,
   summarizeWorkspace,
   verificationStateLabels,
   workspaceSections,
@@ -306,6 +308,67 @@ export function Team({ workspace }: { workspace: Workspace }) {
           : 'Your seat can see the team. An Admin or Owner manages seats.'}
       </p>
     </section>
+  );
+}
+
+/** The plan, invoices and single sign-on. Owner only. Nothing here can be changed. */
+export function Plan({ workspace }: { workspace: Workspace }) {
+  if (!workspace.permissions.includes('plan.manage') || !workspace.team) {
+    return (
+      <StateMessage
+        title="Only the Owner seat can see this"
+        body={`The plan, invoices and sign-in settings of ${workspace.organization.name} belong to its Owner seat.`}
+        action={
+          <Link
+            className="button button--secondary"
+            href={workspaceHref(
+              workspace.organization.id,
+              'dashboard',
+              workspace.viewingAs,
+              workspace.seat,
+            )}
+          >
+            Back to the dashboard
+          </Link>
+        }
+      />
+    );
+  }
+  const usage = seatUsage(workspace.team);
+  const facts = (rows: readonly { label: string; value: string }[]) => (
+    <dl className="answers">
+      {rows.map((row) => (
+        <div key={row.label}>
+          <dt>{row.label}</dt>
+          <dd>{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+  return (
+    <>
+      <p className="banner" role="note">
+        No plans, prices or payments exist. The platform has not decided whether organizations will
+        pay, and it cannot charge anyone. Nothing on this page can be changed.
+      </p>
+      <section aria-labelledby="plan-h" className="card stack stack--tight">
+        <h2 id="plan-h">Plan and invoices</h2>
+        {facts([
+          ...planFacts,
+          {
+            label: 'Seats',
+            value: `${usage.used} of ${usage.limit} in use. The limit is a placeholder, not a plan allowance.`,
+          },
+        ])}
+      </section>
+      <section aria-labelledby="sso-h" className="card stack stack--tight">
+        <h2 id="sso-h">Single sign-on</h2>
+        {facts(singleSignOnFacts)}
+        <p className="muted small">
+          Single sign-on depends on member accounts and on a decision about which plans include it.
+        </p>
+      </section>
+    </>
   );
 }
 

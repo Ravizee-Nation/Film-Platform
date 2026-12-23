@@ -192,7 +192,8 @@ export function WorkspaceOrganizationScreen({
         </Text>
       )}
       <Text variant="small" muted>
-        Talent search, reports, team seats and the organization profile are managed on the web.
+        Talent search, reports, team seats, the organization profile and the plan are managed on the
+        web.
       </Text>
 
       <Heading level="heading">See this workspace as another seat</Heading>

@@ -316,6 +316,15 @@ First slice under the Full Platform Development Authorization. Per-screen status
 
 This slice adds no authentication code and no session, cookie or credential handling.
 
+## Slice 23: Organization registration, plan and sign-in (2026-12-23)
+
+| Component                                                                                 | Label     | Notes                                                                                                                                     |
+| ----------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Registration rules (`packages/domain/src/org-registration.ts`)                            | Complete  | Draft, validation (public https website only), what happens after registering, and the facts shown while no plan or single sign-on exists |
+| Web `/workspace/register`, mobile `workspace/register`                                    | Prototype | A draft that can be checked, never sent. The web keeps it in the browser and lists it under Your data                                     |
+| Workspace section "Plan and sign-in"                                                      | Scaffold  | Owner seat only (`plan.manage`). Read-only: says no plan, price, payment or invoice exists and that single sign-on is off                 |
+| Creating an organization, the Owner seat, evidence upload, plans, billing, single sign-on | Planned   | Need member accounts (D7), private file storage, and owner decisions on pricing. No payment service is integrated                         |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

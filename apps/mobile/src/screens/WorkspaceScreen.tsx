@@ -79,6 +79,11 @@ export function WorkspaceScreen({ load = loadMemberships }: { load?: Memberships
           />
         ))
       )}
+      <Button
+        variant="secondary"
+        label="Register an organization"
+        onPress={() => router.push('/workspace/register')}
+      />
     </Screen>
   );
 }
