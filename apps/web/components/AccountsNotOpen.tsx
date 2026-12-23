@@ -30,6 +30,11 @@ export function AccountsNotOpen({ mode }: { mode: 'sign-up' | 'sign-in' }) {
         <p className="muted small">
           No one can set a password for an email address they have not confirmed.
         </p>
+        <p>
+          <Link href={mode === 'sign-up' ? '/sign-up/preview' : '/sign-in/preview'}>
+            See each screen, step by step
+          </Link>
+        </p>
         <div className="actions">
           <Link className="button" href="/onboarding/intent">
             Set up a profile on this device

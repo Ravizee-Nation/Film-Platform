@@ -35,6 +35,7 @@ export default function RootLayout() {
         <Stack.Screen name="workspace/inbox" options={{ title: 'Organization inbox' }} />
         <Stack.Screen name="workspace/thread" options={{ title: 'Conversation' }} />
         <Stack.Screen name="welcome" options={{ title: 'Welcome' }} />
+        <Stack.Screen name="auth-preview/[journey]" options={{ title: 'How sign-in will work' }} />
         <Stack.Screen name="onboarding" options={{ title: 'Set up your profile' }} />
         <Stack.Screen name="studio/index" options={{ title: 'Creator Studio' }} />
         <Stack.Screen name="studio/profile" options={{ title: 'Studio: Profile' }} />
