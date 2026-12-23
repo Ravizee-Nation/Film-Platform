@@ -22,6 +22,10 @@ export default function RootLayout() {
         <Stack.Screen name="applications/[id]" options={{ title: 'Application' }} />
         <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />
         <Stack.Screen name="notification-settings" options={{ title: 'Notification settings' }} />
+        <Stack.Screen name="settings/index" options={{ title: 'Settings' }} />
+        <Stack.Screen name="settings/account" options={{ title: 'Account and security' }} />
+        <Stack.Screen name="settings/privacy" options={{ title: 'Privacy' }} />
+        <Stack.Screen name="settings/help" options={{ title: 'Help and policies' }} />
         <Stack.Screen name="workspace/index" options={{ title: 'Organization workspaces' }} />
         <Stack.Screen name="workspace/[id]" options={{ title: 'Workspace' }} />
         <Stack.Screen name="workspace/applicants" options={{ title: 'Applicants' }} />

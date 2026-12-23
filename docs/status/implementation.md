@@ -295,6 +295,17 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Mobile `studio/projects`                                      | Prototype | Add, edit and remove with materials. Team and "looking for" are edited on the web; they are kept when a project is edited on the phone. In memory only                                |
 | Publishing a project page, attaching listings, file materials | Planned   | Need member accounts (D7) and private file storage. `publicProjectOf` is the rule the server must apply                                                                               |
 
+## Slice 21: Settings and policies (2026-12-23)
+
+| Component                                                                                                                 | Label     | Notes                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account and privacy rules (`packages/domain/src/my-account.ts`)                                                           | Complete  | Account overview contract, partly hidden address, privacy choices with cautious defaults, data rights, help topics and the list of policies to write                  |
+| `GET /v1/account/sample`                                                                                                  | Prototype | A fictional member's sign-in methods and devices. Reads nothing about the caller, changes nothing, 404 when demonstration content is off. Not an authentication route |
+| Web `/settings/*`, mobile `settings/*`                                                                                    | Prototype | Account is read-only. Privacy choices are recorded on the device and not enforced                                                                                     |
+| Clear everything on this device (web)                                                                                     | Complete  | Removes every draft and choice this website keeps in the browser. A test fails if a new stored draft is not on the list                                               |
+| Policies page                                                                                                             | Scaffold  | Six documents listed as not yet written. No legal text exists; all of it needs a lawyer before accounts open                                                          |
+| Changing email or password, second step, signing out devices, blocking, account download and deletion, contacting support | Planned   | Need member accounts (D7); deletion and export also need the storage design                                                                                           |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements
