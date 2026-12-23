@@ -225,6 +225,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/account/sample': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A fictional member’s account overview: how they sign in and where. Demonstration content only; not the caller’s account. */
+    get: operations['getSampleAccount'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/messages/sample': {
     parameters: {
       query?: never;
@@ -2863,6 +2880,34 @@ export interface components {
       }[];
       demo: boolean;
     };
+    AccountOverviewInput: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      emailHint: string;
+      emailVerified: boolean;
+      /** Format: date-time */
+      memberSince: string;
+      methods: {
+        /** @enum {string} */
+        kind: 'password' | 'apple' | 'google';
+        /** Format: date-time */
+        addedAt: string;
+      }[];
+      twoStep: boolean;
+      sessions: {
+        id: string;
+        device: string;
+        place: string;
+        /** Format: date-time */
+        signedInAt: string;
+        /** Format: date-time */
+        lastActiveAt: string;
+        current: boolean;
+      }[];
+      demo: boolean;
+    };
     MyApplicationsInput: {
       viewer: {
         name: string;
@@ -4844,6 +4889,34 @@ export interface components {
       }[];
       demo: boolean;
     };
+    AccountOverview: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      emailHint: string;
+      emailVerified: boolean;
+      /** Format: date-time */
+      memberSince: string;
+      methods: {
+        /** @enum {string} */
+        kind: 'password' | 'apple' | 'google';
+        /** Format: date-time */
+        addedAt: string;
+      }[];
+      twoStep: boolean;
+      sessions: {
+        id: string;
+        device: string;
+        place: string;
+        /** Format: date-time */
+        signedInAt: string;
+        /** Format: date-time */
+        lastActiveAt: string;
+        current: boolean;
+      }[];
+      demo: boolean;
+    };
     MyApplications: {
       viewer: {
         name: string;
@@ -5462,6 +5535,44 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['StudioSharing'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AccountOverview'];
         };
       };
       /** @description Default Response */

@@ -86,6 +86,23 @@ export async function fetchSampleApplication(
   }
 }
 
+export type AccountOverview = ApiSchemas['AccountOverview'];
+export type SampleAccountResult = { ok: true; account: AccountOverview } | NotLoaded;
+
+/** Loads the fictional member's account overview. Never throws. */
+export async function fetchSampleAccount(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<SampleAccountResult> {
+  try {
+    const { data, response } = await client.GET('/v1/account/sample', { signal });
+    if (data) return { ok: true, account: data };
+    return { ok: false, reason: response.status === 404 ? 'not_found' : 'unavailable' };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export type StudioSharing = ApiSchemas['StudioSharing'];
 export type SampleSharingResult = { ok: true; sharing: StudioSharing } | NotLoaded;
 

@@ -46,6 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </main>
         <footer className="site-footer">
           <Link href="/welcome">About this platform</Link>
+          <Link href="/policies">Policies</Link>
           <Link href="/status">System status</Link>
         </footer>
       </body>

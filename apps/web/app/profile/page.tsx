@@ -27,6 +27,11 @@ export default function ProfilePage() {
       </section>
       <section aria-labelledby="settings-heading" className="card">
         <h2 id="settings-heading">Settings</h2>
+        <div className="actions">
+          <Link className="button button--secondary" href="/settings">
+            All settings
+          </Link>
+        </div>
         <ul className="settings">
           <li>
             <span>Appearance</span>

@@ -25,6 +25,7 @@ import { feedRoutes } from './routes/feed';
 import { opportunityRoutes } from './routes/opportunities';
 import { messagingRoutes } from './routes/messaging';
 import { myApplicationsRoutes } from './routes/my-applications';
+import { accountRoutes } from './routes/account';
 import { studioRoutes } from './routes/studio';
 import { workspaceRoutes } from './routes/workspace';
 import { systemRoutes } from './routes/system';
@@ -120,6 +121,7 @@ export async function buildApp({ env, database, audit, register }: BuildAppOptio
   await app.register(discoverRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(opportunityRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(studioRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
+  await app.register(accountRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(messagingRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(myApplicationsRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(workspaceRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });

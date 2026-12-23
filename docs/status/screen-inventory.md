@@ -13,19 +13,19 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-23 (slice 20). Counts: Tested 29, Mocked 44, Scaffolded 3, Designed 28, Accepted 0. Total 104 (the blueprint's 102, plus the public project and organization pages added in slice 18).
+Last updated: 2026-12-23 (slice 21). Counts: Tested 29, Mocked 49, Scaffolded 3, Designed 23, Accepted 0. Total 104 (the blueprint's 102, plus the public project and organization pages added in slice 18).
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
 
 ## Public
 
-| ID     | Screen                                    | Who      | Surface  | Phase | Workstream | Status   | Notes                                                                                                                                     |
-| ------ | ----------------------------------------- | -------- | -------- | ----- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| PUB-01 | Welcome and landing                       | Visitor  | App, web | 1     | 1          | Tested   | Web `/welcome` and a mobile Welcome screen: what the platform is, who it is for, and the ways in that exist today. Placeholder brand (D3) |
-| PUB-02 | Public profile (shared link)              | Visitor  | Web, app | 4     | 1          | Tested   | Web `/people/[id]`: public items only, real 404 for unknown profiles; synthetic data                                                      |
-| PUB-03 | Public opportunity (shared link)          | Visitor  | Web, app | 7     | 1          | Tested   | Web `/opportunities/[id]`: readable without an account, real 404 for unknown listings, closed listings say so; synthetic data             |
-| PUB-04 | Agency, policies and community guidelines | Everyone | Web      | 1     | 1          | Designed |                                                                                                                                           |
+| ID     | Screen                                    | Who      | Surface  | Phase | Workstream | Status     | Notes                                                                                                                                                        |
+| ------ | ----------------------------------------- | -------- | -------- | ----- | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| PUB-01 | Welcome and landing                       | Visitor  | App, web | 1     | 1          | Tested     | Web `/welcome` and a mobile Welcome screen: what the platform is, who it is for, and the ways in that exist today. Placeholder brand (D3)                    |
+| PUB-02 | Public profile (shared link)              | Visitor  | Web, app | 4     | 1          | Tested     | Web `/people/[id]`: public items only, real 404 for unknown profiles; synthetic data                                                                         |
+| PUB-03 | Public opportunity (shared link)          | Visitor  | Web, app | 7     | 1          | Tested     | Web `/opportunities/[id]`: readable without an account, real 404 for unknown listings, closed listings say so; synthetic data                                |
+| PUB-04 | Agency, policies and community guidelines | Everyone | Web      | 1     | 1          | Scaffolded | Web `/policies`, linked from every page footer; mobile under Help. Lists the six documents to be written, each marked Not yet written. No legal text. Tested |
 
 ## Sign up and sign in
 
@@ -129,13 +129,13 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Settings
 
-| ID     | Screen                         | Who    | Surface  | Phase | Workstream | Status     | Notes                                            |
-| ------ | ------------------------------ | ------ | -------- | ----- | ---------- | ---------- | ------------------------------------------------ |
-| SET-01 | Settings                       | Member | App, web | 1     | 2          | Scaffolded | Appearance and version rows only, inside Profile |
-| SET-02 | Account, security and devices  | Member | App, web | 1     | 2          | Designed   |                                                  |
-| SET-03 | Privacy and blocking           | Member | App, web | 5     | 2          | Designed   |                                                  |
-| SET-04 | Your data and account deletion | Member | App, web | 1     | 2          | Designed   |                                                  |
-| SET-05 | Help and report a problem      | Member | App, web | 5     | 2          | Designed   |                                                  |
+| ID     | Screen                         | Who    | Surface  | Phase | Workstream | Status | Notes                                                                                                                                                                                                                                 |
+| ------ | ------------------------------ | ------ | -------- | ----- | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SET-01 | Settings                       | Member | App, web | 1     | 2          | Mocked | Web `/settings`, mobile `settings`: a hub linking each area. Tested                                                                                                                                                                   |
+| SET-02 | Account, security and devices  | Member | App, web | 1     | 2          | Mocked | Web `/settings/account`, mobile `settings/account`: a fictional member's sign-in methods and devices from `GET /v1/account/sample`, read-only, address partly hidden. No control changes anything; needs member accounts (D7). Tested |
+| SET-03 | Privacy and blocking           | Member | App, web | 5     | 2          | Mocked | Web `/settings/privacy`, mobile `settings/privacy`: who can find and message you, what the profile shows. Kept on the device and not enforced. Blocking not built. Tested                                                             |
+| SET-04 | Your data and account deletion | Member | App, web | 1     | 2          | Mocked | Web `/settings/data`: lists what the browser holds and really clears it. Account download and deletion described, not available. Mobile: described under Help. Tested                                                                 |
+| SET-05 | Help and report a problem      | Member | App, web | 5     | 2          | Mocked | Web `/settings/help`, mobile `settings/help`: common questions and safety. No contact form or problem report: no support team exists. Tested                                                                                          |
 
 ## Partner workspace
 

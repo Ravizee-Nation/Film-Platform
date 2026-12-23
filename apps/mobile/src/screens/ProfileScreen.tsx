@@ -85,6 +85,11 @@ export function ProfileScreen({
           detail="What it is and who it is for"
           onPress={() => router.push('/welcome')}
         />
+        <ListRow
+          label="All settings"
+          detail="Account, privacy, notifications and help"
+          onPress={() => router.push('/settings')}
+        />
         <ListRow label="Appearance" detail="Matches your device" />
         <ListRow label="App version" detail={appVersion()} />
         {developerTools ? (
