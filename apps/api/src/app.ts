@@ -17,7 +17,9 @@ import { registerAccessPolicy } from './access';
 import { recordAudit } from './admin/audit';
 import { resolvePreviewStaff } from './admin/preview';
 import { registerErrorHandling } from './errors';
+import { createAdminQueues } from './admin/state';
 import { adminRoutes } from './routes/admin';
+import { adminOperationsRoutes } from './routes/admin-operations';
 import { discoverRoutes } from './routes/discover';
 import { feedRoutes } from './routes/feed';
 import { opportunityRoutes } from './routes/opportunities';
@@ -119,7 +121,18 @@ export async function buildApp({ env, database, audit, register }: BuildAppOptio
   await app.register(studioRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(messagingRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
   await app.register(workspaceRoutes, { demoContent: env.DEMO_CONTENT ?? 'off' });
-  await app.register(adminRoutes, { audit, demoContent: env.DEMO_CONTENT ?? 'off' });
+  const demoContent = env.DEMO_CONTENT ?? 'off';
+  const queues = createAdminQueues(demoContent);
+  await app.register(adminRoutes, { audit, demoContent, queues });
+  await app.register(adminOperationsRoutes, {
+    audit,
+    demoContent,
+    queues,
+    apiVersion: API_VERSION,
+    environment: env.APP_ENV,
+    adminPreview: env.ADMIN_PREVIEW ?? 'off',
+    pingDatabase: () => database.ping(),
+  });
 
   if (register) await register(app);
 

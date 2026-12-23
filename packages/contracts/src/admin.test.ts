@@ -180,4 +180,52 @@ describe('adminApi', () => {
       '{"decision":"reject","reason":"Not the same work."}',
     ]);
   });
+
+  it('works the operational modules', async () => {
+    const seen: string[] = [];
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        seen.push(`${request.method} ${new URL(request.url).pathname}`);
+        return json({ id: 'x', items: [], groups: [], members: [], checks: [], demo: true });
+      },
+    });
+    const api = adminApi(client);
+    const reason = 'Checked against the record.';
+    const draft = {
+      title: 'A title',
+      body: 'A body that is long enough.',
+      audience: 'everyone',
+    } as const;
+    const results = await Promise.all([
+      api.profileReviews(),
+      api.decideProfileReview('pr-1', { decision: 'hide', reason }),
+      api.supportRequests(),
+      api.decideSupportRequest('sr-1', { decision: 'resolve', reason }),
+      api.announcements(),
+      api.draftAnnouncement(draft),
+      api.publishAnnouncement('an-1'),
+      api.withdrawAnnouncement('an-1', { reason }),
+      api.insights(),
+      api.systemStatus(),
+      api.staffDirectory(),
+      api.settings(),
+    ]);
+    expect(results.every((result) => result.ok)).toBe(true);
+    expect(seen.sort()).toEqual(
+      [
+        'GET /admin/v1/profile-reviews',
+        'POST /admin/v1/profile-reviews/pr-1/decision',
+        'GET /admin/v1/support-requests',
+        'POST /admin/v1/support-requests/sr-1/decision',
+        'GET /admin/v1/announcements',
+        'POST /admin/v1/announcements',
+        'POST /admin/v1/announcements/an-1/publication',
+        'POST /admin/v1/announcements/an-1/withdrawal',
+        'GET /admin/v1/insights',
+        'GET /admin/v1/system',
+        'GET /admin/v1/staff',
+        'GET /admin/v1/settings',
+      ].sort(),
+    );
+  });
 });

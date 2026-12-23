@@ -31,6 +31,8 @@ const ROUTES: {
   url: string;
   permission: StaffPermission;
   payload?: object;
+  /** The success status, when it is not 200. */
+  status?: number;
 }[] = [
   { method: 'GET', url: '/admin/v1/me', permission: 'overview.read' },
   { method: 'GET', url: '/admin/v1/overview', permission: 'overview.read' },
@@ -89,6 +91,47 @@ const ROUTES: {
     permission: 'ip.review',
     payload: { decision: 'remove', reason: REASON },
   },
+  { method: 'GET', url: '/admin/v1/profile-reviews', permission: 'profiles.review' },
+  {
+    method: 'POST',
+    url: '/admin/v1/profile-reviews/pr-victor-credits/decision',
+    permission: 'profiles.review',
+    payload: { decision: 'hide', reason: REASON },
+  },
+  { method: 'GET', url: '/admin/v1/support-requests', permission: 'support.handle' },
+  {
+    method: 'POST',
+    url: '/admin/v1/support-requests/sr-cannot-withdraw/decision',
+    permission: 'support.handle',
+    payload: { decision: 'resolve', reason: REASON },
+  },
+  { method: 'GET', url: '/admin/v1/announcements', permission: 'news.publish' },
+  {
+    method: 'POST',
+    url: '/admin/v1/announcements',
+    permission: 'news.publish',
+    payload: {
+      title: 'A new announcement',
+      body: 'Something every member should know about this week.',
+      audience: 'everyone',
+    },
+    status: 201,
+  },
+  {
+    method: 'POST',
+    url: '/admin/v1/announcements/an-portfolio-tips/publication',
+    permission: 'news.publish',
+  },
+  {
+    method: 'POST',
+    url: '/admin/v1/announcements/an-safety-guidance/withdrawal',
+    permission: 'news.publish',
+    payload: { reason: REASON },
+  },
+  { method: 'GET', url: '/admin/v1/insights', permission: 'insights.read' },
+  { method: 'GET', url: '/admin/v1/system', permission: 'system.read' },
+  { method: 'GET', url: '/admin/v1/staff', permission: 'staff.manage' },
+  { method: 'GET', url: '/admin/v1/settings', permission: 'settings.manage' },
   { method: 'GET', url: '/admin/v1/audit-log', permission: 'audit.read_own' },
 ];
 
@@ -103,7 +146,7 @@ describe('admin access: who can reach what', () => {
       );
     const covered = ROUTES.map(
       (route) =>
-        `${route.method} ${route.url.replace(/vc-ridgeway|lr-harbor-market-scene|rp-fee-casting|mem-amara|sf-salt-road-withdrawn|org-harbor-lane|rc-headshot-reuse/, '{id}')}`,
+        `${route.method} ${route.url.replace(/vc-ridgeway|lr-harbor-market-scene|rp-fee-casting|mem-amara|sf-salt-road-withdrawn|org-harbor-lane|rc-headshot-reuse|pr-victor-credits|sr-cannot-withdraw|an-portfolio-tips|an-safety-guidance/, '{id}')}`,
     );
     expect(declared.sort()).toEqual(covered.sort());
   });
@@ -125,7 +168,7 @@ describe('admin access: who can reach what', () => {
           payload: route.payload,
         });
         if (Array.isArray((headers as Record<string, unknown>)[PREVIEW_ROLE_HEADER])) {
-          expect([200, 401]).toContain(response.statusCode);
+          expect([route.status ?? 200, 401]).toContain(response.statusCode);
         } else {
           expect(response.statusCode, JSON.stringify(headers)).toBe(401);
           expect(errorResponseSchema.parse(response.json()).error.code).toBe('UNAUTHENTICATED');
@@ -141,7 +184,9 @@ describe('admin access: who can reach what', () => {
           payload: route.payload,
         });
         const allowed = staffCan(role, route.permission);
-        expect(response.statusCode, `${role} ${route.url}`).toBe(allowed ? 200 : 403);
+        expect(response.statusCode, `${role} ${route.url}`).toBe(
+          allowed ? (route.status ?? 200) : 403,
+        );
         if (!allowed)
           expect(errorResponseSchema.parse(response.json()).error.code).toBe('FORBIDDEN');
         await app.close();

@@ -3,7 +3,9 @@ import type {
   ContentReport,
   ListingReviewCase,
   MemberAccount,
+  Announcement,
   MemberAccountDetail,
+  StaffCase,
   PartnerOrganizationDetail,
   RightsComplaint,
   SubmissionFlag,
@@ -17,7 +19,10 @@ import { builtModules } from '../lib/modules';
 import { AdminNav } from './AdminNav';
 import { AuditTable, formatAuditTime } from './AuditTable';
 import { ListingReviewCard } from './ListingReviewCard';
+import { AnnouncementCard, AnnouncementComposer } from './Announcements';
+import { InsightGroups, RoleTable, SettingsGroups, StaffTable, SystemChecks } from './Governance';
 import { OverviewTable } from './OverviewTable';
+import { StaffCaseCard } from './StaffCaseCard';
 import { RightsComplaintCard } from './RightsComplaintCard';
 import { SeatRemovalCard } from './SeatRemovalCard';
 import { OrganizationsTable, SeatsTable } from './Seats';
@@ -39,7 +44,16 @@ describe('AdminNav', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Overview', 'InsightsPlanned', 'System healthPlanned']);
+    ).toEqual(['Overview', 'Insights', 'System health']);
+  });
+
+  it('marks a module that has no screen yet as planned', () => {
+    render(<AdminNav permissions={rolePermissions.analyst} built={['overview']} />);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Overview',
+      'InsightsPlanned',
+      'System healthPlanned',
+    ]);
   });
 
   it('only the owner sees Roles and access and Settings', () => {
@@ -828,6 +842,284 @@ describe('RightsComplaintCard', () => {
     );
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
+  });
+});
+
+const flagged: StaffCase = {
+  id: 'pr-1',
+  title: 'Victor Hale',
+  subtitle: 'Director of photography · Leeds',
+  facts: [{ label: 'Flagged for', value: 'Credits that could not be confirmed' }],
+  sections: [{ heading: 'Why it was flagged', text: 'No public record matches.' }],
+  openedAt: '2026-12-09T08:00:00.000Z',
+  status: 'open',
+  synthetic: true,
+};
+
+describe('StaffCaseCard', () => {
+  it('shows the facts and offers the profile queue its own decisions', async () => {
+    const decide = vi.fn(
+      async (_previous: DecisionState, formData: FormData): Promise<DecisionState> => {
+        expect(Object.fromEntries(formData)).toMatchObject({ caseId: 'pr-1', decision: 'hide' });
+        return { status: 'done', message: 'Victor Hale: hidden from discover.' };
+      },
+    );
+    render(
+      <StaffCaseCard queue="profiles" item={flagged} now={NOW} targetHours={48} decide={decide} />,
+    );
+    const card = screen.getByRole('article', { name: 'Victor Hale' });
+    expect(within(card).getByText('Flagged for').nextElementSibling).toHaveTextContent(
+      'Credits that could not be confirmed',
+    );
+    expect(card).toHaveTextContent('No public record matches.');
+    expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
+      'clear',
+      'request_changes',
+      'hide',
+    ]);
+    expect(screen.getByLabelText(/Reason \(required/)).toHaveAccessibleDescription(
+      /The member is told this reason/,
+    );
+    fireEvent.click(screen.getByRole('radio', { name: 'Hide from Discover' }));
+    fireEvent.change(screen.getByLabelText(/Reason \(required/), {
+      target: { value: 'Credits belong to another crew.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Record decision' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('hidden from discover');
+  });
+
+  it('the support queue has its own decisions, and a decided case offers no form', () => {
+    const { unmount } = render(
+      <StaffCaseCard queue="support" item={flagged} now={NOW} targetHours={24} decide={vi.fn()} />,
+    );
+    expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
+      'resolve',
+      'escalate',
+    ]);
+    unmount();
+    render(
+      <StaffCaseCard
+        queue="support"
+        item={{ ...flagged, status: 'escalated', decidedBy: 'Callum Reid' }}
+        now={NOW}
+        targetHours={24}
+        decide={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Passed to an administrator by Callum Reid')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
+  });
+});
+
+const notice: Announcement = {
+  id: 'an-1',
+  title: 'Never pay to audition',
+  body: 'No listing may ask you for money.',
+  audience: 'everyone',
+  status: 'draft',
+  author: 'Joss Abara',
+  createdAt: '2026-12-09T08:00:00.000Z',
+  synthetic: true,
+};
+
+describe('Announcements', () => {
+  it('the composer sends a title, a message and an audience', async () => {
+    const save = vi.fn(
+      async (_previous: DecisionState, formData: FormData): Promise<DecisionState> => {
+        expect(Object.fromEntries(formData)).toEqual({
+          title: 'Winter showcase dates',
+          body: 'The showcase runs in February.',
+          audience: 'partners',
+        });
+        return { status: 'done', message: '"Winter showcase dates" saved as a draft.' };
+      },
+    );
+    render(<AnnouncementComposer save={save} />);
+    fireEvent.change(screen.getByLabelText('Title'), {
+      target: { value: 'Winter showcase dates' },
+    });
+    fireEvent.change(screen.getByLabelText('Message'), {
+      target: { value: 'The showcase runs in February.' },
+    });
+    fireEvent.change(screen.getByLabelText('Who sees it'), { target: { value: 'partners' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save as draft' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('saved as a draft');
+    expect(screen.getByLabelText('Title')).toHaveAttribute('minlength', '5');
+    expect(screen.getByLabelText('Message')).toHaveAccessibleDescription(/20 to 2000 characters/);
+  });
+
+  it('a draft can only be published', async () => {
+    const publish = vi.fn(
+      async (_previous: DecisionState, formData: FormData): Promise<DecisionState> => {
+        expect(Object.fromEntries(formData)).toEqual({ caseId: 'an-1' });
+        return { status: 'done', message: 'Published.' };
+      },
+    );
+    render(<AnnouncementCard item={notice} publish={publish} withdraw={vi.fn()} />);
+    const card = screen.getByRole('article', { name: 'Never pay to audition' });
+    expect(card).toHaveTextContent('For everyone · written by Joss Abara');
+    expect(within(card).getByText('Draft')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Withdraw' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Published.');
+  });
+
+  it('a published announcement can only be withdrawn, with a reason', () => {
+    render(
+      <AnnouncementCard
+        item={{
+          ...notice,
+          status: 'published',
+          publishedAt: '2026-12-10T08:00:00.000Z',
+          publishedBy: 'Sana Iqbal',
+        }}
+        publish={vi.fn()}
+        withdraw={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('article')).toHaveTextContent('published 2026-12-10 by Sana Iqbal');
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Withdraw' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Reason for withdrawing/)).toBeRequired();
+  });
+
+  it('a withdrawn announcement offers nothing', () => {
+    render(
+      <AnnouncementCard
+        item={{ ...notice, status: 'withdrawn', withdrawnBy: 'Joss Abara' }}
+        publish={vi.fn()}
+        withdraw={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('article')).toHaveTextContent('withdrawn by Joss Abara');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('Governance screens', () => {
+  it('insights show totals and say "Fewer than 5" for a withheld count', () => {
+    render(
+      <InsightGroups
+        insights={{
+          period: 'Last 30 days',
+          generatedAt: '2026-12-10T08:00:00.000Z',
+          demo: true,
+          groups: [
+            {
+              heading: 'Members',
+              figures: [
+                { label: 'New members', value: 1412 },
+                { label: 'Accounts suspended', value: null },
+                { label: 'Rights complaints', value: 0 },
+              ],
+            },
+          ],
+        }}
+      />,
+    );
+    const rows = within(screen.getByRole('table', { name: 'Members' })).getAllByRole('row');
+    expect(rows[0]).toHaveTextContent('Last 30 days');
+    expect(rows[1]).toHaveTextContent('New members1,412');
+    expect(rows[2]).toHaveTextContent('Accounts suspendedFewer than 5');
+    expect(rows[3]).toHaveTextContent('Rights complaints0');
+  });
+
+  it('insights say so when there is nothing to count', () => {
+    render(
+      <InsightGroups
+        insights={{
+          period: 'Last 30 days',
+          generatedAt: '2026-12-10T08:00:00.000Z',
+          demo: false,
+          groups: [],
+        }}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'No figures yet' })).toBeInTheDocument();
+  });
+
+  it('system checks give each result in words', () => {
+    render(
+      <SystemChecks
+        status={{
+          environment: 'local',
+          apiVersion: '0.1.0',
+          checkedAt: '2026-12-10T08:00:00.000Z',
+          checks: [
+            { name: 'API', ok: true, note: 'Answering requests.' },
+            { name: 'Database', ok: false, note: 'Not reachable.' },
+          ],
+        }}
+      />,
+    );
+    const rows = screen.getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('APIOKAnswering requests.');
+    expect(rows[2]).toHaveTextContent('DatabaseNeeds attentionNot reachable.');
+    expect(screen.getByRole('table')).toHaveAccessibleName(/local environment · API version 0.1.0/);
+  });
+
+  it('the staff table names each role and flags missing two-factor sign-in', () => {
+    render(
+      <StaffTable
+        directory={{
+          demo: true,
+          members: [
+            {
+              id: 's1',
+              name: 'Mei Tanaka',
+              role: 'moderator',
+              twoFactor: true,
+              lastActiveAt: '2026-12-10T08:00:00.000Z',
+            },
+            {
+              id: 's2',
+              name: 'Omar Haddad',
+              role: 'verification_officer',
+              twoFactor: false,
+              lastActiveAt: '2026-12-07T08:00:00.000Z',
+            },
+          ],
+        }}
+      />,
+    );
+    const rows = screen.getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Mei TanakaModeratorOn');
+    expect(rows[2]).toHaveTextContent('Omar HaddadVerification officerNot set up');
+  });
+
+  it('the role table lists what each role can open from the real access rules', () => {
+    render(<RoleTable />);
+    const rows = within(
+      screen.getByRole('table', { name: 'What each role can open' }),
+    ).getAllByRole('row');
+    expect(rows).toHaveLength(8);
+    const analyst = rows.find((row) => row.textContent!.startsWith('Analyst'))!;
+    expect(analyst).toHaveTextContent('Overview, Insights, System health');
+    expect(analyst).not.toHaveTextContent('People');
+    const administrator = rows.find((row) => row.textContent!.startsWith('Administrator'))!;
+    expect(administrator).not.toHaveTextContent('Roles and access');
+    expect(rows[1]).toHaveTextContent('Roles and access, Settings');
+  });
+
+  it('settings say where each value is set', () => {
+    render(
+      <SettingsGroups
+        settings={{
+          groups: [
+            {
+              heading: 'Modes',
+              settings: [
+                { label: 'Demonstration content', value: 'On', source: 'environment' },
+                { label: 'Reports', value: '12 hours', source: 'code' },
+              ],
+            },
+          ],
+        }}
+      />,
+    );
+    const rows = within(screen.getByRole('table', { name: 'Modes' })).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Demonstration contentOnSet by the environment');
+    expect(rows[2]).toHaveTextContent('Reports12 hoursSet in code');
   });
 });
 

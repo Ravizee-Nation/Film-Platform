@@ -25,6 +25,17 @@ export type SeatRemoval = ApiSchemas['SeatRemoval'];
 export type RightsComplaintList = ApiSchemas['RightsComplaintList'];
 export type RightsComplaint = ApiSchemas['RightsComplaint'];
 export type RightsDecision = ApiSchemas['RightsDecision'];
+export type StaffCaseList = ApiSchemas['StaffCaseList'];
+export type StaffCase = ApiSchemas['StaffCase'];
+export type ProfileReviewDecision = ApiSchemas['ProfileReviewDecision'];
+export type SupportDecision = ApiSchemas['SupportDecision'];
+export type AnnouncementList = ApiSchemas['AnnouncementList'];
+export type Announcement = ApiSchemas['Announcement'];
+export type AnnouncementDraft = ApiSchemas['AnnouncementDraft'];
+export type AdminInsights = ApiSchemas['AdminInsights'];
+export type AdminSystemStatus = ApiSchemas['AdminSystemStatus'];
+export type StaffDirectory = ApiSchemas['StaffDirectory'];
+export type PlatformSettings = ApiSchemas['PlatformSettings'];
 export type AuditPage = ApiSchemas['AuditResponse'];
 export type AuditEntry = ApiSchemas['AuditEntry'];
 
@@ -133,6 +144,31 @@ export function adminApi(client: ApiClient) {
           body,
         }),
       ),
+    profileReviews: () => call<StaffCaseList>(() => client.GET('/admin/v1/profile-reviews')),
+    decideProfileReview: (id: string, body: ProfileReviewDecision) =>
+      call<StaffCase>(() =>
+        client.POST('/admin/v1/profile-reviews/{id}/decision', { params: { path: { id } }, body }),
+      ),
+    supportRequests: () => call<StaffCaseList>(() => client.GET('/admin/v1/support-requests')),
+    decideSupportRequest: (id: string, body: SupportDecision) =>
+      call<StaffCase>(() =>
+        client.POST('/admin/v1/support-requests/{id}/decision', { params: { path: { id } }, body }),
+      ),
+    announcements: () => call<AnnouncementList>(() => client.GET('/admin/v1/announcements')),
+    draftAnnouncement: (body: AnnouncementDraft) =>
+      call<Announcement>(() => client.POST('/admin/v1/announcements', { body })),
+    publishAnnouncement: (id: string) =>
+      call<Announcement>(() =>
+        client.POST('/admin/v1/announcements/{id}/publication', { params: { path: { id } } }),
+      ),
+    withdrawAnnouncement: (id: string, body: { reason: string }) =>
+      call<Announcement>(() =>
+        client.POST('/admin/v1/announcements/{id}/withdrawal', { params: { path: { id } }, body }),
+      ),
+    insights: () => call<AdminInsights>(() => client.GET('/admin/v1/insights')),
+    systemStatus: () => call<AdminSystemStatus>(() => client.GET('/admin/v1/system')),
+    staffDirectory: () => call<StaffDirectory>(() => client.GET('/admin/v1/staff')),
+    settings: () => call<PlatformSettings>(() => client.GET('/admin/v1/settings')),
     auditLog: (query: { cursor?: string; limit?: number } = {}) =>
       call<AuditPage>(() => client.GET('/admin/v1/audit-log', { params: { query } })),
   };

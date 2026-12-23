@@ -3,6 +3,10 @@
 import {
   accountActionSchema,
   accountStatusLabel,
+  announcementDraftSchema,
+  profileReviewDecisionSchema,
+  staffCaseStatusLabel,
+  supportDecisionSchema,
   listingDecisionSchema,
   listingDecisions,
   reasonSchema,
@@ -219,4 +223,103 @@ export async function decideRightsComplaint(
     status: 'done',
     message: `${result.data.subject.label}: ${rightsComplaintStatusLabels[result.data.status].toLowerCase()}. The decision is in the audit log.`,
   };
+}
+
+async function decideStaffCase(
+  formData: FormData,
+  queue: 'profiles' | 'support',
+): Promise<DecisionState> {
+  const api = await staffApi();
+  const result =
+    queue === 'profiles'
+      ? await (async () => {
+          const input = parseDecision(formData, profileReviewDecisionSchema, 'Choose a decision.');
+          return input.ok ? api.decideProfileReview(input.id, input.body) : input.state;
+        })()
+      : await (async () => {
+          const input = parseDecision(formData, supportDecisionSchema, 'Choose a decision.');
+          return input.ok ? api.decideSupportRequest(input.id, input.body) : input.state;
+        })();
+  if ('status' in result) return result;
+  if (!result.ok) return refusal(result);
+  refresh(queue === 'profiles' ? '/profiles' : '/support');
+  return {
+    status: 'done',
+    message: `${result.data.title}: ${staffCaseStatusLabel(result.data.status).toLowerCase()}. The decision is in the audit log.`,
+  };
+}
+
+/** Records a decision on a flagged profile. */
+export async function decideProfileReview(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  return decideStaffCase(formData, 'profiles');
+}
+
+/** Records the outcome of a support request. */
+export async function decideSupportRequest(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  return decideStaffCase(formData, 'support');
+}
+
+/** Saves a new announcement as a draft. Nothing is published. */
+export async function draftAnnouncement(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  const parsed = announcementDraftSchema.safeParse({
+    title: formData.get('title'),
+    body: formData.get('body'),
+    audience: formData.get('audience'),
+  });
+  if (!parsed.success) {
+    return {
+      status: 'error',
+      message: 'Give a title of at least 5 characters, a message of at least 20, and an audience.',
+    };
+  }
+  const result = await (await staffApi()).draftAnnouncement(parsed.data);
+  if (!result.ok) return refusal(result);
+  refresh('/announcements');
+  return {
+    status: 'done',
+    message: `"${result.data.title}" saved as a draft. It is not published.`,
+  };
+}
+
+/** Publishes a draft announcement. */
+export async function publishAnnouncement(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  const result = await (await staffApi()).publishAnnouncement(String(formData.get('caseId') ?? ''));
+  if (!result.ok) {
+    return result.reason === 'conflict'
+      ? { status: 'error', message: 'This announcement is no longer a draft. Reload to see it.' }
+      : refusal(result);
+  }
+  refresh('/announcements');
+  return { status: 'done', message: `"${result.data.title}" published. It is in the audit log.` };
+}
+
+/** Withdraws a published announcement, with a reason. */
+export async function withdrawAnnouncement(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  const reason = reasonSchema.safeParse(formData.get('reason'));
+  if (!reason.success) return { status: 'error', message: failures.invalid! };
+  const result = await (
+    await staffApi()
+  ).withdrawAnnouncement(String(formData.get('caseId') ?? ''), { reason: reason.data });
+  if (!result.ok) {
+    return result.reason === 'conflict'
+      ? { status: 'error', message: 'This announcement is not published. Reload to see it.' }
+      : refusal(result);
+  }
+  refresh('/announcements');
+  return { status: 'done', message: `"${result.data.title}" withdrawn. It is in the audit log.` };
 }

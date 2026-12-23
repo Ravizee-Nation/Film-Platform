@@ -104,6 +104,7 @@ p {
 
 select,
 input[type='search'],
+input[type='text'],
 textarea {
   font: inherit;
   padding: var(--space-sm);
@@ -114,7 +115,8 @@ textarea {
 }
 
 select,
-input[type='search'] {
+input[type='search'],
+input[type='text'] {
   min-height: 40px;
 }
 
@@ -500,4 +502,21 @@ legend {
   .checks li {
     grid-template-columns: 1fr;
   }
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.inline-form {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.announcement__body {
+  white-space: pre-line;
 }

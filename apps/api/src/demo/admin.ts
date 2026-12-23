@@ -5,11 +5,13 @@ import {
   RIGHTS_COMPLAINT_TARGET_HOURS,
   SUBMISSION_FLAG_TARGET_HOURS,
   opportunityKindLabel,
+  staffQueues,
   type AdminOverview,
   type ContentReport,
   type ListingReviewCase,
   type OpportunityKind,
   type RightsComplaint,
+  type StaffCase,
   type StaffPermission,
   type SubmissionFlag,
   type VerificationCase,
@@ -303,25 +305,6 @@ export function createDemoReports(now: Date): ContentReport[] {
 
 type Queue = AdminOverview['queues'][number] & { permission: StaffPermission };
 
-const DEMO_QUEUES: readonly Queue[] = [
-  {
-    module: 'support',
-    label: 'Support requests',
-    waiting: 11,
-    oldestHours: 9,
-    targetHours: 24,
-    permission: 'support.handle',
-  },
-  {
-    module: 'profiles',
-    label: 'Profiles flagged for review',
-    waiting: 4,
-    oldestHours: 14,
-    targetHours: 48,
-    permission: 'profiles.review',
-  },
-];
-
 function liveQueue(
   queue: Pick<Queue, 'module' | 'label' | 'targetHours' | 'permission'>,
   waitingSince: readonly string[],
@@ -336,7 +319,7 @@ function liveQueue(
 
 /**
  * Queue counts the role is allowed to see. Verification, listings, reports and submissions reflect
- * the live demo queues; the rest are fixed numbers until those modules are built.
+ * the live demo queues; every queue is counted live.
  */
 export function demoQueues(
   permissions: readonly string[],
@@ -346,6 +329,8 @@ export function demoQueues(
     reports: readonly ContentReport[];
     flags: readonly SubmissionFlag[];
     complaints: readonly RightsComplaint[];
+    profiles: readonly StaffCase[];
+    support: readonly StaffCase[];
   },
   now: Date,
 ): AdminOverview['queues'] {
@@ -400,7 +385,26 @@ export function demoQueues(
       live.complaints.filter((item) => item.status === 'open').map((item) => item.receivedAt),
       now,
     ),
-    ...DEMO_QUEUES,
+    liveQueue(
+      {
+        module: 'support',
+        label: 'Support requests',
+        targetHours: staffQueues.support.targetHours,
+        permission: staffQueues.support.permission,
+      },
+      live.support.filter((item) => item.status === 'open').map((item) => item.openedAt),
+      now,
+    ),
+    liveQueue(
+      {
+        module: 'profiles',
+        label: 'Profiles flagged for review',
+        targetHours: staffQueues.profiles.targetHours,
+        permission: staffQueues.profiles.permission,
+      },
+      live.profiles.filter((item) => item.status === 'open').map((item) => item.openedAt),
+      now,
+    ),
   ]
     .filter((queue) => permissions.includes(queue.permission))
     .map(({ permission: _permission, ...queue }) => queue);

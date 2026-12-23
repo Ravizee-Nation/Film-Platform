@@ -27,11 +27,18 @@ export const moduleSummaries: Record<AdminModule['key'], string> = {
 export const builtModules: readonly AdminModule['key'][] = [
   'overview',
   'people',
+  'profiles',
   'verification',
   'seats',
   'listings',
   'submissions',
   'reports',
   'ip',
+  'news',
+  'support',
   'security',
+  'insights',
+  'system',
+  'staff',
+  'settings',
 ];
