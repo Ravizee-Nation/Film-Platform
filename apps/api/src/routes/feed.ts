@@ -1,12 +1,15 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import {
+  FEED_COMMENTS_SHOWN,
   buildError,
+  feedItemDetailSchema,
   feedFilters,
   feedQuerySchema,
   feedResponseSchema,
   type FeedItem,
 } from '@film/domain';
-import { demoFeed } from '../demo/feed';
+import { z } from 'zod';
+import { demoComments, demoFeed } from '../demo/feed';
 import { withErrorResponses } from '../schemas';
 
 export interface FeedRouteOptions {
@@ -58,6 +61,35 @@ export const feedRoutes: FastifyPluginAsyncZod<FeedRouteOptions> = async (app, o
       const page = ordered.slice(offset, offset + limit);
       const next = offset + limit < ordered.length ? encodeCursor(offset + limit) : undefined;
       return { items: page, demo: true, ...(next ? { nextCursor: next } : {}) };
+    },
+  );
+
+  app.get(
+    '/v1/feed/:id',
+    {
+      config: { access: 'public' },
+      schema: {
+        operationId: 'getFeedItem',
+        tags: ['feed'],
+        summary:
+          'One feed item with its latest comments, oldest first. Synthetic while DEMO_CONTENT is on.',
+        params: z.object({ id: z.string().min(1).max(64) }),
+        response: withErrorResponses({ 200: feedItemDetailSchema }),
+      },
+    },
+    async (request, reply) => {
+      const item =
+        options.demoContent === 'on'
+          ? demoFeed(now()).find((candidate) => candidate.id === request.params.id)
+          : undefined;
+      if (!item) {
+        return reply
+          .code(404)
+          .send(
+            buildError('NOT_FOUND', 'This post does not exist or has been removed.', request.id),
+          );
+      }
+      return { item, comments: demoComments(item, FEED_COMMENTS_SHOWN), demo: true };
     },
   );
 };

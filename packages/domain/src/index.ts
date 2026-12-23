@@ -24,3 +24,4 @@ export * from './rights';
 export * from './staff-queues';
 export * from './announcements';
 export * from './admin-insight';
+export * from './feed-thread';

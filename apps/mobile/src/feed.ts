@@ -1,10 +1,12 @@
 import {
   createApiClient,
+  fetchFeedItem,
   fetchFeedPage,
+  type FeedItemResult,
   type FeedPageResult,
   type FeedQuery,
 } from '@film/contracts';
-import type { FeedFilterKey } from '@film/domain';
+import { emptyPostDraft, type FeedFilterKey, type PostDraft } from '@film/domain';
 import { apiBaseUrl } from './api';
 
 export type FeedLoader = (query: {
@@ -21,3 +23,22 @@ export const loadFeedPage: FeedLoader = ({ filter, cursor }) =>
     cursor,
     limit: FEED_PAGE_SIZE,
   });
+
+export type FeedItemLoader = (id: string) => Promise<FeedItemResult>;
+
+/** Loads one feed item with its latest comments. Never throws. */
+export const loadFeedItem: FeedItemLoader = (id) =>
+  fetchFeedItem(createApiClient(apiBaseUrl()), id);
+
+/** Where an unfinished post is kept: in memory, so it lasts while the app is open. */
+export interface PostDraftStore {
+  read(): PostDraft;
+  write(draft: PostDraft): void;
+}
+let kept: PostDraft = emptyPostDraft();
+export const memoryPostDraft: PostDraftStore = {
+  read: () => kept,
+  write: (draft) => {
+    kept = draft;
+  },
+};

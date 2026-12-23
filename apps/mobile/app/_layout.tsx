@@ -12,6 +12,8 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
         <Stack.Screen name="people/[id]" options={{ title: 'Profile' }} />
+        <Stack.Screen name="post/[id]" options={{ title: 'Post' }} />
+        <Stack.Screen name="post/new" options={{ title: 'Write a post' }} />
         <Stack.Screen name="opportunity/[id]/index" options={{ title: 'Opportunity' }} />
         <Stack.Screen name="opportunity/[id]/apply" options={{ title: 'Draft' }} />
         <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />

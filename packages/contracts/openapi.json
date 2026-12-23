@@ -4777,6 +4777,66 @@
         },
         "required": ["groups"]
       },
+      "FeedItemDetailInput": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/FeedItemInput"
+          },
+          "comments": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "headline": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": ["member", "organization", "agency"]
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["id", "name", "headline", "type", "verified"]
+                },
+                "body": {
+                  "type": "string"
+                },
+                "postedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "synthetic": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["id", "author", "body", "postedAt", "synthetic"]
+            }
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["item", "comments", "demo"]
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -9712,6 +9772,69 @@
         },
         "required": ["groups"],
         "additionalProperties": false
+      },
+      "FeedItemDetail": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/FeedItem"
+          },
+          "comments": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "headline": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": ["member", "organization", "agency"]
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["id", "name", "headline", "type", "verified"],
+                  "additionalProperties": false
+                },
+                "body": {
+                  "type": "string"
+                },
+                "postedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "synthetic": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["id", "author", "body", "postedAt", "synthetic"],
+              "additionalProperties": false
+            }
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["item", "comments", "demo"],
+        "additionalProperties": false
       }
     }
   },
@@ -9896,6 +10019,57 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FeedResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/feed/{id}": {
+      "get": {
+        "operationId": "getFeedItem",
+        "summary": "One feed item with its latest comments, oldest first. Synthetic while DEMO_CONTENT is on.",
+        "tags": ["feed"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedItemDetail"
                 }
               }
             }

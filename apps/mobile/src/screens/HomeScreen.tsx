@@ -76,6 +76,7 @@ export function HomeScreen({ load = loadFeedPage }: { load?: FeedLoader }) {
           </Text>
         </View>
       ) : null}
+      <Button variant="secondary" label="Write a post" onPress={() => router.push('/post/new')} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -162,7 +163,12 @@ export function HomeScreen({ load = loadFeedPage }: { load?: FeedLoader }) {
       data={state.status === 'ready' ? state.items : []}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
-        <FeedCard item={item} now={now} onOpenLink={(link) => router.push(linkRoute(link))} />
+        <FeedCard
+          item={item}
+          now={now}
+          onOpenLink={(link) => router.push(linkRoute(link))}
+          onOpen={() => router.push({ pathname: '/post/[id]', params: { id: item.id } })}
+        />
       )}
       ItemSeparatorComponent={Separator}
       ListHeaderComponent={header}

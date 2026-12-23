@@ -247,6 +247,16 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Admin web: seven module screens                                                        | Prototype | Browser-tested with accessibility scans in light and dark mode and at tablet width. Every module now has a working screen                                                              |
 | Changing staff roles; editing settings; measured insights; error rates and jobs        | Planned   | Role changes need staff sign-in with two-factor and a second approver. Insights need real activity and a privacy review. Settings stay code-reviewed until there is a reason otherwise |
 
+## Slice 16: Posts, comments and the composer (2026-12-23)
+
+| Component                                                     | Label     | Notes                                                                                                                                      |
+| ------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Feed thread rules (`packages/domain/src/feed-thread.ts`)      | Complete  | Comment shape, article versus post, the three kinds a member can write, post limits, and the no-contact-details rule for public posts      |
+| `GET /v1/feed/{id}`                                           | Prototype | Public. One item with its latest 4 comments, oldest first. Invented comments. There is no route that posts, comments or reacts             |
+| Web `/posts/{id}`, mobile `post/[id]`                         | Prototype | Loading, not found, failed with retry. Comment authors link to their profiles on the web. Feed cards link to this page from their comments |
+| Web `/posts/new`, mobile `post/new`                           | Prototype | A draft on the device, checked against the rules. On the web it survives a reload; in the app it lasts while the app is open               |
+| Posting, commenting, applause, saving, reporting, attachments | Planned   | Need member accounts (D7), media storage, rate limits, and the moderation queue connected to real content                                  |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

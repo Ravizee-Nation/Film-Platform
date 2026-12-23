@@ -94,6 +94,7 @@ describe('system routes', () => {
       '/ready',
       '/v1/discover',
       '/v1/feed',
+      '/v1/feed/{id}',
       '/v1/messages/sample',
       '/v1/messages/sample/{id}',
       '/v1/meta',

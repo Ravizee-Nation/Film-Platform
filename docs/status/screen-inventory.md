@@ -13,7 +13,7 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-23 (slice 15). Counts: Tested 25, Mocked 36, Scaffolded 3, Designed 38, Accepted 0. Total 102.
+Last updated: 2026-12-23 (slice 16). Counts: Tested 27, Mocked 37, Scaffolded 3, Designed 35, Accepted 0. Total 102.
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
@@ -56,12 +56,12 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Home
 
-| ID      | Screen              | Who                           | Surface  | Phase | Workstream | Status   | Notes                                                                                                          |
-| ------- | ------------------- | ----------------------------- | -------- | ----- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------- |
-| HOME-01 | Home feed           | Member                        | App, web | 5     | 2          | Tested   | Functional on web and mobile against `GET /v1/feed`; synthetic data only; read-only (no posting or engagement) |
-| HOME-02 | Agency news article | Member, visitor (public news) | App, web | 5*    | 2          | Designed |                                                                                                                |
-| HOME-03 | Post and comments   | Member                        | App, web | 5     | 2          | Designed |                                                                                                                |
-| HOME-04 | Create a post       | Member                        | App, web | 5     | 2          | Designed |                                                                                                                |
+| ID      | Screen              | Who                           | Surface  | Phase | Workstream | Status | Notes                                                                                                                                                                               |
+| ------- | ------------------- | ----------------------------- | -------- | ----- | ---------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HOME-01 | Home feed           | Member                        | App, web | 5     | 2          | Tested | Functional on web and mobile against `GET /v1/feed`; synthetic data only; read-only (no posting or engagement)                                                                      |
+| HOME-02 | Agency news article | Member, visitor (public news) | App, web | 5*    | 2          | Tested | Web `/posts/{id}` and mobile `post/[id]` against `GET /v1/feed/{id}`: the article with its latest comments. Read-only; synthetic                                                    |
+| HOME-03 | Post and comments   | Member                        | App, web | 5     | 2          | Tested | The same page for posts: latest 4 comments, oldest first, with the full count. No comment box, applause or report control until member accounts exist; synthetic comments           |
+| HOME-04 | Create a post       | Member                        | App, web | 5     | 2          | Mocked | Web `/posts/new` and mobile `post/new`: choose a kind, write, describe a picture, check against the posting rules. A draft on the device; nothing is posted and nothing is uploaded |
 
 ## Discover
 

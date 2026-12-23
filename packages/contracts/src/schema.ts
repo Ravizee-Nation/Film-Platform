@@ -72,6 +72,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/feed/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One feed item with its latest comments, oldest first. Synthetic while DEMO_CONTENT is on. */
+    get: operations['getFeedItem'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/discover': {
     parameters: {
       query?: never;
@@ -2604,6 +2621,25 @@ export interface components {
         }[];
       }[];
     };
+    FeedItemDetailInput: {
+      item: components['schemas']['FeedItemInput'];
+      comments: {
+        id: string;
+        author: {
+          id: string;
+          name: string;
+          headline: string;
+          /** @enum {string} */
+          type: 'member' | 'organization' | 'agency';
+          verified: boolean;
+        };
+        body: string;
+        /** Format: date-time */
+        postedAt: string;
+        synthetic: boolean;
+      }[];
+      demo: boolean;
+    };
     HealthResponse: {
       /** @constant */
       status: 'ok';
@@ -4332,6 +4368,25 @@ export interface components {
         }[];
       }[];
     };
+    FeedItemDetail: {
+      item: components['schemas']['FeedItem'];
+      comments: {
+        id: string;
+        author: {
+          id: string;
+          name: string;
+          headline: string;
+          /** @enum {string} */
+          type: 'member' | 'organization' | 'agency';
+          verified: boolean;
+        };
+        body: string;
+        /** Format: date-time */
+        postedAt: string;
+        synthetic: boolean;
+      }[];
+      demo: boolean;
+    };
   };
   responses: never;
   parameters: never;
@@ -4485,6 +4540,46 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['FeedResponse'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getFeedItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FeedItemDetail'];
         };
       };
       /** @description Default Response */
