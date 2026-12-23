@@ -225,6 +225,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/applications/sample': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A fictional member’s applications, most recently updated first. Demonstration content only. */
+    get: operations['getSampleApplications'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/applications/sample/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One fictional application: the receipt, what was sent and its timeline. Demonstration content only. */
+    get: operations['getSampleApplication'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/workspace/sample': {
     parameters: {
       query?: never;
@@ -2640,6 +2674,102 @@ export interface components {
       }[];
       demo: boolean;
     };
+    MyApplicationsInput: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      items: {
+        id: string;
+        reference: string;
+        listing: {
+          id: string;
+          title: string;
+          /** @enum {string} */
+          kind:
+            | 'casting_call'
+            | 'audition'
+            | 'gig'
+            | 'crew_job'
+            | 'collaboration'
+            | 'studio_request'
+            | 'competition'
+            | 'programme'
+            | 'event';
+          organizationName: string;
+          organizationVerified: boolean;
+        };
+        /** @enum {string} */
+        status: 'sent' | 'in_review' | 'shortlisted' | 'not_selected' | 'withdrawn';
+        /** Format: date-time */
+        sentAt: string;
+        /** Format: date-time */
+        updatedAt: string;
+        synthetic: boolean;
+      }[];
+      demo: boolean;
+    };
+    MyApplicationDetailInput: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      application: {
+        id: string;
+        reference: string;
+        listing: {
+          id: string;
+          title: string;
+          /** @enum {string} */
+          kind:
+            | 'casting_call'
+            | 'audition'
+            | 'gig'
+            | 'crew_job'
+            | 'collaboration'
+            | 'studio_request'
+            | 'competition'
+            | 'programme'
+            | 'event';
+          organizationName: string;
+          organizationVerified: boolean;
+        };
+        /** @enum {string} */
+        status: 'sent' | 'in_review' | 'shortlisted' | 'not_selected' | 'withdrawn';
+        /** Format: date-time */
+        sentAt: string;
+        /** Format: date-time */
+        updatedAt: string;
+        synthetic: boolean;
+      };
+      materials: {
+        label: string;
+        /** @enum {string} */
+        kind:
+          | 'headshot'
+          | 'showreel'
+          | 'self_tape'
+          | 'audio'
+          | 'resume'
+          | 'script'
+          | 'pitch_deck'
+          | 'portfolio';
+        originalWork: boolean;
+      }[];
+      answers: {
+        question: string;
+        answer: string;
+      }[];
+      note: string;
+      rightsNotice: string;
+      timeline: {
+        /** Format: date-time */
+        at: string;
+        title: string;
+        detail: string;
+      }[];
+      demo: boolean;
+    };
     HealthResponse: {
       /** @constant */
       status: 'ok';
@@ -4387,6 +4517,102 @@ export interface components {
       }[];
       demo: boolean;
     };
+    MyApplications: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      items: {
+        id: string;
+        reference: string;
+        listing: {
+          id: string;
+          title: string;
+          /** @enum {string} */
+          kind:
+            | 'casting_call'
+            | 'audition'
+            | 'gig'
+            | 'crew_job'
+            | 'collaboration'
+            | 'studio_request'
+            | 'competition'
+            | 'programme'
+            | 'event';
+          organizationName: string;
+          organizationVerified: boolean;
+        };
+        /** @enum {string} */
+        status: 'sent' | 'in_review' | 'shortlisted' | 'not_selected' | 'withdrawn';
+        /** Format: date-time */
+        sentAt: string;
+        /** Format: date-time */
+        updatedAt: string;
+        synthetic: boolean;
+      }[];
+      demo: boolean;
+    };
+    MyApplicationDetail: {
+      viewer: {
+        name: string;
+        profileId: string;
+      };
+      application: {
+        id: string;
+        reference: string;
+        listing: {
+          id: string;
+          title: string;
+          /** @enum {string} */
+          kind:
+            | 'casting_call'
+            | 'audition'
+            | 'gig'
+            | 'crew_job'
+            | 'collaboration'
+            | 'studio_request'
+            | 'competition'
+            | 'programme'
+            | 'event';
+          organizationName: string;
+          organizationVerified: boolean;
+        };
+        /** @enum {string} */
+        status: 'sent' | 'in_review' | 'shortlisted' | 'not_selected' | 'withdrawn';
+        /** Format: date-time */
+        sentAt: string;
+        /** Format: date-time */
+        updatedAt: string;
+        synthetic: boolean;
+      };
+      materials: {
+        label: string;
+        /** @enum {string} */
+        kind:
+          | 'headshot'
+          | 'showreel'
+          | 'self_tape'
+          | 'audio'
+          | 'resume'
+          | 'script'
+          | 'pitch_deck'
+          | 'portfolio';
+        originalWork: boolean;
+      }[];
+      answers: {
+        question: string;
+        answer: string;
+      }[];
+      note: string;
+      rightsNotice: string;
+      timeline: {
+        /** Format: date-time */
+        at: string;
+        title: string;
+        detail: string;
+      }[];
+      demo: boolean;
+    };
   };
   responses: never;
   parameters: never;
@@ -4907,6 +5133,84 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['NotificationsResponse'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleApplications: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MyApplications'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getSampleApplication: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MyApplicationDetail'];
         };
       };
       /** @description Default Response */

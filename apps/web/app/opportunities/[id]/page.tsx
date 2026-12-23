@@ -8,6 +8,7 @@ import {
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { SaveListingButton } from '../../../components/applications/Saved';
 import { payLine, statusLabels } from '../../../components/OpportunityCard';
 import { StateMessage } from '../../../components/StateViews';
 import { loadOpportunity } from '../../../lib/opportunity';
@@ -135,6 +136,8 @@ export default async function OpportunityPage({ params }: Props) {
         <p>{listing.rightsNotice}</p>
         <p className="muted small">{listing.reviewedBy}</p>
       </section>
+
+      <SaveListingButton id={listing.id} title={listing.title} />
 
       {closed ? (
         <StateMessage

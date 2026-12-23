@@ -13,7 +13,7 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-23 (slice 16). Counts: Tested 27, Mocked 37, Scaffolded 3, Designed 35, Accepted 0. Total 102.
+Last updated: 2026-12-23 (slice 17). Counts: Tested 27, Mocked 41, Scaffolded 3, Designed 31, Accepted 0. Total 102.
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
@@ -74,16 +74,16 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Opportunities
 
-| ID     | Screen                          | Who    | Surface  | Phase | Workstream | Status   | Notes                                                                                                                                                                                   |
-| ------ | ------------------------------- | ------ | -------- | ----- | ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OPP-01 | Opportunities                   | Member | App, web | 7     | 3          | Tested   | Functional on web and mobile against `GET /v1/opportunities`: type, discipline, location and paid filters, search, paging; synthetic data                                               |
-| OPP-02 | Opportunity detail              | Member | App, web | 7     | 3          | Tested   | Functional on web and mobile against `GET /v1/opportunities/:id`: requirements, eligibility, materials, rights notice, closed and not-found states                                      |
-| OPP-03 | Apply and submit                | Member | App, web | 7     | 3          | Mocked   | Draft only, held on the device (browser storage on web, memory on mobile). Validation, error and complete states tested. Nothing is sent: sending needs accounts (D7) and media storage |
-| OPP-04 | Submission confirmed            | Member | App, web | 7     | 3          | Designed |                                                                                                                                                                                         |
-| OPP-05 | Saved opportunities             | Member | App, web | 7     | 3          | Designed |                                                                                                                                                                                         |
-| OPP-06 | My applications tracker         | Member | App, web | 7     | 3          | Designed |                                                                                                                                                                                         |
-| OPP-07 | Application detail and timeline | Member | App, web | 7     | 3          | Designed |                                                                                                                                                                                         |
-| OPP-08 | Events and RSVP                 | Member | App, web | 7     | 3          | Mocked   | Events are listed and readable from the API; the request for a place is a local draft only. No calendar or attendee list yet                                                            |
+| ID     | Screen                          | Who    | Surface  | Phase | Workstream | Status | Notes                                                                                                                                                                                   |
+| ------ | ------------------------------- | ------ | -------- | ----- | ---------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OPP-01 | Opportunities                   | Member | App, web | 7     | 3          | Tested | Functional on web and mobile against `GET /v1/opportunities`: type, discipline, location and paid filters, search, paging; synthetic data                                               |
+| OPP-02 | Opportunity detail              | Member | App, web | 7     | 3          | Tested | Functional on web and mobile against `GET /v1/opportunities/:id`: requirements, eligibility, materials, rights notice, closed and not-found states                                      |
+| OPP-03 | Apply and submit                | Member | App, web | 7     | 3          | Mocked | Draft only, held on the device (browser storage on web, memory on mobile). Validation, error and complete states tested. Nothing is sent: sending needs accounts (D7) and media storage |
+| OPP-04 | Submission confirmed            | Member | App, web | 7     | 3          | Mocked | The receipt (number, date, recipient, what was sent, the terms) is shown on each sample application. It is not reached by sending, because nothing can be sent                          |
+| OPP-05 | Saved opportunities             | Member | App, web | 7     | 3          | Mocked | Web only: a Save toggle on each listing and `/opportunities/saved`, kept on the device and reloaded fresh; says when a saved listing is gone. No mobile screen yet                      |
+| OPP-06 | My applications tracker         | Member | App, web | 7     | 3          | Mocked | Web `/applications` and mobile `applications`: a fictional member's applications from `GET /v1/applications/sample`, with In progress and Finished filters. Read-only                   |
+| OPP-07 | Application detail and timeline | Member | App, web | 7     | 3          | Mocked | Web `/applications/{id}` and mobile `applications/[id]`: status in plain words, receipt, what was sent, the terms, and a timeline. No withdraw control yet                              |
+| OPP-08 | Events and RSVP                 | Member | App, web | 7     | 3          | Mocked | Events are listed and readable from the API; the request for a place is a local draft only. No calendar or attendee list yet                                                            |
 
 ## Messages
 
