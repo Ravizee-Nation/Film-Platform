@@ -8,6 +8,9 @@ import {
   reasonSchema,
   reportDecisionSchema,
   reportDecisions,
+  rightsComplaintStatusLabels,
+  rightsDecisionSchema,
+  seatRemovalSchema,
   staffRoleSchema,
   submissionFlagDecisionSchema,
   submissionFlagStatusLabels,
@@ -50,6 +53,9 @@ const failures: Record<string, string> = {
 
 /** More exact wording for refusals the API explains. Anything else keeps the general message. */
 const details: Record<string, string> = {
+  statement_unconfirmed:
+    'The complainant has not confirmed their statement, so the item cannot be taken down on this complaint. Nothing has changed.',
+  only_owner: 'This is the only owner seat, so it cannot be removed. Nothing has changed.',
   organization_unverified:
     'This organization is not verified yet, so the listing cannot be approved. Nothing has changed.',
 };
@@ -65,7 +71,7 @@ function parseDecision<T>(
   formData: FormData,
   schema: { safeParse: (value: unknown) => { success: true; data: T } | { success: false } },
   choose: string,
-  key: 'decision' | 'action' = 'decision',
+  key: 'decision' | 'action' | 'seatId' = 'decision',
 ): Parsed<T> {
   const parsed = schema.safeParse({
     [key]: formData.get('decision'),
@@ -174,5 +180,43 @@ export async function decideSubmissionFlag(
   return {
     status: 'done',
     message: `"${result.data.submission.title}": ${submissionFlagStatusLabels[result.data.status].toLowerCase()}. The decision is in the audit log.`,
+  };
+}
+
+/** Takes one person's seat in a partner organization away. The form sends the organization's id. */
+export async function removePartnerSeat(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  const input = parseDecision(formData, seatRemovalSchema, 'Choose a seat.', 'seatId');
+  if (!input.ok) return input.state;
+  const result = await (await staffApi()).removePartnerSeat(input.id, input.body);
+  if (!result.ok) {
+    return result.reason === 'conflict' && result.detail !== 'only_owner'
+      ? { status: 'error', message: 'That seat has already been removed. Reload to see the seats.' }
+      : refusal(result);
+  }
+  refresh(`/seats/${input.id}`);
+  refresh('/seats');
+  const seat = result.data.seats.find((candidate) => candidate.id === input.body.seatId);
+  return {
+    status: 'done',
+    message: `${seat?.name ?? 'The seat'} no longer holds a seat in ${result.data.name}. The removal is in the audit log.`,
+  };
+}
+
+/** Records a decision on a rights complaint: take down, ask for more, or reject. */
+export async function decideRightsComplaint(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  const input = parseDecision(formData, rightsDecisionSchema, 'Choose a decision.');
+  if (!input.ok) return input.state;
+  const result = await (await staffApi()).decideRightsComplaint(input.id, input.body);
+  if (!result.ok) return refusal(result);
+  refresh('/rights');
+  return {
+    status: 'done',
+    message: `${result.data.subject.label}: ${rightsComplaintStatusLabels[result.data.status].toLowerCase()}. The decision is in the audit log.`,
   };
 }

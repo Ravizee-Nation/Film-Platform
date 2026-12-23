@@ -19,7 +19,19 @@ import {
   matchesPerson,
   memberAccountDetailSchema,
   memberAccountListSchema,
+  partnerOrganizationDetailSchema,
+  partnerOrganizationListSchema,
   peopleQuerySchema,
+  RIGHTS_COMPLAINT_TARGET_HOURS,
+  rightsComplaintListSchema,
+  rightsComplaintSchema,
+  rightsDecisionSchema,
+  rightsStatusAfter,
+  seatRemovalBlocker,
+  seatRemovalSchema,
+  seatRoleLabel,
+  seatsInUse,
+  takedownBlocker,
   LISTING_REVIEW_TARGET_HOURS,
   REPORT_REVIEW_TARGET_HOURS,
   reportDecisionSchema,
@@ -47,6 +59,7 @@ import {
   createDemoVerificationCases,
   demoQueues,
 } from '../demo/admin';
+import { createDemoPartnerOrganizations, createDemoRightsComplaints } from '../demo/partners';
 import { withErrorResponses } from '../schemas';
 
 export interface AdminRouteOptions {
@@ -68,6 +81,8 @@ export const adminRoutes: FastifyPluginAsyncZod<AdminRouteOptions> = async (app,
   const reports = options.demoContent === 'on' ? createDemoReports(now()) : [];
   const accounts = options.demoContent === 'on' ? createDemoAccounts(now()) : [];
   const flags = options.demoContent === 'on' ? createDemoSubmissionFlags(now()) : [];
+  const partners = options.demoContent === 'on' ? createDemoPartnerOrganizations(now()) : [];
+  const complaints = options.demoContent === 'on' ? createDemoRightsComplaints(now()) : [];
   const demo = options.demoContent === 'on';
 
   /** What leaves the server about an account: the address is masked, always. */
@@ -144,7 +159,11 @@ export const adminRoutes: FastifyPluginAsyncZod<AdminRouteOptions> = async (app,
     },
     async (request) => ({
       queues: demo
-        ? demoQueues(request.staff!.permissions, { cases, listings, reports, flags }, now())
+        ? demoQueues(
+            request.staff!.permissions,
+            { cases, listings, reports, flags, complaints },
+            now(),
+          )
         : [],
       demo,
     }),
@@ -534,6 +553,172 @@ export const adminRoutes: FastifyPluginAsyncZod<AdminRouteOptions> = async (app,
         () => {
           item.status = submissionFlagStatusAfter(decision);
           if (decision === 'end_access') item.submission.seatsWithAccess = 0;
+          item.decidedBy = request.staff!.name;
+          return item;
+        },
+      );
+    },
+  );
+
+  app.get(
+    '/admin/v1/partner-organizations',
+    {
+      config: { access: { staff: 'seats.manage' } },
+      schema: {
+        operationId: 'adminListPartnerOrganizations',
+        tags: ['admin'],
+        summary:
+          'Partner organizations with their verification state and how many seats are in use.',
+        response: withErrorResponses({ 200: partnerOrganizationListSchema }),
+      },
+    },
+    async () => ({
+      items: partners.map(({ seats: _seats, ...organization }) => organization),
+      demo,
+    }),
+  );
+
+  app.get(
+    '/admin/v1/partner-organizations/:id',
+    {
+      config: { access: { staff: 'seats.manage' } },
+      schema: {
+        operationId: 'adminGetPartnerOrganization',
+        tags: ['admin'],
+        summary: 'One partner organization and who holds each of its seats.',
+        params: z.object({ id: z.string().min(1).max(64) }),
+        response: withErrorResponses({ 200: partnerOrganizationDetailSchema }),
+      },
+    },
+    async (request, reply) => {
+      const organization = partners.find((candidate) => candidate.id === request.params.id);
+      if (!organization) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'This organization does not exist.', request.id));
+      }
+      return organization;
+    },
+  );
+
+  app.post(
+    '/admin/v1/partner-organizations/:id/seat-removal',
+    {
+      config: { access: { staff: 'seats.manage' } },
+      schema: {
+        operationId: 'adminRemovePartnerSeat',
+        tags: ['admin'],
+        summary:
+          "Take away one person's seat in an organization. The only owner seat cannot be removed. A reason is required and the removal is audited. Staff cannot grant seats or change roles.",
+        params: z.object({ id: z.string().min(1).max(64) }),
+        body: seatRemovalSchema,
+        response: withErrorResponses({ 200: partnerOrganizationDetailSchema }),
+      },
+    },
+    async (request, reply) => {
+      const organization = partners.find((candidate) => candidate.id === request.params.id);
+      const seat = organization?.seats.find((candidate) => candidate.id === request.body.seatId);
+      if (!organization || !seat) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'This seat does not exist.', request.id));
+      }
+      const blocker = seatRemovalBlocker(organization.seats, seat.id);
+      if (blocker) {
+        return reply.code(409).send(
+          buildError('CONFLICT', blocker, request.id, {
+            status: seat.status === 'removed' ? 'removed' : 'only_owner',
+          }),
+        );
+      }
+      return audited(
+        request,
+        reply,
+        {
+          action: 'seat.remove',
+          target: { type: 'organization', id: organization.id, label: organization.name },
+          reason: request.body.reason,
+          details: { seat: seat.id, holder: seat.name, role: seatRoleLabel(seat.role) },
+        },
+        () => {
+          seat.status = 'removed';
+          seat.removedBy = request.staff!.name;
+          organization.seatsUsed = seatsInUse(organization.seats);
+          return organization;
+        },
+      );
+    },
+  );
+
+  app.get(
+    '/admin/v1/rights-complaints',
+    {
+      config: { access: { staff: 'ip.review' } },
+      schema: {
+        operationId: 'adminListRightsComplaints',
+        tags: ['admin'],
+        summary:
+          "Rights complaints, longest-waiting first. The complainant's contact details are never returned.",
+        response: withErrorResponses({ 200: rightsComplaintListSchema }),
+      },
+    },
+    async () => ({
+      items: byLongestWaiting(
+        complaints,
+        (item) => item.status === 'open',
+        (item) => item.receivedAt,
+      ),
+      targetHours: RIGHTS_COMPLAINT_TARGET_HOURS,
+      demo,
+    }),
+  );
+
+  app.post(
+    '/admin/v1/rights-complaints/:id/decision',
+    {
+      config: { access: { staff: 'ip.review' } },
+      schema: {
+        operationId: 'adminDecideRightsComplaint',
+        tags: ['admin'],
+        summary:
+          'Take the item down, ask the complainant for more information, or reject the complaint. An item is only taken down on a confirmed complaint. A reason is required and the decision is audited.',
+        params: z.object({ id: z.string().min(1).max(64) }),
+        body: rightsDecisionSchema,
+        response: withErrorResponses({ 200: rightsComplaintSchema }),
+      },
+    },
+    async (request, reply) => {
+      const item = complaints.find((candidate) => candidate.id === request.params.id);
+      if (!item) {
+        return reply
+          .code(404)
+          .send(buildError('NOT_FOUND', 'This complaint does not exist.', request.id));
+      }
+      if (item.status !== 'open') {
+        return reply.code(409).send(
+          buildError('CONFLICT', 'This complaint has already been decided.', request.id, {
+            status: item.status,
+          }),
+        );
+      }
+      const { decision, reason } = request.body;
+      const blocker = decision === 'remove' ? takedownBlocker(item) : null;
+      if (blocker) {
+        return reply
+          .code(409)
+          .send(buildError('CONFLICT', blocker, request.id, { status: 'statement_unconfirmed' }));
+      }
+      return audited(
+        request,
+        reply,
+        {
+          action: 'rights.decide',
+          target: { type: item.subject.type, id: item.subject.id, label: item.subject.label },
+          reason,
+          details: { decision, complaint: item.id, claim: item.claimType },
+        },
+        () => {
+          item.status = rightsStatusAfter(decision);
           item.decidedBy = request.staff!.name;
           return item;
         },

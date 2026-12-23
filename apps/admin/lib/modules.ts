@@ -28,8 +28,10 @@ export const builtModules: readonly AdminModule['key'][] = [
   'overview',
   'people',
   'verification',
+  'seats',
   'listings',
   'submissions',
   'reports',
+  'ip',
   'security',
 ];

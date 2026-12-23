@@ -582,6 +582,91 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/v1/partner-organizations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Partner organizations with their verification state and how many seats are in use. */
+    get: operations['adminListPartnerOrganizations'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/partner-organizations/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One partner organization and who holds each of its seats. */
+    get: operations['adminGetPartnerOrganization'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/partner-organizations/{id}/seat-removal': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Take away one person's seat in an organization. The only owner seat cannot be removed. A reason is required and the removal is audited. Staff cannot grant seats or change roles. */
+    post: operations['adminRemovePartnerSeat'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/rights-complaints': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Rights complaints, longest-waiting first. The complainant's contact details are never returned. */
+    get: operations['adminListRightsComplaints'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/rights-complaints/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Take the item down, ask the complainant for more information, or reject the complaint. An item is only taken down on a confirmed complaint. A reason is required and the decision is audited. */
+    post: operations['adminDecideRightsComplaint'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/v1/audit-log': {
     parameters: {
       query?: never;
@@ -2139,6 +2224,81 @@ export interface components {
         declined: number;
       }[];
     };
+    PartnerOrganizationInput: {
+      id: string;
+      name: string;
+      kind: string;
+      /** @enum {string} */
+      verification: 'not_submitted' | 'pending' | 'changes_requested' | 'verified' | 'denied';
+      seatLimit: number;
+      seatsUsed: number;
+      synthetic: boolean;
+    };
+    PartnerOrganizationDetailInput: {
+      id: string;
+      name: string;
+      kind: string;
+      /** @enum {string} */
+      verification: 'not_submitted' | 'pending' | 'changes_requested' | 'verified' | 'denied';
+      seatLimit: number;
+      seatsUsed: number;
+      synthetic: boolean;
+      seats: {
+        id: string;
+        name: string;
+        /** @enum {string} */
+        role: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+        /** @enum {string} */
+        status: 'active' | 'invited' | 'removed';
+        /** Format: date-time */
+        since: string;
+        removedBy?: string;
+      }[];
+    };
+    PartnerOrganizationListInput: {
+      items: components['schemas']['PartnerOrganizationInput'][];
+      demo: boolean;
+    };
+    SeatRemovalInput: {
+      seatId: string;
+      reason: string;
+    };
+    RightsComplaintInput: {
+      id: string;
+      /** @enum {string} */
+      claimType: 'copyright' | 'likeness' | 'trademark' | 'other';
+      complainant: {
+        name: string;
+        /** @enum {string} */
+        capacity: 'owner' | 'agent';
+        statementConfirmed: boolean;
+      };
+      subject: {
+        /** @enum {string} */
+        type: 'portfolio_item' | 'post' | 'listing' | 'profile';
+        id: string;
+        label: string;
+        postedBy: string;
+      };
+      claimedWork: string;
+      description: string;
+      /** Format: date-time */
+      receivedAt: string;
+      /** @enum {string} */
+      status: 'open' | 'removed' | 'info_requested' | 'rejected';
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    RightsComplaintListInput: {
+      items: components['schemas']['RightsComplaintInput'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    RightsDecisionInput: {
+      /** @enum {string} */
+      decision: 'remove' | 'request_info' | 'reject';
+      reason: string;
+    };
     HealthResponse: {
       /** @constant */
       status: 'ok';
@@ -3675,6 +3835,81 @@ export interface components {
         declined: number;
       }[];
     };
+    PartnerOrganization: {
+      id: string;
+      name: string;
+      kind: string;
+      /** @enum {string} */
+      verification: 'not_submitted' | 'pending' | 'changes_requested' | 'verified' | 'denied';
+      seatLimit: number;
+      seatsUsed: number;
+      synthetic: boolean;
+    };
+    PartnerOrganizationDetail: {
+      id: string;
+      name: string;
+      kind: string;
+      /** @enum {string} */
+      verification: 'not_submitted' | 'pending' | 'changes_requested' | 'verified' | 'denied';
+      seatLimit: number;
+      seatsUsed: number;
+      synthetic: boolean;
+      seats: {
+        id: string;
+        name: string;
+        /** @enum {string} */
+        role: 'owner' | 'admin' | 'recruiter' | 'reviewer';
+        /** @enum {string} */
+        status: 'active' | 'invited' | 'removed';
+        /** Format: date-time */
+        since: string;
+        removedBy?: string;
+      }[];
+    };
+    PartnerOrganizationList: {
+      items: components['schemas']['PartnerOrganization'][];
+      demo: boolean;
+    };
+    SeatRemoval: {
+      seatId: string;
+      reason: string;
+    };
+    RightsComplaint: {
+      id: string;
+      /** @enum {string} */
+      claimType: 'copyright' | 'likeness' | 'trademark' | 'other';
+      complainant: {
+        name: string;
+        /** @enum {string} */
+        capacity: 'owner' | 'agent';
+        statementConfirmed: boolean;
+      };
+      subject: {
+        /** @enum {string} */
+        type: 'portfolio_item' | 'post' | 'listing' | 'profile';
+        id: string;
+        label: string;
+        postedBy: string;
+      };
+      claimedWork: string;
+      description: string;
+      /** Format: date-time */
+      receivedAt: string;
+      /** @enum {string} */
+      status: 'open' | 'removed' | 'info_requested' | 'rejected';
+      decidedBy?: string;
+      synthetic: boolean;
+    };
+    RightsComplaintList: {
+      items: components['schemas']['RightsComplaint'][];
+      targetHours: number;
+      demo: boolean;
+    };
+    RightsDecision: {
+      /** @enum {string} */
+      decision: 'remove' | 'request_info' | 'reject';
+      reason: string;
+    };
   };
   responses: never;
   parameters: never;
@@ -5063,6 +5298,210 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['SubmissionFlag'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListPartnerOrganizations: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PartnerOrganizationList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminGetPartnerOrganization: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PartnerOrganizationDetail'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminRemovePartnerSeat: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SeatRemovalInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PartnerOrganizationDetail'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListRightsComplaints: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RightsComplaintList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminDecideRightsComplaint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RightsDecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RightsComplaint'];
         };
       };
       /** @description Default Response */
