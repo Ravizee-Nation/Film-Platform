@@ -52,12 +52,14 @@ test('a verification officer sees only their modules and queues', async ({ page 
     'Overview',
     'Verification',
     'Seats and subscriptions',
+    'Partner status',
     'Listing approvals',
     'Security and audit',
   ]);
   await expect(page.getByRole('rowheader')).toHaveText([
     'Organizations awaiting verification',
     'Listings awaiting approval',
+    'Partner status requests',
   ]);
   await expect(
     page.getByRole('row', { name: /Organizations awaiting verification/ }),
@@ -134,10 +136,10 @@ test('a role without permission is refused by the server, and the owner sees the
   await expect(denied.first()).toContainText('Denied');
 });
 
-test('the owner sees all sixteen modules, each with a working screen', async ({ page }) => {
+test('the owner sees all eighteen modules, each with a working screen', async ({ page }) => {
   await viewAs(page, 'Agency owner');
   const links = page.getByRole('navigation', { name: 'Admin' }).getByRole('link');
-  await expect(links).toHaveCount(16);
+  await expect(links).toHaveCount(18);
   await expect(page.getByRole('navigation', { name: 'Admin' })).not.toContainText('Planned');
   for (const href of await links.evaluateAll((nodes) =>
     nodes.map((node) => node.getAttribute('href')!),

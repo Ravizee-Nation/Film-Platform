@@ -29,6 +29,8 @@ export type StaffCaseList = ApiSchemas['StaffCaseList'];
 export type StaffCase = ApiSchemas['StaffCase'];
 export type ProfileReviewDecision = ApiSchemas['ProfileReviewDecision'];
 export type SupportDecision = ApiSchemas['SupportDecision'];
+export type AppealDecision = ApiSchemas['AppealDecision'];
+export type PartnerStatusDecision = ApiSchemas['PartnerStatusDecision'];
 export type AnnouncementList = ApiSchemas['AnnouncementList'];
 export type Announcement = ApiSchemas['Announcement'];
 export type AnnouncementDraft = ApiSchemas['AnnouncementDraft'];
@@ -148,6 +150,20 @@ export function adminApi(client: ApiClient) {
     decideProfileReview: (id: string, body: ProfileReviewDecision) =>
       call<StaffCase>(() =>
         client.POST('/admin/v1/profile-reviews/{id}/decision', { params: { path: { id } }, body }),
+      ),
+    appeals: () => call<StaffCaseList>(() => client.GET('/admin/v1/appeals')),
+    decideAppeal: (id: string, body: AppealDecision) =>
+      call<StaffCase>(() =>
+        client.POST('/admin/v1/appeals/{id}/decision', { params: { path: { id } }, body }),
+      ),
+    partnerStatusRequests: () =>
+      call<StaffCaseList>(() => client.GET('/admin/v1/partner-status-requests')),
+    decidePartnerStatusRequest: (id: string, body: PartnerStatusDecision) =>
+      call<StaffCase>(() =>
+        client.POST('/admin/v1/partner-status-requests/{id}/decision', {
+          params: { path: { id } },
+          body,
+        }),
       ),
     supportRequests: () => call<StaffCaseList>(() => client.GET('/admin/v1/support-requests')),
     decideSupportRequest: (id: string, body: SupportDecision) =>

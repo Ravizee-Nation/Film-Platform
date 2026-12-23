@@ -69,8 +69,8 @@ describe('staff permissions', () => {
 });
 
 describe('admin modules', () => {
-  it('cover the fifteen required modules plus the audit view, with unique paths', () => {
-    expect(adminModules.length).toBe(16);
+  it('cover the fifteen required modules, the audit view, appeals and partner status, with unique paths', () => {
+    expect(adminModules.length).toBe(18);
     expect(new Set(adminModules.map((module) => module.path)).size).toBe(adminModules.length);
     for (const module of adminModules) expect(staffPermissions).toContain(module.permission);
   });

@@ -65,7 +65,7 @@ describe('AdminNav', () => {
     unmount();
     render(<AdminNav permissions={rolePermissions.owner} built={builtModules} />);
     expect(screen.getByRole('link', { name: /Roles and access/ })).toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(16);
+    expect(screen.getAllByRole('link')).toHaveLength(18);
   });
 
   it('groups modules under headings and marks the current page', () => {
@@ -76,7 +76,7 @@ describe('AdminNav', () => {
       within(partners)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Verification', 'Seats and subscriptions', 'Listing approvals']);
+    ).toEqual(['Verification', 'Seats and subscriptions', 'Partner status', 'Listing approvals']);
     expect(screen.getByRole('link', { name: 'Verification' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -1187,5 +1187,91 @@ describe('FailureState', () => {
     unmount();
     render(<FailureState reason="unavailable" what="verification" />);
     expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+});
+
+// Slice 25: appeals, partner status and the staff sign-in description.
+describe('appeals and partner status cards', () => {
+  const appeal: StaffCase = {
+    ...flagged,
+    id: 'ap-1',
+    title: 'Harbor Lane Casting: listing rejected',
+    subtitle: 'Appeal by the organization’s Owner seat',
+    facts: [
+      { label: 'Original decision', value: 'Listing rejected' },
+      { label: 'Decided by', value: 'Mei Tanaka, moderator' },
+    ],
+    sections: [{ heading: 'What the appeal says', text: 'The listing now states a day rate.' }],
+    originalDecisionBy: 'Mei Tanaka',
+    originalDeciderId: 'preview-moderator',
+  };
+
+  it('an appeal names the original decider and offers only uphold or reverse', async () => {
+    const decide = vi.fn(
+      async (_previous: DecisionState, formData: FormData): Promise<DecisionState> => {
+        expect(Object.fromEntries(formData)).toMatchObject({
+          caseId: 'ap-1',
+          decision: 'overturn',
+        });
+        return { status: 'done', message: 'Reversed.' };
+      },
+    );
+    render(
+      <StaffCaseCard queue="appeals" item={appeal} now={NOW} targetHours={72} decide={decide} />,
+    );
+    expect(screen.getByText('Mei Tanaka, moderator')).toBeInTheDocument();
+    expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
+      'uphold',
+      'overturn',
+    ]);
+    expect(screen.getByText(/The person who appealed is told this reason/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Reverse the original decision' }));
+    fireEvent.change(screen.getByLabelText(/Reason \(required/), {
+      target: { value: 'The listing was corrected and now states pay.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Record decision' }));
+    await waitFor(() => expect(decide).toHaveBeenCalled());
+  });
+
+  it('a refusal for deciding your own decision is shown as an error, not as success', async () => {
+    const decide = vi.fn(async (): Promise<DecisionState> => ({
+      status: 'error',
+      message: 'You made the decision under appeal, so someone else must decide this appeal.',
+    }));
+    render(
+      <StaffCaseCard queue="appeals" item={appeal} now={NOW} targetHours={72} decide={decide} />,
+    );
+    fireEvent.click(screen.getByRole('radio', { name: 'The original decision stands' }));
+    fireEvent.change(screen.getByLabelText(/Reason \(required/), {
+      target: { value: 'Checked the original reasoning again.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Record decision' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/someone else must decide/);
+    expect(screen.getByRole('button', { name: 'Record decision' })).toBeInTheDocument();
+  });
+
+  it('a partner status request offers approve, more information or decline', () => {
+    render(
+      <StaffCaseCard
+        queue="partner_status"
+        item={{ ...flagged, id: 'ps-1', title: 'Marcus Hale', subtitle: 'Longshore Media' }}
+        now={NOW}
+        targetHours={120}
+        decide={vi.fn()}
+      />,
+    );
+    expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
+      'approve',
+      'more_information',
+      'decline',
+    ]);
+  });
+
+  it('the sign-in required state points to how staff sign-in will work', () => {
+    render(<FailureState reason="unauthenticated" what="appeals" />);
+    expect(screen.getByRole('link', { name: 'How staff sign-in will work' })).toHaveAttribute(
+      'href',
+      '/staff-sign-in',
+    );
   });
 });

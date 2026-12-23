@@ -4,6 +4,8 @@ import {
   accountActionSchema,
   accountStatusLabel,
   announcementDraftSchema,
+  appealDecisionSchema,
+  partnerStatusDecisionSchema,
   profileReviewDecisionSchema,
   staffCaseStatusLabel,
   supportDecisionSchema,
@@ -60,6 +62,8 @@ const details: Record<string, string> = {
   statement_unconfirmed:
     'The complainant has not confirmed their statement, so the item cannot be taken down on this complaint. Nothing has changed.',
   only_owner: 'This is the only owner seat, so it cannot be removed. Nothing has changed.',
+  same_reviewer:
+    'You made the decision under appeal, so someone else must decide this appeal. Nothing has changed, and the attempt was recorded.',
   organization_unverified:
     'This organization is not verified yet, so the listing cannot be approved. Nothing has changed.',
 };
@@ -225,28 +229,56 @@ export async function decideRightsComplaint(
   };
 }
 
+const staffCasePaths = {
+  profiles: '/profiles',
+  support: '/support',
+  appeals: '/appeals',
+  partner_status: '/partner-status',
+} as const;
+
 async function decideStaffCase(
   formData: FormData,
-  queue: 'profiles' | 'support',
+  queue: keyof typeof staffCasePaths,
 ): Promise<DecisionState> {
   const api = await staffApi();
+  const send = async <T>(
+    schema: Parameters<typeof parseDecision<T>>[1],
+    call: (id: string, body: T) => ReturnType<typeof api.decideProfileReview>,
+  ) => {
+    const input = parseDecision(formData, schema, 'Choose a decision.');
+    return input.ok ? call(input.id, input.body) : input.state;
+  };
   const result =
     queue === 'profiles'
-      ? await (async () => {
-          const input = parseDecision(formData, profileReviewDecisionSchema, 'Choose a decision.');
-          return input.ok ? api.decideProfileReview(input.id, input.body) : input.state;
-        })()
-      : await (async () => {
-          const input = parseDecision(formData, supportDecisionSchema, 'Choose a decision.');
-          return input.ok ? api.decideSupportRequest(input.id, input.body) : input.state;
-        })();
+      ? await send(profileReviewDecisionSchema, api.decideProfileReview)
+      : queue === 'support'
+        ? await send(supportDecisionSchema, api.decideSupportRequest)
+        : queue === 'appeals'
+          ? await send(appealDecisionSchema, api.decideAppeal)
+          : await send(partnerStatusDecisionSchema, api.decidePartnerStatusRequest);
   if ('status' in result) return result;
   if (!result.ok) return refusal(result);
-  refresh(queue === 'profiles' ? '/profiles' : '/support');
+  refresh(staffCasePaths[queue]);
   return {
     status: 'done',
     message: `${result.data.title}: ${staffCaseStatusLabel(result.data.status).toLowerCase()}. The decision is in the audit log.`,
   };
+}
+
+/** Upholds or reverses a staff decision under appeal. */
+export async function decideAppeal(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  return decideStaffCase(formData, 'appeals');
+}
+
+/** Records a decision on a request for partner status. */
+export async function decidePartnerStatusRequest(
+  _previous: DecisionState,
+  formData: FormData,
+): Promise<DecisionState> {
+  return decideStaffCase(formData, 'partner_status');
 }
 
 /** Records a decision on a flagged profile. */

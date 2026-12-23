@@ -1854,6 +1854,8 @@
                 "submissions.oversee",
                 "reports.review",
                 "ip.review",
+                "appeals.review",
+                "partners.review",
                 "news.publish",
                 "support.handle",
                 "security.read",
@@ -5287,6 +5289,12 @@
           "decidedBy": {
             "type": "string"
           },
+          "originalDecisionBy": {
+            "type": "string"
+          },
+          "originalDeciderId": {
+            "type": "string"
+          },
           "synthetic": {
             "type": "boolean"
           }
@@ -5341,6 +5349,36 @@
           "decision": {
             "type": "string",
             "enum": ["resolve", "escalate"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": ["decision", "reason"]
+      },
+      "AppealDecisionInput": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["uphold", "overturn"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": ["decision", "reason"]
+      },
+      "PartnerStatusDecisionInput": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["approve", "more_information", "decline"]
           },
           "reason": {
             "type": "string",
@@ -7937,6 +7975,8 @@
                 "submissions.oversee",
                 "reports.review",
                 "ip.review",
+                "appeals.review",
+                "partners.review",
                 "news.publish",
                 "support.handle",
                 "security.read",
@@ -11498,6 +11538,12 @@
           "decidedBy": {
             "type": "string"
           },
+          "originalDecisionBy": {
+            "type": "string"
+          },
+          "originalDeciderId": {
+            "type": "string"
+          },
           "synthetic": {
             "type": "boolean"
           }
@@ -11555,6 +11601,38 @@
           "decision": {
             "type": "string",
             "enum": ["resolve", "escalate"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": ["decision", "reason"],
+        "additionalProperties": false
+      },
+      "AppealDecision": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["uphold", "overturn"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": ["decision", "reason"],
+        "additionalProperties": false
+      },
+      "PartnerStatusDecision": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["approve", "more_information", "decline"]
           },
           "reason": {
             "type": "string",
@@ -15124,6 +15202,206 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SupportDecisionInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCase"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/appeals": {
+      "get": {
+        "operationId": "adminListAppeals",
+        "summary": "Appeals against staff decisions, longest-waiting first. No contact details or private content.",
+        "tags": ["admin"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCaseList"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/appeals/{id}/decision": {
+      "post": {
+        "operationId": "adminDecideAppeal",
+        "summary": "Upholds or reverses a staff decision. The person who made the original decision may not decide its appeal; the attempt is refused and audited. A reason is required.",
+        "tags": ["admin"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealDecisionInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCase"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/partner-status-requests": {
+      "get": {
+        "operationId": "adminListPartnerStatusRequests",
+        "summary": "Requests for partner status (investors, sponsors and strategic partners), longest-waiting first. No contact details or private content.",
+        "tags": ["admin"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffCaseList"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/partner-status-requests/{id}/decision": {
+      "post": {
+        "operationId": "adminDecidePartnerStatusRequest",
+        "summary": "Approves, declines or asks for more information on a partner status request. Approval permits no transaction. A reason is required and the decision is audited.",
+        "tags": ["admin"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnerStatusDecisionInput"
               }
             }
           }

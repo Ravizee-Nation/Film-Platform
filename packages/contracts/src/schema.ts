@@ -922,6 +922,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/v1/appeals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Appeals against staff decisions, longest-waiting first. No contact details or private content. */
+    get: operations['adminListAppeals'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/appeals/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Upholds or reverses a staff decision. The person who made the original decision may not decide its appeal; the attempt is refused and audited. A reason is required. */
+    post: operations['adminDecideAppeal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/partner-status-requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Requests for partner status (investors, sponsors and strategic partners), longest-waiting first. No contact details or private content. */
+    get: operations['adminListPartnerStatusRequests'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/v1/partner-status-requests/{id}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approves, declines or asks for more information on a partner status request. Approval permits no transaction. A reason is required and the decision is audited. */
+    post: operations['adminDecidePartnerStatusRequest'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/v1/announcements': {
     parameters: {
       query?: never;
@@ -1772,6 +1840,8 @@ export interface components {
         | 'submissions.oversee'
         | 'reports.review'
         | 'ip.review'
+        | 'appeals.review'
+        | 'partners.review'
         | 'news.publish'
         | 'support.handle'
         | 'security.read'
@@ -2934,6 +3004,8 @@ export interface components {
       openedAt: string;
       status: string;
       decidedBy?: string;
+      originalDecisionBy?: string;
+      originalDeciderId?: string;
       synthetic: boolean;
     };
     StaffCaseListInput: {
@@ -2949,6 +3021,16 @@ export interface components {
     SupportDecisionInput: {
       /** @enum {string} */
       decision: 'resolve' | 'escalate';
+      reason: string;
+    };
+    AppealDecisionInput: {
+      /** @enum {string} */
+      decision: 'uphold' | 'overturn';
+      reason: string;
+    };
+    PartnerStatusDecisionInput: {
+      /** @enum {string} */
+      decision: 'approve' | 'more_information' | 'decline';
       reason: string;
     };
     AnnouncementDraftInput: {
@@ -3904,6 +3986,8 @@ export interface components {
         | 'submissions.oversee'
         | 'reports.review'
         | 'ip.review'
+        | 'appeals.review'
+        | 'partners.review'
         | 'news.publish'
         | 'support.handle'
         | 'security.read'
@@ -5066,6 +5150,8 @@ export interface components {
       openedAt: string;
       status: string;
       decidedBy?: string;
+      originalDecisionBy?: string;
+      originalDeciderId?: string;
       synthetic: boolean;
     };
     StaffCaseList: {
@@ -5081,6 +5167,16 @@ export interface components {
     SupportDecision: {
       /** @enum {string} */
       decision: 'resolve' | 'escalate';
+      reason: string;
+    };
+    AppealDecision: {
+      /** @enum {string} */
+      decision: 'uphold' | 'overturn';
+      reason: string;
+    };
+    PartnerStatusDecision: {
+      /** @enum {string} */
+      decision: 'approve' | 'more_information' | 'decline';
       reason: string;
     };
     AnnouncementDraft: {
@@ -7487,6 +7583,170 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['SupportDecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffCase'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListAppeals: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffCaseList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminDecideAppeal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AppealDecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffCase'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminListPartnerStatusRequests: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffCaseList'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  adminDecidePartnerStatusRequest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PartnerStatusDecisionInput'];
       };
     };
     responses: {

@@ -331,6 +331,8 @@ export function demoQueues(
     complaints: readonly RightsComplaint[];
     profiles: readonly StaffCase[];
     support: readonly StaffCase[];
+    appeals: readonly StaffCase[];
+    partnerStatus: readonly StaffCase[];
   },
   now: Date,
 ): AdminOverview['queues'] {
@@ -403,6 +405,26 @@ export function demoQueues(
         permission: staffQueues.profiles.permission,
       },
       live.profiles.filter((item) => item.status === 'open').map((item) => item.openedAt),
+      now,
+    ),
+    liveQueue(
+      {
+        module: 'appeals',
+        label: 'Appeals',
+        targetHours: staffQueues.appeals.targetHours,
+        permission: staffQueues.appeals.permission,
+      },
+      live.appeals.filter((item) => item.status === 'open').map((item) => item.openedAt),
+      now,
+    ),
+    liveQueue(
+      {
+        module: 'partner_status',
+        label: 'Partner status requests',
+        targetHours: staffQueues.partner_status.targetHours,
+        permission: staffQueues.partner_status.permission,
+      },
+      live.partnerStatus.filter((item) => item.status === 'open').map((item) => item.openedAt),
       now,
     ),
   ]

@@ -225,7 +225,7 @@ export function demoPitchRequests(now: Date): PitchRequests {
       },
       {
         id: 'pr-3',
-        from: { name: 'Ines Duarte', organization: 'Atlas Brand Studio', agencyApproved: true },
+        from: { name: 'Noor Haddad', organization: 'Atlas Brand Studio', agencyApproved: true },
         status: 'declined',
         requestedAt: ago(now, 24 * 25),
         message: 'We place brands in drama series and would like to see the outline.',

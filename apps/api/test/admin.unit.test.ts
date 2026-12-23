@@ -105,6 +105,22 @@ const ROUTES: {
     permission: 'support.handle',
     payload: { decision: 'resolve', reason: REASON },
   },
+  { method: 'GET', url: '/admin/v1/appeals', permission: 'appeals.review' },
+  {
+    method: 'POST',
+    // Originally decided by the verification officer, who holds no appeals permission,
+    // so every role that may decide appeals may decide this one.
+    url: '/admin/v1/appeals/ap-verification-denied/decision',
+    permission: 'appeals.review',
+    payload: { decision: 'uphold', reason: REASON },
+  },
+  { method: 'GET', url: '/admin/v1/partner-status-requests', permission: 'partners.review' },
+  {
+    method: 'POST',
+    url: '/admin/v1/partner-status-requests/ps-longshore/decision',
+    permission: 'partners.review',
+    payload: { decision: 'approve', reason: REASON },
+  },
   { method: 'GET', url: '/admin/v1/announcements', permission: 'news.publish' },
   {
     method: 'POST',
@@ -146,7 +162,7 @@ describe('admin access: who can reach what', () => {
       );
     const covered = ROUTES.map(
       (route) =>
-        `${route.method} ${route.url.replace(/vc-ridgeway|lr-harbor-market-scene|rp-fee-casting|mem-amara|sf-salt-road-withdrawn|org-harbor-lane|rc-headshot-reuse|pr-victor-credits|sr-cannot-withdraw|an-portfolio-tips|an-safety-guidance/, '{id}')}`,
+        `${route.method} ${route.url.replace(/vc-ridgeway|lr-harbor-market-scene|rp-fee-casting|mem-amara|sf-salt-road-withdrawn|org-harbor-lane|rc-headshot-reuse|pr-victor-credits|sr-cannot-withdraw|ap-verification-denied|ps-longshore|an-portfolio-tips|an-safety-guidance/, '{id}')}`,
     );
     expect(declared.sort()).toEqual(covered.sort());
   });
@@ -291,16 +307,21 @@ describe('admin endpoints', () => {
         )
         .queues.map((q) => q.module);
     expect(await queuesFor('analyst')).toEqual([]);
-    expect(await queuesFor('verification_officer')).toEqual(['verification', 'listings']);
+    expect(await queuesFor('verification_officer')).toEqual([
+      'verification',
+      'listings',
+      'partner_status',
+    ]);
     expect(await queuesFor('moderator')).toEqual([
       'listings',
       'reports',
       'submissions',
       'ip',
       'profiles',
+      'appeals',
     ]);
     expect(await queuesFor('support_agent')).toEqual(['support']);
-    expect((await queuesFor('owner')).length).toBe(7);
+    expect((await queuesFor('owner')).length).toBe(9);
   });
 
   it('the verification queue is longest-waiting first, with checks as evidence', async () => {

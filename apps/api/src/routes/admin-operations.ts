@@ -11,10 +11,13 @@ import {
   announcementNext,
   announcementSchema,
   announcementWithdrawalSchema,
+  appealBlocker,
+  appealDecisionSchema,
   buildError,
   byLongestWaiting,
   byNewestAnnouncement,
   insightsSchema,
+  partnerStatusDecisionSchema,
   platformSettingsSchema,
   profileReviewDecisionSchema,
   staffCaseListSchema,
@@ -31,6 +34,7 @@ import {
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { v7 as uuidv7 } from 'uuid';
 import { z } from 'zod';
+import { recordAudit } from '../admin/audit';
 import { auditedWith } from '../admin/audited';
 import type { AdminQueues } from '../admin/state';
 import { VERIFICATION_TARGET_HOURS } from '../demo/admin';
@@ -73,6 +77,9 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod<AdminOperationsOptions
     targetType: string;
     items: StaffCase[];
     body: z.ZodType<Body>;
+    /** Why this staff member may not decide this case, or null. Refusals are audited. */
+    blocker?: (item: StaffCase, staffId: string) => string | null;
+    summary?: string;
   }) => {
     const { permission, targetHours } = staffQueues[config.key];
     app.get(
@@ -103,7 +110,9 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod<AdminOperationsOptions
         schema: {
           operationId: `adminDecide${config.name}`,
           tags: ['admin'],
-          summary: 'Records a decision. A reason is required and the decision is audited.',
+          summary:
+            config.summary ??
+            'Records a decision. A reason is required and the decision is audited.',
           params: idParams,
           body: config.body,
           response: withErrorResponses({ 200: staffCaseSchema }),
@@ -124,6 +133,22 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod<AdminOperationsOptions
           );
         }
         const { decision, reason } = request.body as Body;
+        const blocker = config.blocker?.(item, request.staff!.id) ?? null;
+        if (blocker) {
+          try {
+            await recordAudit(options.audit, request, request.staff!, {
+              action: config.action,
+              outcome: 'denied',
+              target: { type: config.targetType, id: item.id, label: item.title },
+              details: { decision, refused: 'same_reviewer' },
+            });
+          } catch (error) {
+            request.log.error({ err: error }, 'could not audit a refused decision');
+          }
+          return reply
+            .code(409)
+            .send(buildError('CONFLICT', blocker, request.id, { status: 'same_reviewer' }));
+        }
         return audited(
           request,
           reply,
@@ -162,6 +187,31 @@ export const adminOperationsRoutes: FastifyPluginAsyncZod<AdminOperationsOptions
     targetType: 'support_request',
     items: options.queues.support,
     body: supportDecisionSchema,
+  });
+  queue({
+    key: 'appeals',
+    path: 'appeals',
+    name: 'Appeal',
+    what: 'Appeals against staff decisions',
+    action: 'appeal.decide',
+    targetType: 'appeal',
+    items: options.queues.appeals,
+    body: appealDecisionSchema,
+    blocker: appealBlocker,
+    summary:
+      'Upholds or reverses a staff decision. The person who made the original decision may not decide its appeal; the attempt is refused and audited. A reason is required.',
+  });
+  queue({
+    key: 'partner_status',
+    path: 'partner-status-requests',
+    name: 'PartnerStatusRequest',
+    what: 'Requests for partner status (investors, sponsors and strategic partners)',
+    action: 'partner_status.decide',
+    targetType: 'partner_status_request',
+    items: options.queues.partnerStatus,
+    body: partnerStatusDecisionSchema,
+    summary:
+      'Approves, declines or asks for more information on a partner status request. Approval permits no transaction. A reason is required and the decision is audited.',
   });
 
   app.get(
