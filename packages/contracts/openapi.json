@@ -1000,6 +1000,257 @@
           "projects"
         ]
       },
+      "ConnectionsOverviewInput": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "profileId": {
+                "type": "string"
+              }
+            },
+            "required": ["name", "profileId"]
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "primaryDiscipline": {
+                  "type": "string",
+                  "enum": [
+                    "actor",
+                    "voice_artist",
+                    "dancer",
+                    "choreographer",
+                    "stunt_performer",
+                    "comedian",
+                    "musician",
+                    "vocalist",
+                    "composer",
+                    "music_producer",
+                    "sound_designer",
+                    "screenwriter",
+                    "playwright",
+                    "script_editor",
+                    "director",
+                    "producer",
+                    "assistant_director",
+                    "cinematographer",
+                    "editor",
+                    "production_designer",
+                    "costume_designer",
+                    "makeup_artist",
+                    "gaffer",
+                    "sound_recordist",
+                    "vfx_artist",
+                    "casting_director",
+                    "talent_agent",
+                    "publicist"
+                  ]
+                },
+                "location": {
+                  "type": "string"
+                },
+                "connectedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": ["id", "name", "headline", "primaryDiscipline", "location", "connectedAt"]
+            }
+          },
+          "incoming": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "primaryDiscipline": {
+                  "type": "string",
+                  "enum": [
+                    "actor",
+                    "voice_artist",
+                    "dancer",
+                    "choreographer",
+                    "stunt_performer",
+                    "comedian",
+                    "musician",
+                    "vocalist",
+                    "composer",
+                    "music_producer",
+                    "sound_designer",
+                    "screenwriter",
+                    "playwright",
+                    "script_editor",
+                    "director",
+                    "producer",
+                    "assistant_director",
+                    "cinematographer",
+                    "editor",
+                    "production_designer",
+                    "costume_designer",
+                    "makeup_artist",
+                    "gaffer",
+                    "sound_recordist",
+                    "vfx_artist",
+                    "casting_director",
+                    "talent_agent",
+                    "publicist"
+                  ]
+                },
+                "location": {
+                  "type": "string"
+                },
+                "requestedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "mutualConnections": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "headline",
+                "primaryDiscipline",
+                "location",
+                "requestedAt",
+                "mutualConnections"
+              ]
+            }
+          },
+          "outgoing": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "primaryDiscipline": {
+                  "type": "string",
+                  "enum": [
+                    "actor",
+                    "voice_artist",
+                    "dancer",
+                    "choreographer",
+                    "stunt_performer",
+                    "comedian",
+                    "musician",
+                    "vocalist",
+                    "composer",
+                    "music_producer",
+                    "sound_designer",
+                    "screenwriter",
+                    "playwright",
+                    "script_editor",
+                    "director",
+                    "producer",
+                    "assistant_director",
+                    "cinematographer",
+                    "editor",
+                    "production_designer",
+                    "costume_designer",
+                    "makeup_artist",
+                    "gaffer",
+                    "sound_recordist",
+                    "vfx_artist",
+                    "casting_director",
+                    "talent_agent",
+                    "publicist"
+                  ]
+                },
+                "location": {
+                  "type": "string"
+                },
+                "requestedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": ["id", "name", "headline", "primaryDiscipline", "location", "requestedAt"]
+            }
+          },
+          "following": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["person", "organization"]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": ["kind", "id", "name", "detail"]
+            }
+          },
+          "followerCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "demo": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "viewer",
+          "connections",
+          "incoming",
+          "outgoing",
+          "following",
+          "followerCount",
+          "demo"
+        ]
+      },
       "OpportunitySummaryInput": {
         "type": "object",
         "properties": {
@@ -7095,6 +7346,277 @@
         ],
         "additionalProperties": false
       },
+      "ConnectionsOverview": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "profileId": {
+                "type": "string"
+              }
+            },
+            "required": ["name", "profileId"],
+            "additionalProperties": false
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "primaryDiscipline": {
+                  "type": "string",
+                  "enum": [
+                    "actor",
+                    "voice_artist",
+                    "dancer",
+                    "choreographer",
+                    "stunt_performer",
+                    "comedian",
+                    "musician",
+                    "vocalist",
+                    "composer",
+                    "music_producer",
+                    "sound_designer",
+                    "screenwriter",
+                    "playwright",
+                    "script_editor",
+                    "director",
+                    "producer",
+                    "assistant_director",
+                    "cinematographer",
+                    "editor",
+                    "production_designer",
+                    "costume_designer",
+                    "makeup_artist",
+                    "gaffer",
+                    "sound_recordist",
+                    "vfx_artist",
+                    "casting_director",
+                    "talent_agent",
+                    "publicist"
+                  ]
+                },
+                "location": {
+                  "type": "string"
+                },
+                "connectedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "headline",
+                "primaryDiscipline",
+                "location",
+                "connectedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "incoming": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "primaryDiscipline": {
+                  "type": "string",
+                  "enum": [
+                    "actor",
+                    "voice_artist",
+                    "dancer",
+                    "choreographer",
+                    "stunt_performer",
+                    "comedian",
+                    "musician",
+                    "vocalist",
+                    "composer",
+                    "music_producer",
+                    "sound_designer",
+                    "screenwriter",
+                    "playwright",
+                    "script_editor",
+                    "director",
+                    "producer",
+                    "assistant_director",
+                    "cinematographer",
+                    "editor",
+                    "production_designer",
+                    "costume_designer",
+                    "makeup_artist",
+                    "gaffer",
+                    "sound_recordist",
+                    "vfx_artist",
+                    "casting_director",
+                    "talent_agent",
+                    "publicist"
+                  ]
+                },
+                "location": {
+                  "type": "string"
+                },
+                "requestedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "mutualConnections": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "headline",
+                "primaryDiscipline",
+                "location",
+                "requestedAt",
+                "mutualConnections"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "outgoing": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "primaryDiscipline": {
+                  "type": "string",
+                  "enum": [
+                    "actor",
+                    "voice_artist",
+                    "dancer",
+                    "choreographer",
+                    "stunt_performer",
+                    "comedian",
+                    "musician",
+                    "vocalist",
+                    "composer",
+                    "music_producer",
+                    "sound_designer",
+                    "screenwriter",
+                    "playwright",
+                    "script_editor",
+                    "director",
+                    "producer",
+                    "assistant_director",
+                    "cinematographer",
+                    "editor",
+                    "production_designer",
+                    "costume_designer",
+                    "makeup_artist",
+                    "gaffer",
+                    "sound_recordist",
+                    "vfx_artist",
+                    "casting_director",
+                    "talent_agent",
+                    "publicist"
+                  ]
+                },
+                "location": {
+                  "type": "string"
+                },
+                "requestedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "headline",
+                "primaryDiscipline",
+                "location",
+                "requestedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "following": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["person", "organization"]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": ["kind", "id", "name", "detail"],
+              "additionalProperties": false
+            }
+          },
+          "followerCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "demo": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "viewer",
+          "connections",
+          "incoming",
+          "outgoing",
+          "following",
+          "followerCount",
+          "demo"
+        ],
+        "additionalProperties": false
+      },
       "OpportunitySummary": {
         "type": "object",
         "properties": {
@@ -13147,6 +13669,45 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AccountOverview"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/connections/sample": {
+      "get": {
+        "operationId": "getSampleConnections",
+        "summary": "A fictional member’s connections, requests and follows. Followers are a count only. Demonstration content only; not the caller’s.",
+        "tags": ["connections"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsOverview"
                 }
               }
             }

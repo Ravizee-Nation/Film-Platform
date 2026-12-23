@@ -346,6 +346,16 @@ This slice adds no authentication code and no session, cookie or credential hand
 | Admin `/staff-sign-in`                                                                       | Scaffold  | Describes staff sign-in. No fields; signs nobody in                                                                                                      |
 | Staff sign-in, telling the appellant, actually reversing a decision, partner status criteria | Planned   | Need D7, member accounts, and legal review (D12)                                                                                                         |
 
+## Slice 26: Saved searches and connections (2026-12-23)
+
+| Component                                                                                       | Label     | Notes                                                                                      |
+| ----------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------ |
+| Saved-search rules (`packages/domain/src/saved-searches.ts`)                                    | Complete  | Normalizing, de-duplicating, a cap of 20, and the address a saved search opens             |
+| Web Save this search, `/discover/saved`                                                         | Prototype | Kept in the browser only and listed under Your data. No alerts. Not in the phone app       |
+| Connection rules (`packages/domain/src/connections.ts`), `GET /v1/connections/sample`           | Prototype | Read-only, fictional. Followers are a count, never a list                                  |
+| Web `/profile/connections`, mobile `connections`                                                | Prototype | Nothing can be requested, accepted, removed or followed                                    |
+| Saved searches on the account with alerts; requesting, accepting, removing, following, blocking | Planned   | Need member accounts (D7), and block, report and rate limits before connecting opens (R22) |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

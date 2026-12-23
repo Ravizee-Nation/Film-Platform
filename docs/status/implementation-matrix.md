@@ -67,8 +67,9 @@ cannot be switched on in production.
 22. **Slice 22 (PR 39):** A read-only walkthrough of the sign-up, sign-in and recovery screens.
 23. Slice 23: Registering an organization, and the Owner-only plan and sign-in page.
 24. Slice 24: The investor and project-partnership demonstration: status, projects open to partners, pitch access, a view-only document room, introductions, and the owner’s requests. Read-only; no amounts, offers or payments.
-25. **Slice 25 (this pull request):** Admin appeals (decided by someone other than the original decider), partner status review, and a description of staff sign-in.
-26. Then the remaining member screens: saved searches and connections. Upload stays designed-only until private file storage is approved.
+25. Slice 25: Admin appeals (decided by someone other than the original decider), partner status review, and a description of staff sign-in.
+26. **Slice 26 (this pull request):** Saved searches (this browser only) and connections (read-only sample). This is the last slice that can be built as a demonstration.
+27. Next, once the owner decides: real accounts (D7), private file storage and uploads (STU-04), and the investor area's legal review (D12). Each needs a separate authorization.
 
 Database tables arrive with the first slice that stores real data. Until accounts are approved (D7),
 slices use synthetic data behind `DEMO_CONTENT` and never present mock sign-in as security.

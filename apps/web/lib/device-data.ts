@@ -9,6 +9,7 @@ export const deviceData = [
   { prefix: 'onboarding-draft', label: 'Setup answers and notification choices' },
   { prefix: 'post-draft', label: 'A post you were writing' },
   { prefix: 'saved-listings', label: 'Saved opportunities' },
+  { prefix: 'saved-searches', label: 'Saved Discover searches' },
   { prefix: 'application-draft:', label: 'Application drafts' },
   { prefix: 'listing-draft:', label: 'Listing drafts in an organization workspace' },
   { prefix: 'organization-draft', label: 'A draft organization registration' },

@@ -103,6 +103,24 @@ export async function fetchSampleAccount(
   }
 }
 
+export type ConnectionsOverview = ApiSchemas['ConnectionsOverview'];
+export type ConnectionsResult = { ok: true; overview: ConnectionsOverview } | NotLoaded;
+
+/** Loads the fictional member's connections. Never throws. */
+export async function fetchSampleConnections(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<ConnectionsResult> {
+  try {
+    const { data, response } = await client.GET('/v1/connections/sample', { signal });
+    return data
+      ? { ok: true, overview: data }
+      : { ok: false, reason: response.status === 404 ? 'not_found' : 'unavailable' };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export type InvestorOverview = ApiSchemas['InvestorOverview'];
 export type InvestorProject = ApiSchemas['InvestorProject'];
 export type PitchRequests = ApiSchemas['PitchRequests'];

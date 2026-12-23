@@ -14,6 +14,7 @@ import {
 } from '@film/domain';
 import { useCallback, useReducer, useRef, useState, type FormEvent } from 'react';
 import { ResultCard } from './ResultCards';
+import { SaveSearch } from './SavedSearches';
 import { LoadingState, StateMessage } from './StateViews';
 
 /** The filters a person can set (paging is handled separately). */
@@ -238,6 +239,8 @@ export function Discover({
               ? `${summary}: no results`
               : ''}
       </p>
+
+      <SaveSearch filters={filters} />
 
       {state.status === 'loading' ? <LoadingState label="Searching" announce={false} /> : null}
 

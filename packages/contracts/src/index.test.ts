@@ -9,6 +9,7 @@ import {
   fetchProject,
   fetchSampleApplication,
   fetchSampleAccount,
+  fetchSampleConnections,
   fetchSampleInvestorOverview,
   fetchSampleInvestorProject,
   fetchSamplePitchRequests,
@@ -508,6 +509,7 @@ describe('applications, project and organization helpers', () => {
     ['a project', (c: ReturnType<typeof createApiClient>) => fetchProject(c, 'p'), 'project'],
     ['sharing', (c: ReturnType<typeof createApiClient>) => fetchSampleSharing(c), 'sharing'],
     ['account', (c: ReturnType<typeof createApiClient>) => fetchSampleAccount(c), 'account'],
+    ['overview', (c: ReturnType<typeof createApiClient>) => fetchSampleConnections(c), 'overview'],
     [
       'overview',
       (c: ReturnType<typeof createApiClient>) => fetchSampleInvestorOverview(c),
