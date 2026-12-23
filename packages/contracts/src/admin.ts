@@ -18,6 +18,13 @@ export type AccountAction = ApiSchemas['AccountAction'];
 export type SubmissionFlagList = ApiSchemas['SubmissionFlagList'];
 export type SubmissionFlag = ApiSchemas['SubmissionFlag'];
 export type SubmissionFlagDecision = ApiSchemas['SubmissionFlagDecision'];
+export type PartnerOrganizationList = ApiSchemas['PartnerOrganizationList'];
+export type PartnerOrganization = ApiSchemas['PartnerOrganization'];
+export type PartnerOrganizationDetail = ApiSchemas['PartnerOrganizationDetail'];
+export type SeatRemoval = ApiSchemas['SeatRemoval'];
+export type RightsComplaintList = ApiSchemas['RightsComplaintList'];
+export type RightsComplaint = ApiSchemas['RightsComplaint'];
+export type RightsDecision = ApiSchemas['RightsDecision'];
 export type AuditPage = ApiSchemas['AuditResponse'];
 export type AuditEntry = ApiSchemas['AuditEntry'];
 
@@ -100,6 +107,28 @@ export function adminApi(client: ApiClient) {
     decideSubmissionFlag: (id: string, body: SubmissionFlagDecision) =>
       call<SubmissionFlag>(() =>
         client.POST('/admin/v1/submission-flags/{id}/decision', {
+          params: { path: { id } },
+          body,
+        }),
+      ),
+    partnerOrganizations: () =>
+      call<PartnerOrganizationList>(() => client.GET('/admin/v1/partner-organizations')),
+    partnerOrganization: (id: string) =>
+      call<PartnerOrganizationDetail>(() =>
+        client.GET('/admin/v1/partner-organizations/{id}', { params: { path: { id } } }),
+      ),
+    removePartnerSeat: (id: string, body: SeatRemoval) =>
+      call<PartnerOrganizationDetail>(() =>
+        client.POST('/admin/v1/partner-organizations/{id}/seat-removal', {
+          params: { path: { id } },
+          body,
+        }),
+      ),
+    rightsComplaints: () =>
+      call<RightsComplaintList>(() => client.GET('/admin/v1/rights-complaints')),
+    decideRightsComplaint: (id: string, body: RightsDecision) =>
+      call<RightsComplaint>(() =>
+        client.POST('/admin/v1/rights-complaints/{id}/decision', {
           params: { path: { id } },
           body,
         }),

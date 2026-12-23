@@ -51,7 +51,7 @@ test('a verification officer sees only their modules and queues', async ({ page 
   await expect(nav.getByRole('link')).toHaveText([
     'Overview',
     'Verification',
-    'Seats and subscriptionsPlanned',
+    'Seats and subscriptions',
     'Listing approvals',
     'Security and audit',
   ]);
@@ -139,9 +139,9 @@ test('the owner sees all sixteen modules; unbuilt ones say so honestly', async (
   await expect(page.getByRole('navigation', { name: 'Admin' }).getByRole('link')).toHaveCount(16);
   await page
     .getByRole('navigation', { name: 'Admin' })
-    .getByRole('link', { name: /Rights complaints/ })
+    .getByRole('link', { name: /Profile review/ })
     .click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Rights complaints' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Profile review' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Planned: not built yet' })).toBeVisible();
   const missing = await page.goto('/no-such-module');
   expect(missing!.status()).toBe(404);
@@ -164,13 +164,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
       '/people?q=nobody-here',
       '/audit',
       '/seats',
+      '/seats/org-harbor-lane',
+      '/rights',
+      '/profiles',
     ]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectNoAccessibilityViolations(page);
     }
     await viewAs(page, 'Analyst');
-    for (const path of ['/verification', '/listings', '/reports', '/people', '/submissions']) {
+    for (const path of [
+      '/verification',
+      '/listings',
+      '/reports',
+      '/people',
+      '/submissions',
+      '/seats',
+      '/rights',
+    ]) {
       await page.goto(path);
       await expectNoAccessibilityViolations(page);
     }
@@ -188,6 +199,9 @@ test('usable at tablet width without horizontal scrolling', async ({ page }) => 
     '/submissions',
     '/people',
     '/people/mem-amara',
+    '/seats',
+    '/seats/org-harbor-lane',
+    '/rights',
     '/audit',
   ]) {
     await page.goto(path);

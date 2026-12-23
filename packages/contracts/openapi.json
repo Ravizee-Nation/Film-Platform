@@ -4141,6 +4141,253 @@
           "listings"
         ]
       },
+      "PartnerOrganizationInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "verification": {
+            "type": "string",
+            "enum": ["not_submitted", "pending", "changes_requested", "verified", "denied"]
+          },
+          "seatLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "seatsUsed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "name", "kind", "verification", "seatLimit", "seatsUsed", "synthetic"]
+      },
+      "PartnerOrganizationDetailInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "verification": {
+            "type": "string",
+            "enum": ["not_submitted", "pending", "changes_requested", "verified", "denied"]
+          },
+          "seatLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "seatsUsed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": ["owner", "admin", "recruiter", "reviewer"]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "invited", "removed"]
+                },
+                "since": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "removedBy": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "name", "role", "status", "since"]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "verification",
+          "seatLimit",
+          "seatsUsed",
+          "synthetic",
+          "seats"
+        ]
+      },
+      "PartnerOrganizationListInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartnerOrganizationInput"
+            }
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["items", "demo"]
+      },
+      "SeatRemovalInput": {
+        "type": "object",
+        "properties": {
+          "seatId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": ["seatId", "reason"]
+      },
+      "RightsComplaintInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "claimType": {
+            "type": "string",
+            "enum": ["copyright", "likeness", "trademark", "other"]
+          },
+          "complainant": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "capacity": {
+                "type": "string",
+                "enum": ["owner", "agent"]
+              },
+              "statementConfirmed": {
+                "type": "boolean"
+              }
+            },
+            "required": ["name", "capacity", "statementConfirmed"]
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["portfolio_item", "post", "listing", "profile"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "postedBy": {
+                "type": "string"
+              }
+            },
+            "required": ["type", "id", "label", "postedBy"]
+          },
+          "claimedWork": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "removed", "info_requested", "rejected"]
+          },
+          "decidedBy": {
+            "type": "string"
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "claimType",
+          "complainant",
+          "subject",
+          "claimedWork",
+          "description",
+          "receivedAt",
+          "status",
+          "synthetic"
+        ]
+      },
+      "RightsComplaintListInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RightsComplaintInput"
+            }
+          },
+          "targetHours": {
+            "type": "number"
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["items", "targetHours", "demo"]
+      },
+      "RightsDecisionInput": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["remove", "request_info", "reject"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": ["decision", "reason"]
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -8410,6 +8657,263 @@
           "listings"
         ],
         "additionalProperties": false
+      },
+      "PartnerOrganization": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "verification": {
+            "type": "string",
+            "enum": ["not_submitted", "pending", "changes_requested", "verified", "denied"]
+          },
+          "seatLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "seatsUsed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id", "name", "kind", "verification", "seatLimit", "seatsUsed", "synthetic"],
+        "additionalProperties": false
+      },
+      "PartnerOrganizationDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "verification": {
+            "type": "string",
+            "enum": ["not_submitted", "pending", "changes_requested", "verified", "denied"]
+          },
+          "seatLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "seatsUsed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": ["owner", "admin", "recruiter", "reviewer"]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "invited", "removed"]
+                },
+                "since": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "removedBy": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "name", "role", "status", "since"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "verification",
+          "seatLimit",
+          "seatsUsed",
+          "synthetic",
+          "seats"
+        ],
+        "additionalProperties": false
+      },
+      "PartnerOrganizationList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartnerOrganization"
+            }
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["items", "demo"],
+        "additionalProperties": false
+      },
+      "SeatRemoval": {
+        "type": "object",
+        "properties": {
+          "seatId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": ["seatId", "reason"],
+        "additionalProperties": false
+      },
+      "RightsComplaint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "claimType": {
+            "type": "string",
+            "enum": ["copyright", "likeness", "trademark", "other"]
+          },
+          "complainant": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "capacity": {
+                "type": "string",
+                "enum": ["owner", "agent"]
+              },
+              "statementConfirmed": {
+                "type": "boolean"
+              }
+            },
+            "required": ["name", "capacity", "statementConfirmed"],
+            "additionalProperties": false
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["portfolio_item", "post", "listing", "profile"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "postedBy": {
+                "type": "string"
+              }
+            },
+            "required": ["type", "id", "label", "postedBy"],
+            "additionalProperties": false
+          },
+          "claimedWork": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "removed", "info_requested", "rejected"]
+          },
+          "decidedBy": {
+            "type": "string"
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "claimType",
+          "complainant",
+          "subject",
+          "claimedWork",
+          "description",
+          "receivedAt",
+          "status",
+          "synthetic"
+        ],
+        "additionalProperties": false
+      },
+      "RightsComplaintList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RightsComplaint"
+            }
+          },
+          "targetHours": {
+            "type": "number"
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        },
+        "required": ["items", "targetHours", "demo"],
+        "additionalProperties": false
+      },
+      "RightsDecision": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["remove", "request_info", "reject"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": ["decision", "reason"],
+        "additionalProperties": false
       }
     }
   },
@@ -10304,6 +10808,257 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SubmissionFlag"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/partner-organizations": {
+      "get": {
+        "operationId": "adminListPartnerOrganizations",
+        "summary": "Partner organizations with their verification state and how many seats are in use.",
+        "tags": ["admin"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerOrganizationList"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/partner-organizations/{id}": {
+      "get": {
+        "operationId": "adminGetPartnerOrganization",
+        "summary": "One partner organization and who holds each of its seats.",
+        "tags": ["admin"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerOrganizationDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/partner-organizations/{id}/seat-removal": {
+      "post": {
+        "operationId": "adminRemovePartnerSeat",
+        "summary": "Take away one person's seat in an organization. The only owner seat cannot be removed. A reason is required and the removal is audited. Staff cannot grant seats or change roles.",
+        "tags": ["admin"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatRemovalInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerOrganizationDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/rights-complaints": {
+      "get": {
+        "operationId": "adminListRightsComplaints",
+        "summary": "Rights complaints, longest-waiting first. The complainant's contact details are never returned.",
+        "tags": ["admin"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RightsComplaintList"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/rights-complaints/{id}/decision": {
+      "post": {
+        "operationId": "adminDecideRightsComplaint",
+        "summary": "Take the item down, ask the complainant for more information, or reject the complaint. An item is only taken down on a confirmed complaint. A reason is required and the decision is audited.",
+        "tags": ["admin"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RightsDecisionInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RightsComplaint"
                 }
               }
             }

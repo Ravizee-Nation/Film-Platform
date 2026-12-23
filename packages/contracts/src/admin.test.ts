@@ -150,4 +150,34 @@ describe('adminApi', () => {
       '{"decision":"end_access","reason":"Withdrawn by the creator."}',
     ]);
   });
+
+  it('reads partner seats, removes one, and works rights complaints', async () => {
+    const seen: string[] = [];
+    const client = createApiClient('http://api.test', {
+      fetch: async (request: Request) => {
+        seen.push(`${request.method} ${new URL(request.url).pathname}`);
+        if (request.method === 'POST') seen.push(JSON.stringify(await request.json()));
+        return json({ id: 'x', items: [], demo: true });
+      },
+    });
+    const api = adminApi(client);
+    expect(await api.partnerOrganizations()).toMatchObject({ ok: true });
+    expect(await api.partnerOrganization('org-1')).toMatchObject({ ok: true });
+    expect(
+      await api.removePartnerSeat('org-1', { seatId: 'seat-1', reason: 'Left the company.' }),
+    ).toMatchObject({ ok: true });
+    expect(await api.rightsComplaints()).toMatchObject({ ok: true });
+    expect(
+      await api.decideRightsComplaint('rc-1', { decision: 'reject', reason: 'Not the same work.' }),
+    ).toMatchObject({ ok: true });
+    expect(seen).toEqual([
+      'GET /admin/v1/partner-organizations',
+      'GET /admin/v1/partner-organizations/org-1',
+      'POST /admin/v1/partner-organizations/org-1/seat-removal',
+      '{"seatId":"seat-1","reason":"Left the company."}',
+      'GET /admin/v1/rights-complaints',
+      'POST /admin/v1/rights-complaints/rc-1/decision',
+      '{"decision":"reject","reason":"Not the same work."}',
+    ]);
+  });
 });

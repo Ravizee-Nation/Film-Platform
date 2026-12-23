@@ -4,6 +4,8 @@ import type {
   ListingReviewCase,
   MemberAccount,
   MemberAccountDetail,
+  PartnerOrganizationDetail,
+  RightsComplaint,
   SubmissionFlag,
   VerificationCase,
 } from '@film/contracts';
@@ -16,6 +18,9 @@ import { AdminNav } from './AdminNav';
 import { AuditTable, formatAuditTime } from './AuditTable';
 import { ListingReviewCard } from './ListingReviewCard';
 import { OverviewTable } from './OverviewTable';
+import { RightsComplaintCard } from './RightsComplaintCard';
+import { SeatRemovalCard } from './SeatRemovalCard';
+import { OrganizationsTable, SeatsTable } from './Seats';
 import { PeopleSearch, PeopleTable, PersonSummary } from './People';
 import { PersonActionCard } from './PersonActionCard';
 import { ReportCard } from './ReportCard';
@@ -57,7 +62,7 @@ describe('AdminNav', () => {
       within(partners)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Verification', 'Seats and subscriptionsPlanned', 'Listing approvals']);
+    ).toEqual(['Verification', 'Seats and subscriptions', 'Listing approvals']);
     expect(screen.getByRole('link', { name: 'Verification' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -618,6 +623,210 @@ describe('SubmissionFlagCard', () => {
     );
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.getByText('Can open it now').nextElementSibling).toHaveTextContent(who);
+    expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
+  });
+});
+
+const harbor: PartnerOrganizationDetail = {
+  id: 'org-harbor',
+  name: 'Harbor Lane Casting',
+  kind: 'Casting company',
+  verification: 'verified',
+  seatLimit: 3,
+  seatsUsed: 3,
+  synthetic: true,
+  seats: [
+    {
+      id: 's-ruth',
+      name: 'Ruth Adeyemi',
+      role: 'owner',
+      status: 'active',
+      since: '2026-09-01T10:00:00.000Z',
+    },
+    {
+      id: 's-ben',
+      name: 'Ben Foster',
+      role: 'recruiter',
+      status: 'active',
+      since: '2026-10-01T10:00:00.000Z',
+    },
+    {
+      id: 's-inv',
+      name: 'Invitation sent',
+      role: 'reviewer',
+      status: 'invited',
+      since: '2026-12-01T10:00:00.000Z',
+    },
+    {
+      id: 's-old',
+      name: 'Isha Patel',
+      role: 'reviewer',
+      status: 'removed',
+      since: '2026-09-15T10:00:00.000Z',
+      removedBy: 'Theo Lindqvist',
+    },
+  ],
+};
+
+describe('Seats', () => {
+  it('lists organizations with verification in words and seats in use', () => {
+    render(
+      <OrganizationsTable
+        items={[
+          harbor,
+          { ...harbor, id: 'org-2', name: 'Asante Films', verification: 'pending', seatsUsed: 1 },
+        ]}
+      />,
+    );
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent(
+      'Harbor Lane CastingCasting companyVerified3 of 3All seats taken',
+    );
+    expect(rows[1]).toHaveTextContent('Pending review1 of 3');
+    expect(rows[1]).not.toHaveTextContent('All seats taken');
+    expect(screen.getByRole('link', { name: 'Harbor Lane Casting' })).toHaveAttribute(
+      'href',
+      '/seats/org-harbor',
+    );
+  });
+
+  it('says so when there are no organizations', () => {
+    render(<OrganizationsTable items={[]} />);
+    expect(
+      screen.getByRole('heading', { name: 'No partner organizations yet' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows who holds each seat, its role and status, and who removed one', () => {
+    render(<SeatsTable organization={harbor} />);
+    const table = screen.getByRole('table', { name: 'Seats: 3 of 3 in use' });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent('Ruth AdeyemiOwnerActive2026-09-01');
+    expect(rows[2]).toHaveTextContent('Invitation sentReviewerInvited');
+    expect(rows[3]).toHaveTextContent('Removed by the agencyby Theo Lindqvist');
+  });
+
+  it('offers every seat except the only owner and removed ones, and says why', async () => {
+    const decide = vi.fn(
+      async (_previous: DecisionState, formData: FormData): Promise<DecisionState> => {
+        expect(Object.fromEntries(formData)).toEqual({
+          caseId: 'org-harbor',
+          decision: 's-ben',
+          reason: 'Left the company in November.',
+        });
+        return { status: 'done', message: 'Ben Foster no longer holds a seat.' };
+      },
+    );
+    render(<SeatRemovalCard organization={harbor} decide={decide} />);
+    const group = screen.getByRole('group', { name: 'Seat to remove' });
+    expect(
+      within(group)
+        .getAllByRole('radio')
+        .map((radio) => radio.getAttribute('value')),
+    ).toEqual(['s-ben', 's-inv']);
+    expect(screen.getByText(/The only owner seat is not offered/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Ben Foster (Recruiter)' }));
+    fireEvent.change(screen.getByLabelText(/Reason \(required/), {
+      target: { value: 'Left the company in November.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove seat' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('no longer holds a seat');
+  });
+
+  it('offers an owner once a second active owner exists, and no form when only the owner is left', () => {
+    const second = { ...harbor.seats[1]!, id: 's-two', role: 'owner' as const, name: 'Tom Okoro' };
+    const { unmount } = render(
+      <SeatRemovalCard
+        organization={{ ...harbor, seats: [...harbor.seats, second] }}
+        decide={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('radio', { name: 'Ruth Adeyemi (Owner)' })).toBeInTheDocument();
+    expect(screen.queryByText(/The only owner seat is not offered/)).toBeNull();
+    unmount();
+    render(
+      <SeatRemovalCard organization={{ ...harbor, seats: [harbor.seats[0]!] }} decide={vi.fn()} />,
+    );
+    expect(screen.getByRole('heading', { name: 'No seat can be removed' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove seat' })).toBeNull();
+  });
+});
+
+const complaint: RightsComplaint = {
+  id: 'rc-1',
+  claimType: 'likeness',
+  complainant: { name: 'Amara Okafor', capacity: 'owner', statementConfirmed: true },
+  subject: {
+    type: 'listing',
+    id: 'lst-1',
+    label: 'Listing "Extras for an evening shoot"',
+    postedBy: 'Brightway Extras',
+  },
+  claimedWork: 'My headshot.',
+  description: 'The listing uses my headshot without asking.',
+  receivedAt: '2026-12-09T08:00:00.000Z',
+  status: 'open',
+  synthetic: true,
+};
+
+describe('RightsComplaintCard', () => {
+  it('shows the claim, the item and who complained, never contact details', () => {
+    render(<RightsComplaintCard item={complaint} now={NOW} targetHours={72} decide={vi.fn()} />);
+    const card = screen.getByRole('article', { name: 'Listing "Extras for an evening shoot"' });
+    expect(card).toHaveTextContent('Name, image or voice · Listing · posted by Brightway Extras');
+    expect(within(card).getByText('Complaint from').nextElementSibling).toHaveTextContent(
+      'Amara Okafor, the rights holder',
+    );
+    expect(within(card).getByText('Statement').nextElementSibling).toHaveTextContent('Confirmed');
+    expect(card).toHaveTextContent('My headshot.');
+    expect(card).toHaveTextContent('Contact details are held on file and are not shown here.');
+    expect(
+      within(screen.getByRole('group', { name: 'Decision' }))
+        .getAllByRole('radio')
+        .map((radio) => radio.getAttribute('value')),
+    ).toEqual(['remove', 'request_info', 'reject']);
+    expect(screen.getByLabelText(/Reason \(required/)).toHaveAccessibleDescription(
+      /Both the complainant and the person who posted the item are told/,
+    );
+  });
+
+  it('does not offer a takedown on an unconfirmed complaint, and says why', () => {
+    render(
+      <RightsComplaintCard
+        item={{
+          ...complaint,
+          complainant: { name: 'Halden Literary', capacity: 'agent', statementConfirmed: false },
+        }}
+        now={NOW}
+        targetHours={72}
+        decide={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Complaint from').nextElementSibling).toHaveTextContent(
+      'Halden Literary, acting for the rights holder',
+    );
+    expect(screen.getByText('Statement').nextElementSibling).toHaveTextContent('Not confirmed');
+    expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
+      'request_info',
+      'reject',
+    ]);
+    expect(screen.getByText(/Halden Literary has not confirmed/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['removed', 'Taken down by Mei Tanaka'],
+    ['info_requested', 'More information requested by Mei Tanaka'],
+    ['rejected', 'Rejected by Mei Tanaka'],
+  ] as const)('a complaint that is %s says so and offers no form', (status, text) => {
+    render(
+      <RightsComplaintCard
+        item={{ ...complaint, status, decidedBy: 'Mei Tanaka' }}
+        now={NOW}
+        targetHours={72}
+        decide={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
   });
 });

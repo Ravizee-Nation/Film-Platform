@@ -2,12 +2,14 @@
 import {
   LISTING_REVIEW_TARGET_HOURS,
   REPORT_REVIEW_TARGET_HOURS,
+  RIGHTS_COMPLAINT_TARGET_HOURS,
   SUBMISSION_FLAG_TARGET_HOURS,
   opportunityKindLabel,
   type AdminOverview,
   type ContentReport,
   type ListingReviewCase,
   type OpportunityKind,
+  type RightsComplaint,
   type StaffPermission,
   type SubmissionFlag,
   type VerificationCase,
@@ -303,14 +305,6 @@ type Queue = AdminOverview['queues'][number] & { permission: StaffPermission };
 
 const DEMO_QUEUES: readonly Queue[] = [
   {
-    module: 'ip',
-    label: 'Rights complaints',
-    waiting: 2,
-    oldestHours: 30,
-    targetHours: 72,
-    permission: 'ip.review',
-  },
-  {
     module: 'support',
     label: 'Support requests',
     waiting: 11,
@@ -351,6 +345,7 @@ export function demoQueues(
     listings: readonly ListingReviewCase[];
     reports: readonly ContentReport[];
     flags: readonly SubmissionFlag[];
+    complaints: readonly RightsComplaint[];
   },
   now: Date,
 ): AdminOverview['queues'] {
@@ -393,6 +388,16 @@ export function demoQueues(
         permission: 'submissions.oversee',
       },
       live.flags.filter((item) => item.status === 'open').map((item) => item.raisedAt),
+      now,
+    ),
+    liveQueue(
+      {
+        module: 'ip',
+        label: 'Rights complaints',
+        targetHours: RIGHTS_COMPLAINT_TARGET_HOURS,
+        permission: 'ip.review',
+      },
+      live.complaints.filter((item) => item.status === 'open').map((item) => item.receivedAt),
       now,
     ),
     ...DEMO_QUEUES,

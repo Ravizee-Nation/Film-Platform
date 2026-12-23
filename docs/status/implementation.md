@@ -219,6 +219,18 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Really ending a recipient's access; takedown notices                              | Planned   | Needs stored submissions and file storage with per-recipient access (R17). Rights complaints and notices belong to the Rights complaints module                                                                                  |
 | Telling the member, appeals, deleting an account, exporting a member's data       | Planned   | Needs notifications and accounts; deletion and export are legal obligations to design with advice                                                                                                                                |
 
+## Slice 14: Partner seats and rights complaints (2026-12-23)
+
+| Component                                                                                   | Label     | Notes                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Seat oversight rules (`packages/domain/src/partner-seats.ts`)                               | Complete  | Seats in use, and why a seat cannot be removed: an organization always keeps one active owner                                                                                   |
+| Rights complaint rules (`packages/domain/src/rights.ts`)                                    | Complete  | Claim types, three decisions, and the rule that an item is only taken down on a confirmed complaint. The contract has no field for the complainant's contact details            |
+| `GET /admin/v1/partner-organizations`, `GET .../{id}`, `POST .../{id}/seat-removal`         | Prototype | Staff permission `seats.manage`. Removal needs a reason and is audited before it applies. There is no route to grant a seat or change a role. Invented organizations, in memory |
+| `GET /admin/v1/rights-complaints`, `POST /admin/v1/rights-complaints/{id}/decision`         | Prototype | Staff permission `ip.review`. Take down, ask for more or reject, with a required reason, audited. Invented complaints, in memory. The overview counts the live queue            |
+| Admin web: Seats and subscriptions, one organization, Rights complaints                     | Prototype | Browser-tested with accessibility scans in light and dark mode and at tablet width                                                                                              |
+| Really removing a seat holder's access; plans, seat limits by plan, billing                 | Planned   | Needs organizations and seats in the database with per-request checks (R23); plans and prices are an open owner decision                                                        |
+| Receiving complaints, replies from the poster, restoring an item, repeat-infringer handling | Planned   | Needs a public complaint form, notifications and stored content. The whole procedure needs legal advice first (R38)                                                             |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

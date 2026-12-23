@@ -70,6 +70,25 @@ const ROUTES: {
     permission: 'submissions.oversee',
     payload: { decision: 'end_access', reason: REASON },
   },
+  { method: 'GET', url: '/admin/v1/partner-organizations', permission: 'seats.manage' },
+  {
+    method: 'GET',
+    url: '/admin/v1/partner-organizations/org-harbor-lane',
+    permission: 'seats.manage',
+  },
+  {
+    method: 'POST',
+    url: '/admin/v1/partner-organizations/org-harbor-lane/seat-removal',
+    permission: 'seats.manage',
+    payload: { seatId: 'seat-ben', reason: REASON },
+  },
+  { method: 'GET', url: '/admin/v1/rights-complaints', permission: 'ip.review' },
+  {
+    method: 'POST',
+    url: '/admin/v1/rights-complaints/rc-headshot-reuse/decision',
+    permission: 'ip.review',
+    payload: { decision: 'remove', reason: REASON },
+  },
   { method: 'GET', url: '/admin/v1/audit-log', permission: 'audit.read_own' },
 ];
 
@@ -84,7 +103,7 @@ describe('admin access: who can reach what', () => {
       );
     const covered = ROUTES.map(
       (route) =>
-        `${route.method} ${route.url.replace(/vc-ridgeway|lr-harbor-market-scene|rp-fee-casting|mem-amara|sf-salt-road-withdrawn/, '{id}')}`,
+        `${route.method} ${route.url.replace(/vc-ridgeway|lr-harbor-market-scene|rp-fee-casting|mem-amara|sf-salt-road-withdrawn|org-harbor-lane|rc-headshot-reuse/, '{id}')}`,
     );
     expect(declared.sort()).toEqual(covered.sort());
   });
