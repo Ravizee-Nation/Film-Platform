@@ -10,6 +10,7 @@ export * from './moderation';
 export * from './accounts';
 export * from './opportunities';
 export * from './application-draft';
+export * from './auth-preview';
 export * from './sharing';
 export * from './studio';
 export * from './studio-projects';

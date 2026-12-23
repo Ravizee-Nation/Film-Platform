@@ -843,6 +843,7 @@ textarea.input {
 }
 
 .chip[aria-current='page'],
+.chip[aria-current='step'],
 .chip[aria-current='true'] {
   background: var(--color-accent);
   border-color: var(--color-accent);

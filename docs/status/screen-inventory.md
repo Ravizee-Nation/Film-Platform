@@ -13,7 +13,7 @@ being complete: the statuses below are cumulative and strict.
 | Tested     | Functional, with automated tests for its states, accessibility and responsiveness    |
 | Accepted   | Reviewed and accepted by the owner against the blueprint's acceptance criteria       |
 
-Last updated: 2026-12-23 (slice 21). Counts: Tested 29, Mocked 49, Scaffolded 3, Designed 23, Accepted 0. Total 104 (the blueprint's 102, plus the public project and organization pages added in slice 18).
+Last updated: 2026-12-23 (slice 22). Counts: Tested 29, Mocked 49, Scaffolded 8, Designed 18, Accepted 0. Total 104 (the blueprint's 102, plus the public project and organization pages added in slice 18).
 
 Phase marked * is a proposed roadmap change awaiting owner approval. Workstream numbers are from the
 Full Platform Development Authorization (2026-12-10).
@@ -29,15 +29,15 @@ Full Platform Development Authorization (2026-12-10).
 
 ## Sign up and sign in
 
-| ID      | Screen                          | Who     | Surface  | Phase | Workstream   | Status     | Notes                                                                                                                                  |
-| ------- | ------------------------------- | ------- | -------- | ----- | ------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| AUTH-01 | Sign up: email only             | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Web `/sign-up` says accounts are not open and describes the verify-first flow. It has no fields and collects nothing. No mobile screen |
-| AUTH-02 | Check your email                | Visitor | App, web | 1     | 7 (needs D7) | Designed   |                                                                                                                                        |
-| AUTH-03 | Set your password from the link | Visitor | App, web | 1     | 7 (needs D7) | Designed   |                                                                                                                                        |
-| AUTH-04 | Sign in                         | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Web `/sign-in`: the same "accounts are not open" page, with no fields. No mobile screen                                                |
-| AUTH-05 | Forgot password                 | Visitor | App, web | 1     | 7 (needs D7) | Designed   |                                                                                                                                        |
-| AUTH-06 | Continue with Apple or Google   | Visitor | App, web | 1     | 7 (needs D7) | Designed   |                                                                                                                                        |
-| AUTH-07 | Age and terms confirmation      | Visitor | App, web | 1     | 7 (needs D7) | Designed   |                                                                                                                                        |
+| ID      | Screen                          | Who     | Surface  | Phase | Workstream   | Status     | Notes                                                                                                                                                                                                                                                                                                   |
+| ------- | ------------------------------- | ------- | -------- | ----- | ------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AUTH-01 | Sign up: email only             | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Described, not built: a step in the read-only walkthrough at web `/sign-up/preview` and `/sign-in/preview`, mobile `auth-preview`. No fields; nothing can be typed or collected. The real screen needs the authentication decision (D7). Tested                                                         |
+| AUTH-02 | Check your email                | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Described, not built: a step in the read-only walkthrough at web `/sign-up/preview` and `/sign-in/preview`, mobile `auth-preview`. No fields; nothing can be typed or collected. The real screen needs the authentication decision (D7). Tested                                                         |
+| AUTH-03 | Set your password from the link | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Described, not built: a step in the read-only walkthrough at web `/sign-up/preview` and `/sign-in/preview`, mobile `auth-preview`. No fields; nothing can be typed or collected. The real screen needs the authentication decision (D7). Tested                                                         |
+| AUTH-04 | Sign in                         | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Described, not built: a step in the read-only walkthrough at web `/sign-up/preview` and `/sign-in/preview`, mobile `auth-preview`. No fields; nothing can be typed or collected. The real screen needs the authentication decision (D7). Tested                                                         |
+| AUTH-05 | Forgot password                 | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Described, not built: a step in the read-only walkthrough at web `/sign-up/preview` and `/sign-in/preview`, mobile `auth-preview`. No fields; nothing can be typed or collected. The real screen needs the authentication decision (D7). Tested                                                         |
+| AUTH-06 | Continue with Apple or Google   | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Described, not built: a step in the read-only walkthrough at web `/sign-up/preview` and `/sign-in/preview`, mobile `auth-preview`. No fields; nothing can be typed or collected. The real screen needs the authentication decision (D7). Tested Apple and Google remain Not Run — Prerequisite Missing. |
+| AUTH-07 | Age and terms confirmation      | Visitor | App, web | 1     | 7 (needs D7) | Scaffolded | Described, not built: a step in the read-only walkthrough at web `/sign-up/preview` and `/sign-in/preview`, mobile `auth-preview`. No fields; nothing can be typed or collected. The real screen needs the authentication decision (D7). Tested                                                         |
 
 ## Onboarding
 

@@ -39,6 +39,11 @@ export function WelcomeScreen() {
       <Button label="Set up your profile" onPress={() => router.push('/onboarding')} />
       <Button
         variant="secondary"
+        label="See how sign-in will work"
+        onPress={() => router.push('/auth-preview/register')}
+      />
+      <Button
+        variant="secondary"
         label="Browse opportunities"
         onPress={() => router.push('/opportunities')}
       />

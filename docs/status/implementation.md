@@ -306,6 +306,16 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Policies page                                                                                                             | Scaffold  | Six documents listed as not yet written. No legal text exists; all of it needs a lawyer before accounts open                                                          |
 | Changing email or password, second step, signing out devices, blocking, account download and deletion, contacting support | Planned   | Need member accounts (D7); deletion and export also need the storage design                                                                                           |
 
+## Slice 22: Sign-in walkthrough (2026-12-23)
+
+| Component                                                         | Label    | Notes                                                                                                                                                               |
+| ----------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Walkthrough content (`packages/domain/src/auth-preview.ts`)       | Complete | Two journeys (creating an account; signing in and recovering access) covering AUTH-01 to AUTH-07: what each screen asks for, what happens next, and its protections |
+| Web `/sign-up/preview`, `/sign-in/preview`; mobile `auth-preview` | Scaffold | A description of each screen. No input, form or button on the web; on the phone the only buttons move between descriptions. Nothing can be typed or collected       |
+| Real sign-up, sign-in, recovery, Apple and Google                 | Planned  | Unchanged: the isolated trial (PR 7) stays unmerged. Needs the physical-device checks, C1 to C5, the security review, an email provider and final D7 approval       |
+
+This slice adds no authentication code and no session, cookie or credential handling.
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements
