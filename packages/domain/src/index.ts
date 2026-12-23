@@ -12,6 +12,7 @@ export * from './opportunities';
 export * from './application-draft';
 export * from './sharing';
 export * from './studio';
+export * from './studio-projects';
 export * from './onboarding';
 export * from './messaging';
 export * from './workspace';

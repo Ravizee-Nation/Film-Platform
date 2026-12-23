@@ -90,7 +90,15 @@ describe('StudioShell', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Overview', 'Profile', 'Credits', 'Portfolio', 'Written works', 'Sharing']);
+    ).toEqual([
+      'Overview',
+      'Profile',
+      'Credits',
+      'Portfolio',
+      'Written works',
+      'Projects',
+      'Sharing',
+    ]);
     expect(within(nav).getByRole('link', { name: 'Credits' })).toHaveAttribute(
       'aria-current',
       'page',

@@ -7,6 +7,7 @@ export const studioPages = [
   { key: 'credits', label: 'Credits', path: '/studio/credits' },
   { key: 'portfolio', label: 'Portfolio', path: '/studio/portfolio' },
   { key: 'works', label: 'Written works', path: '/studio/works' },
+  { key: 'projects', label: 'Projects', path: '/studio/projects' },
   { key: 'sharing', label: 'Sharing', path: '/studio/sharing' },
 ] as const;
 export type StudioPageKey = (typeof studioPages)[number]['key'];

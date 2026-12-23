@@ -37,6 +37,7 @@ export default function RootLayout() {
         <Stack.Screen name="studio/credits" options={{ title: 'Studio: Credits' }} />
         <Stack.Screen name="studio/portfolio" options={{ title: 'Studio: Portfolio' }} />
         <Stack.Screen name="studio/works" options={{ title: 'Studio: Written works' }} />
+        <Stack.Screen name="studio/projects" options={{ title: 'Studio: Projects' }} />
         <Stack.Screen name="studio/sharing" options={{ title: 'Studio: Sharing' }} />
         <Stack.Screen name="dev/status" options={{ title: 'Developer tools' }} />
         <Stack.Screen name="poc/feed" options={{ title: 'Feed scroll test' }} />

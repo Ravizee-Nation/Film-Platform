@@ -61,8 +61,9 @@ cannot be switched on in production.
 16. **Slice 16 (PR 33):** Home: an article or post on its own page with comments, and the post composer.
 17. **Slice 17 (PR 34):** Opportunities: my applications tracker, application receipt and timeline, saved listings.
 18. **Slice 18 (PR 35):** Discover: public project and organization pages, linked from Discover, the feed and listings.
-19. **Slice 19 (this pull request):** Creator Studio: who can open my work (shares and access requests), and editing an entry in place.
-20. Then the remaining member and partner screens, and demonstration-only sign-in and investor screens, each as its own slice.
+19. **Slice 19 (PR 36):** Creator Studio: who can open my work (shares and access requests), and editing an entry in place.
+20. **Slice 20 (this pull request):** Creator Studio: the project editor.
+21. Then the remaining member and partner screens, and demonstration-only sign-in and investor screens, each as its own slice.
 
 Database tables arrive with the first slice that stores real data. Until accounts are approved (D7),
 slices use synthetic data behind `DEMO_CONTENT` and never present mock sign-in as security.
