@@ -123,6 +123,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/projects/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A public project page: the public description, team and open listings. Materials are named, never included. */
+    get: operations['getProject'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/organizations/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A public organization page with its open listings and projects. */
+    get: operations['getOrganization'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/opportunities': {
     parameters: {
       query?: never;
@@ -1246,6 +1280,94 @@ export interface components {
         alt: string;
       }[];
       restrictedPortfolioCount: number;
+    };
+    ProjectDetailInput: {
+      /** @constant */
+      type: 'project';
+      id: string;
+      title: string;
+      format: string;
+      /** @enum {string} */
+      stage: 'Development' | 'Pre-production' | 'Production' | 'Post-production' | 'Released';
+      logline: string;
+      ownerName: string;
+      location: string;
+      seeking: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      synthetic: boolean;
+      owner: {
+        /** @enum {string} */
+        type: 'person' | 'organization';
+        id: string | null;
+        name: string;
+      };
+      synopsis: string;
+      team: {
+        name: string;
+        role: string;
+        profileId: string | null;
+      }[];
+      materials: {
+        label: string;
+        /** @enum {string} */
+        access: 'public' | 'on_request';
+      }[];
+      listings: {
+        id: string;
+        title: string;
+      }[];
+    };
+    OrganizationDetailInput: {
+      /** @constant */
+      type: 'organization';
+      id: string;
+      name: string;
+      kind: string;
+      location: string;
+      about: string;
+      verified: boolean;
+      openOpportunities: number;
+      synthetic: boolean;
+      listings: {
+        id: string;
+        title: string;
+        kind: string;
+        /** Format: date */
+        deadline?: string;
+      }[];
+      projects: {
+        id: string;
+        title: string;
+        format: string;
+      }[];
     };
     StaffIdentityInput: {
       id: string;
@@ -3090,6 +3212,94 @@ export interface components {
       }[];
       restrictedPortfolioCount: number;
     };
+    ProjectDetail: {
+      /** @constant */
+      type: 'project';
+      id: string;
+      title: string;
+      format: string;
+      /** @enum {string} */
+      stage: 'Development' | 'Pre-production' | 'Production' | 'Post-production' | 'Released';
+      logline: string;
+      ownerName: string;
+      location: string;
+      seeking: (
+        | 'actor'
+        | 'voice_artist'
+        | 'dancer'
+        | 'choreographer'
+        | 'stunt_performer'
+        | 'comedian'
+        | 'musician'
+        | 'vocalist'
+        | 'composer'
+        | 'music_producer'
+        | 'sound_designer'
+        | 'screenwriter'
+        | 'playwright'
+        | 'script_editor'
+        | 'director'
+        | 'producer'
+        | 'assistant_director'
+        | 'cinematographer'
+        | 'editor'
+        | 'production_designer'
+        | 'costume_designer'
+        | 'makeup_artist'
+        | 'gaffer'
+        | 'sound_recordist'
+        | 'vfx_artist'
+        | 'casting_director'
+        | 'talent_agent'
+        | 'publicist'
+      )[];
+      synthetic: boolean;
+      owner: {
+        /** @enum {string} */
+        type: 'person' | 'organization';
+        id: string | null;
+        name: string;
+      };
+      synopsis: string;
+      team: {
+        name: string;
+        role: string;
+        profileId: string | null;
+      }[];
+      materials: {
+        label: string;
+        /** @enum {string} */
+        access: 'public' | 'on_request';
+      }[];
+      listings: {
+        id: string;
+        title: string;
+      }[];
+    };
+    OrganizationDetail: {
+      /** @constant */
+      type: 'organization';
+      id: string;
+      name: string;
+      kind: string;
+      location: string;
+      about: string;
+      verified: boolean;
+      openOpportunities: number;
+      synthetic: boolean;
+      listings: {
+        id: string;
+        title: string;
+        kind: string;
+        /** Format: date */
+        deadline?: string;
+      }[];
+      projects: {
+        id: string;
+        title: string;
+        format: string;
+      }[];
+    };
     StaffIdentity: {
       id: string;
       name: string;
@@ -4892,6 +5102,86 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PersonProfile'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getProject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProjectDetail'];
+        };
+      };
+      /** @description Default Response */
+      '4XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Default Response */
+      '5XX': {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getOrganization: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Default Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrganizationDetail'];
         };
       };
       /** @description Default Response */

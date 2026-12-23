@@ -2,16 +2,16 @@ import type { FeedItem } from '@film/contracts';
 import { feedKindLabels, formatDuration, formatRelativeTime, initials } from '@film/domain';
 import Link from 'next/link';
 
-/** Where a feed link leads. Listings have their own page; the rest open their section for now. */
+/** Where a feed link leads. Resources have no page yet, so they open Discover. */
 function linkPath(link: NonNullable<FeedItem['link']>): string {
   switch (link.type) {
     case 'opportunity':
     case 'event':
       return `/opportunities/${link.id}`;
     case 'project':
-      return '/discover?type=projects';
+      return `/projects/${link.id}`;
     case 'organization':
-      return '/discover?type=organizations';
+      return `/organizations/${link.id}`;
     case 'resource':
       return '/discover';
   }

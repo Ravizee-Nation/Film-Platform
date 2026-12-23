@@ -1,10 +1,14 @@
 import {
   createApiClient,
   fetchDiscoverPage,
+  fetchOrganization,
   fetchPersonProfile,
+  fetchProject,
   type DiscoverPageResult,
   type DiscoverQuery,
+  type OrganizationResult,
   type PersonProfileResult,
+  type ProjectResult,
 } from '@film/contracts';
 import type { DiscoverQuery as DomainDiscoverQuery } from '@film/domain';
 import { apiBaseUrl } from './api';
@@ -31,3 +35,9 @@ export const loadDiscoverPage: DiscoverLoader = (filters, cursor) =>
 
 export const loadPersonProfile: ProfileLoader = (id) =>
   fetchPersonProfile(createApiClient(apiBaseUrl()), id);
+
+export type ProjectLoader = (id: string) => Promise<ProjectResult>;
+export type OrganizationLoader = (id: string) => Promise<OrganizationResult>;
+export const loadProject: ProjectLoader = (id) => fetchProject(createApiClient(apiBaseUrl()), id);
+export const loadOrganization: OrganizationLoader = (id) =>
+  fetchOrganization(createApiClient(apiBaseUrl()), id);

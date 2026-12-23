@@ -8,6 +8,9 @@ export default function OpportunityRoute() {
     <OpportunityScreen
       id={id}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/opportunities'))}
+      onOpenOrganization={(organizationId) =>
+        router.push({ pathname: '/organizations/[id]', params: { id: organizationId } })
+      }
       onApply={(listingId) =>
         router.push({ pathname: '/opportunity/[id]/apply', params: { id: listingId } })
       }

@@ -1,7 +1,12 @@
 // SYNTHETIC DEMONSTRATION CONTENT. Every person, organization, project and credit
 // here is invented. Served only when DEMO_CONTENT is on (never in production).
 // IDs match the authors in demo/feed.ts so the feed and Discover describe one world.
-import type { OrganizationSummary, PersonProfile, ProjectSummary } from '@film/domain';
+import type {
+  OrganizationSummary,
+  PersonProfile,
+  ProjectDetail,
+  ProjectSummary,
+} from '@film/domain';
 
 type Person = Omit<PersonProfile, 'synthetic' | 'creditsCount' | 'portfolioCount'>;
 
@@ -592,3 +597,91 @@ export const DEMO_ORGANIZATIONS: readonly OrganizationSummary[] = [
     openOpportunities: 0,
   }),
 ];
+
+interface ProjectExtra {
+  owner: ProjectDetail['owner'];
+  synopsis: string;
+  team: ProjectDetail['team'];
+  materials: ProjectDetail['materials'];
+  /** Listing ids from demo/opportunities.ts attached to this project. */
+  listingIds: readonly string[];
+}
+
+const personOwner = (id: string) => ({
+  type: 'person' as const,
+  id,
+  name: DEMO_PEOPLE.find((person) => person.id === id)!.name,
+});
+const orgOwner = (id: string) => ({
+  type: 'organization' as const,
+  id,
+  name: DEMO_ORGANIZATIONS.find((organization) => organization.id === id)!.name,
+});
+const member = (id: string, role: string) => ({
+  name: DEMO_PEOPLE.find((person) => person.id === id)!.name,
+  role,
+  profileId: id,
+});
+
+/** What each invented project adds to its summary. Keyed by project id. */
+export const DEMO_PROJECT_EXTRAS: Readonly<Record<string, ProjectExtra>> = {
+  'proj-salt-road': {
+    owner: orgOwner('org-northlight'),
+    synopsis:
+      'Mara comes home for a funeral and finds the lighthouse mortgaged to a man nobody in the village will name. Shooting on the north-east coast over six weeks.',
+    team: [
+      { name: 'Northlight Pictures', role: 'Production company', profileId: null },
+      member('mem-diego', 'Composer'),
+    ],
+    materials: [
+      { label: 'One-page synopsis', access: 'public' },
+      { label: 'Shooting script', access: 'on_request' },
+      { label: 'Casting breakdown', access: 'on_request' },
+    ],
+    listingIds: ['opp-salt-road-mara'],
+  },
+  'proj-two-chairs': {
+    owner: personOwner('mem-kofi'),
+    synopsis:
+      'A ten-minute two-hander set over one week in a Birmingham barbershop, shot in a single location.',
+    team: [member('mem-kofi', 'Writer and director')],
+    materials: [
+      { label: 'Logline and one-page outline', access: 'public' },
+      { label: 'Script', access: 'on_request' },
+    ],
+    listingIds: ['opp-asante-two-chairs'],
+  },
+  'proj-crossing': {
+    owner: personOwner('mem-lena'),
+    synopsis:
+      'A six-part series about a ferry crew on the last winter of a route that is about to close.',
+    team: [member('mem-lena', 'Writer')],
+    materials: [
+      { label: 'Series outline', access: 'on_request' },
+      { label: 'Pilot script', access: 'on_request' },
+    ],
+    listingIds: [],
+  },
+  'proj-gold-thread': {
+    owner: orgOwner('org-ridgeway'),
+    synopsis: 'An album of songs written with textile workers, recorded live over two weekends.',
+    team: [{ name: 'Ridgeway Sound', role: 'Producer', profileId: null }],
+    materials: [{ label: 'Two demo recordings', access: 'public' }],
+    listingIds: ['opp-ridgeway-session-vocalist'],
+  },
+  'proj-paper-lanterns': {
+    owner: orgOwner('org-northlight'),
+    synopsis:
+      'A family animation about a girl who repairs the lanterns for her town’s river festival.',
+    team: [{ name: 'Northlight Pictures', role: 'Production company', profileId: null }],
+    materials: [],
+    listingIds: [],
+  },
+  'proj-late-shift': {
+    owner: personOwner('mem-jordan'),
+    synopsis: 'A documentary following three night-bus drivers through one winter.',
+    team: [member('mem-jordan', 'Director')],
+    materials: [{ label: 'Teaser description', access: 'public' }],
+    listingIds: [],
+  },
+};

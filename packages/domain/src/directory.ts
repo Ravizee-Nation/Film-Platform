@@ -228,3 +228,60 @@ export function describeDiscoverQuery(
   const noun = discoverTypes.find((type) => type.key === query.type)!.label;
   return parts.length === 0 ? `All ${noun.toLowerCase()}` : `${noun}: ${parts.join(', ')}`;
 }
+
+/** Who owns a project: a person with a public profile, or an organization. */
+export const projectOwnerSchema = z.object({
+  type: z.enum(['person', 'organization']),
+  /** The profile or organization page to open; null when there is none. */
+  id: z.string().nullable(),
+  name: z.string(),
+});
+
+/** How much of a project's material a visitor can see. Documents are never public. */
+export const projectMaterialAccess = ['public', 'on_request'] as const;
+export const projectMaterialAccessLabels: Record<(typeof projectMaterialAccess)[number], string> = {
+  public: 'Public',
+  on_request: 'On request',
+};
+
+export const projectDetailSchema = z
+  .object({
+    ...projectSummarySchema.shape,
+    owner: projectOwnerSchema,
+    /** A public paragraph about the project. Never the script or the deck. */
+    synopsis: z.string(),
+    team: z.array(
+      z.object({ name: z.string(), role: z.string(), profileId: z.string().nullable() }),
+    ),
+    /** Names only. The files themselves are never part of this response. */
+    materials: z.array(z.object({ label: z.string(), access: z.enum(projectMaterialAccess) })),
+    /** Open listings attached to this project. */
+    listings: z.array(z.object({ id: z.string(), title: z.string() })),
+  })
+  .meta({ id: 'ProjectDetail' });
+export type ProjectDetail = z.infer<typeof projectDetailSchema>;
+
+export const organizationDetailSchema = z
+  .object({
+    ...organizationSummarySchema.shape,
+    /** Listings that are open now, soonest closing first. */
+    listings: z.array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        kind: z.string(),
+        deadline: z.iso.date().optional(),
+      }),
+    ),
+    projects: z.array(z.object({ id: z.string(), title: z.string(), format: z.string() })),
+  })
+  .meta({ id: 'OrganizationDetail' });
+export type OrganizationDetail = z.infer<typeof organizationDetailSchema>;
+
+/** "2 of 3 materials are shared on request." */
+export function materialsLine(materials: readonly { access: 'public' | 'on_request' }[]): string {
+  if (materials.length === 0) return 'No materials have been added.';
+  const restricted = materials.filter((material) => material.access === 'on_request').length;
+  if (restricted === 0) return 'Everything listed here is public.';
+  return `${restricted} of ${materials.length} ${materials.length === 1 ? 'material is' : 'materials are'} shared on request.`;
+}

@@ -240,6 +240,10 @@ export function DiscoverScreen({ load = loadDiscoverPage }: { load?: DiscoverLoa
         <ResultCard
           item={item}
           onOpenPerson={(id) => router.push({ pathname: '/people/[id]', params: { id } })}
+          onOpenProject={(id) => router.push({ pathname: '/projects/[id]', params: { id } })}
+          onOpenOrganization={(id) =>
+            router.push({ pathname: '/organizations/[id]', params: { id } })
+          }
         />
       )}
       ItemSeparatorComponent={Separator}

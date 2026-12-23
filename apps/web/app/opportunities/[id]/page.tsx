@@ -62,7 +62,9 @@ export default async function OpportunityPage({ params }: Props) {
         </ul>
         <h1 id="listing-title">{listing.title}</h1>
         <p className="muted">
-          {listing.organization.name}
+          <Link href={`/organizations/${listing.organization.id}`}>
+            {listing.organization.name}
+          </Link>
           {listing.organization.verified ? (
             <span className="verified"> ✓ Verified partner</span>
           ) : (

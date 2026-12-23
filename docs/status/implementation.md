@@ -267,6 +267,15 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Web saved listings (`/opportunities/saved`, Save toggle)            | Prototype | Kept in the browser. Listings are reloaded so status and deadlines are current; a same-origin route (`/api/opportunities/{id}`) validates the id               |
 | Sending, withdrawing, saved listings on the account, mobile saved   | Planned   | Need member accounts (D7) and private file storage. Real applications must be readable only by the member who sent them and the organization they were sent to |
 
+## Slice 18: Project and organization pages (2026-12-23)
+
+| Component                                                       | Label     | Notes                                                                                                                                                                                   |
+| --------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/projects/{id}`, `GET /v1/organizations/{id}`           | Prototype | Public, demonstration content. A project names its materials and how each is shared; no file or link is ever in the response. An organization's open count is derived from its listings |
+| Web `/projects/{id}`, `/organizations/{id}`; mobile equivalents | Prototype | Reached from Discover results, feed links and a listing's publisher. Loading, not found and failed states                                                                               |
+| The platform operator's page (`org-ravizee`)                    | Prototype | The agency publishes listings, so it has a page. It is not marked fictional and is not listed in Discover. Its description is placeholder wording                                       |
+| Access requests, following, saved searches                      | Planned   | Need member accounts (D7). Material access must be decided by the owner and enforced by the server before any real material is stored                                                   |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements
