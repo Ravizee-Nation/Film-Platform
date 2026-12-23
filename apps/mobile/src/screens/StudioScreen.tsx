@@ -29,7 +29,7 @@ import {
 } from '../studio';
 import { usePalette } from '../theme';
 
-export type StudioDestination = StudioSectionKey | 'preview' | 'sharing';
+export type StudioDestination = StudioSectionKey | 'preview' | 'sharing' | 'projects';
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Creator Studio overview: progress, the four editors, and who can see the member's work. */
@@ -183,6 +183,11 @@ export function StudioScreen({
           label="Written works"
           detail={count(draft.works.length, 'work', 'works')}
           onPress={() => onOpen('works')}
+        />
+        <ListRow
+          label="Projects"
+          detail="What you are developing, who is on it and what it needs"
+          onPress={() => onOpen('projects')}
         />
         <ListRow
           label="Sharing"

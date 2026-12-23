@@ -286,6 +286,15 @@ First slice under the Full Platform Development Authorization. Per-screen status
 | Editing a portfolio item or work in place                | Prototype | Web and mobile. Keeps the entry's id and position; the rights confirmation is required again on each save. Device draft only                                                   |
 | Approving or declining a request, ending access, uploads | Planned   | Need member accounts (D7) and private file storage. The server must enforce every share on every open, and record each one                                                     |
 
+## Slice 20: Project editor in Creator Studio (2026-12-23)
+
+| Component                                                     | Label     | Notes                                                                                                                                                                                 |
+| ------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project rules (`packages/domain/src/studio-projects.ts`)      | Complete  | Validation, team and material rows, limits, and `publicProjectOf`: the page a visitor would receive, or nothing while the project is private. Private materials are left out entirely |
+| Web `/studio/projects`                                        | Prototype | Add, edit and remove. Kept in the browser, separately from the rest of the studio draft                                                                                               |
+| Mobile `studio/projects`                                      | Prototype | Add, edit and remove with materials. Team and "looking for" are edited on the web; they are kept when a project is edited on the phone. In memory only                                |
+| Publishing a project page, attaching listings, file materials | Planned   | Need member accounts (D7) and private file storage. `publicProjectOf` is the rule the server must apply                                                                               |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements
