@@ -2,6 +2,7 @@
 import {
   errorResponseSchema,
   feedFilters,
+  feedItemDetailSchema,
   feedResponseSchema,
   parseApiEnv,
   type FeedResponse,
@@ -98,5 +99,67 @@ describe('demo feed dataset', () => {
   it('never asks applicants for money', () => {
     for (const item of DEMO_FEED)
       expect(`${item.title} ${item.body}`).not.toMatch(/fee to apply|pay to audition/i);
+  });
+});
+
+describe('GET /v1/feed/:id', () => {
+  it('returns one item with its latest comments, oldest first, all marked synthetic', async () => {
+    app = await createTestApp();
+    const response = await app.inject({ method: 'GET', url: '/v1/feed/demo-feed-001' });
+    expect(response.statusCode).toBe(200);
+    const detail = feedItemDetailSchema.parse(response.json());
+    expect(detail.item.id).toBe('demo-feed-001');
+    expect(detail.demo).toBe(true);
+    expect(detail.comments).toHaveLength(4);
+    expect(detail.item.stats.comments).toBeGreaterThan(4);
+    const times = detail.comments.map((comment) => Date.parse(comment.postedAt));
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    expect(times[0]).toBeGreaterThan(Date.parse(detail.item.publishedAt));
+    expect(detail.comments.every((comment) => comment.synthetic)).toBe(true);
+    expect(detail.comments.some((comment) => comment.author.id === detail.item.author.id)).toBe(
+      false,
+    );
+  });
+
+  it('never shows more comments than the item has, and is stable between requests', async () => {
+    app = await createTestApp();
+    const list = feedResponseSchema.parse(
+      (await app.inject({ method: 'GET', url: '/v1/feed?limit=50' })).json(),
+    );
+    for (const item of list.items) {
+      const first = await app.inject({ method: 'GET', url: `/v1/feed/${item.id}` });
+      const detail = feedItemDetailSchema.parse(first.json());
+      expect(detail.comments.length).toBe(Math.min(item.stats.comments, 4));
+      const again = feedItemDetailSchema.parse(
+        (await app.inject({ method: 'GET', url: `/v1/feed/${item.id}` })).json(),
+      );
+      expect(again.comments.map((comment) => comment.body)).toEqual(
+        detail.comments.map((comment) => comment.body),
+      );
+    }
+  });
+
+  it('is a 404 for an unknown item, and for every item when demo content is off', async () => {
+    app = await createTestApp();
+    const missing = await app.inject({ method: 'GET', url: '/v1/feed/demo-feed-999' });
+    expect(missing.statusCode).toBe(404);
+    expect(errorResponseSchema.parse(missing.json()).error.code).toBe('NOT_FOUND');
+    await app.close();
+    app = await createTestApp({ env: { DEMO_CONTENT: 'off' } });
+    expect((await app.inject({ method: 'GET', url: '/v1/feed/demo-feed-001' })).statusCode).toBe(
+      404,
+    );
+  });
+
+  it('has no route that posts, comments or reacts', async () => {
+    app = await createTestApp();
+    for (const [method, url] of [
+      ['POST', '/v1/feed'],
+      ['POST', '/v1/feed/demo-feed-001/comments'],
+      ['POST', '/v1/feed/demo-feed-001/applause'],
+      ['DELETE', '/v1/feed/demo-feed-001'],
+    ] as const) {
+      expect((await app.inject({ method, url, payload: {} })).statusCode).toBe(404);
+    }
   });
 });

@@ -22,6 +22,28 @@ export async function fetchFeedPage(
   }
 }
 
+export type FeedItemDetail = ApiSchemas['FeedItemDetail'];
+export type FeedItemResult =
+  { ok: true; detail: FeedItemDetail } | { ok: false; reason: 'not_found' | 'unavailable' };
+
+/** Loads one feed item with its latest comments. Never throws. */
+export async function fetchFeedItem(
+  client: ApiClient,
+  id: string,
+  signal?: AbortSignal,
+): Promise<FeedItemResult> {
+  try {
+    const { data, response } = await client.GET('/v1/feed/{id}', {
+      params: { path: { id } },
+      signal,
+    });
+    if (data) return { ok: true, detail: data };
+    return { ok: false, reason: response.status === 404 ? 'not_found' : 'unavailable' };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
 export type DiscoverPage = ApiSchemas['DiscoverResponse'];
 export type DiscoverItem = DiscoverPage['items'][number];
 export type PersonSummary = ApiSchemas['PersonSummary'];

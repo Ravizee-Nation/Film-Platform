@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { FeedItem } from '@film/contracts';
 import { feedKindLabels, formatDuration, formatRelativeTime, initials } from '@film/domain';
 import { radii, spacing, typography } from '@film/ui';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { usePalette } from '../theme';
 import { Button } from './Button';
 import { Pill } from './Chip';
@@ -25,10 +25,13 @@ export function FeedCard({
   item,
   now,
   onOpenLink,
+  onOpen,
 }: {
   item: FeedItem;
   now: Date;
   onOpenLink: (link: NonNullable<FeedItem['link']>) => void;
+  /** Opens the item on its own screen. Leave out on that screen itself. */
+  onOpen?: () => void;
 }) {
   const palette = usePalette();
   const squared = item.author.type !== 'member';
@@ -102,9 +105,25 @@ export function FeedCard({
           ))}
         </View>
       ) : null}
-      <Text variant="small" muted>
-        {item.stats.applause} applause · {item.stats.comments} comments
-      </Text>
+      {onOpen ? (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={`${item.stats.applause} applause, ${item.stats.comments} comments. Open ${item.title ?? `this post from ${item.author.name}`}`}
+          onPress={onOpen}
+          style={styles.open}
+        >
+          <Text variant="small" muted>
+            {item.stats.applause} applause ·{' '}
+            <Text variant="small" style={{ color: palette.accent }}>
+              {item.stats.comments} comments
+            </Text>
+          </Text>
+        </Pressable>
+      ) : (
+        <Text variant="small" muted>
+          {item.stats.applause} applause · {item.stats.comments} comments
+        </Text>
+      )}
       {item.link ? (
         <Button
           variant="secondary"
@@ -117,6 +136,7 @@ export function FeedCard({
 }
 
 const styles = StyleSheet.create({
+  open: { minHeight: 44, justifyContent: 'center' },
   card: {
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radii.lg,

@@ -83,7 +83,8 @@ test('a person opens their public profile, and the feed links to it too', async 
   await expect(page.getByRole('note')).toContainText('fictional');
 
   await page.goto('/');
-  await page.getByRole('feed').getByRole('link', { name: 'Amara Okafor' }).click();
+  // Exact: the comments link on her post also carries her name.
+  await page.getByRole('feed').getByRole('link', { name: 'Amara Okafor', exact: true }).click();
   await expect(page).toHaveURL('/people/mem-amara');
 });
 

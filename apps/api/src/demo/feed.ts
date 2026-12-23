@@ -1,7 +1,7 @@
 // SYNTHETIC DEMONSTRATION CONTENT. Every person, organization, project and
 // opportunity here is invented. Served only when DEMO_CONTENT is on (never in
 // production; see packages/domain/src/env.ts).
-import { formatDate, type FeedAuthor, type FeedItem } from '@film/domain';
+import { formatDate, type FeedAuthor, type FeedComment, type FeedItem } from '@film/domain';
 import { demoEventDate, demoOpportunities } from './opportunities';
 
 const agency: FeedAuthor = {
@@ -331,6 +331,37 @@ export function demoFeed(now: Date): FeedItem[] {
         return fact;
       }),
       publishedAt: new Date(now.getTime() - minutesAgo * 60_000).toISOString(),
+      synthetic: true,
+    };
+  });
+}
+
+const COMMENTERS: readonly FeedAuthor[] = [amara, diego, lena, kofi, priya, tomas];
+const COMMENTS: readonly string[] = [
+  'Thanks for sharing this. Passing it to my collective.',
+  'Really useful, especially the part about deadlines.',
+  'Congratulations to everyone involved.',
+  'Is there a version of this for people outside London?',
+  'Saw this last week and it has stayed with me.',
+  'Following along. Good luck with the next stage.',
+  'This is exactly what I was looking for.',
+];
+
+/** The latest few invented comments on a feed item, oldest first. Stable for a given item. */
+export function demoComments(item: FeedItem, shown: number): FeedComment[] {
+  const count = Math.min(item.stats.comments, shown);
+  const seed = Number(item.id.replace(/\D/g, '')) || 0;
+  const published = Date.parse(item.publishedAt);
+  return Array.from({ length: count }, (_unused, index) => {
+    const author = COMMENTERS.filter((candidate) => candidate.id !== item.author.id)[
+      (seed + index * 2) % (COMMENTERS.length - 1)
+    ]!;
+    return {
+      id: `${item.id}-c${index + 1}`,
+      author,
+      body: COMMENTS[(seed + index * 3) % COMMENTS.length]!,
+      // Spread between publication and now, never before the item itself.
+      postedAt: new Date(published + (index + 1) * 4 * 60_000).toISOString(),
       synthetic: true,
     };
   });

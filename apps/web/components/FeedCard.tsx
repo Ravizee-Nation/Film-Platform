@@ -24,7 +24,16 @@ const mediaLabels = {
   document: 'Document',
 } as const;
 
-export function FeedCard({ item, now }: { item: FeedItem; now: Date }) {
+/** `full` is the item on its own page: its title is not a link and it has no comments link. */
+export function FeedCard({
+  item,
+  now,
+  full = false,
+}: {
+  item: FeedItem;
+  now: Date;
+  full?: boolean;
+}) {
   const headingId = `feed-${item.id}`;
   return (
     <article
@@ -54,7 +63,9 @@ export function FeedCard({ item, now }: { item: FeedItem; now: Date }) {
           {feedKindLabels[item.kind]}
         </span>
       </header>
-      {item.title ? <h2>{item.title}</h2> : null}
+      {item.title ? (
+        <h2>{full ? item.title : <Link href={`/posts/${item.id}`}>{item.title}</Link>}</h2>
+      ) : null}
       <p>{item.body}</p>
       {item.media ? (
         <div className={`media media--${item.media.kind}`} role="img" aria-label={item.media.alt}>
@@ -77,7 +88,17 @@ export function FeedCard({ item, now }: { item: FeedItem; now: Date }) {
       ) : null}
       <footer className="feed-card__foot">
         <span className="muted small">
-          {item.stats.applause} applause · {item.stats.comments} comments
+          {item.stats.applause} applause ·{' '}
+          {full ? (
+            `${item.stats.comments} comments`
+          ) : (
+            <Link
+              href={`/posts/${item.id}`}
+              aria-label={`${item.stats.comments} comments on ${item.title ?? `this post from ${item.author.name}`}`}
+            >
+              {item.stats.comments} comments
+            </Link>
+          )}
         </span>
         {item.link ? (
           <Link className="button button--secondary" href={linkPath(item.link)}>

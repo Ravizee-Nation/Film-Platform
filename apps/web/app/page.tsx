@@ -1,5 +1,6 @@
 import { fetchFeedPage } from '@film/contracts';
 import { sectionByKey } from '@film/ui';
+import Link from 'next/link';
 import { HomeFeed } from '../components/HomeFeed';
 import { serverApiClient } from '../lib/api';
 
@@ -14,6 +15,11 @@ export default async function HomePage() {
       <header className="page-header">
         <h1>{label}</h1>
         <p className="muted">{summary}</p>
+        <p>
+          <Link className="button button--secondary" href="/posts/new">
+            Write a post
+          </Link>
+        </p>
       </header>
       <HomeFeed initial={result.ok ? result.page : null} />
     </>
