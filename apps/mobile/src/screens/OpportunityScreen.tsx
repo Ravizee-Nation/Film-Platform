@@ -23,6 +23,7 @@ import {
   statusLabels,
   type OpportunityDetailLoader,
 } from '../opportunities';
+import { useSavedListings, type SavedListingStore } from '../saved';
 import { usePalette } from '../theme';
 import { useOpportunity } from './useOpportunity';
 
@@ -33,6 +34,8 @@ export function OpportunityScreen({
   onBack,
   onApply,
   onOpenOrganization,
+  savedStore,
+  onOpenSaved,
 }: {
   id: string;
   load?: OpportunityDetailLoader;
@@ -40,8 +43,12 @@ export function OpportunityScreen({
   /** Opens the publisher's page. Leave out to show the name only. */
   onOpenOrganization?: (id: string) => void;
   onApply: (id: string) => void;
+  savedStore?: SavedListingStore;
+  /** Opens the saved list. Leave out to hide saving. */
+  onOpenSaved?: () => void;
 }) {
   const palette = usePalette();
+  const { saved, toggle } = useSavedListings(savedStore);
   const { state, reload } = useOpportunity(id, load);
 
   if (state.status === 'loading') {
@@ -166,6 +173,24 @@ export function OpportunityScreen({
         </Text>
       </Card>
 
+      {onOpenSaved ? (
+        <View style={styles.section}>
+          <Button
+            variant="secondary"
+            label={saved.includes(listing.id) ? 'Remove from saved' : 'Save for later'}
+            accessibilityHint={listing.title}
+            onPress={() => toggle(listing.id)}
+          />
+          {saved.includes(listing.id) ? (
+            <Button variant="secondary" label="See saved opportunities" onPress={onOpenSaved} />
+          ) : null}
+          <Text variant="small" muted accessibilityLiveRegion="polite">
+            {saved.includes(listing.id)
+              ? 'Saved while the app is open.'
+              : 'Saved listings are kept while the app is open, until member accounts exist.'}
+          </Text>
+        </View>
+      ) : null}
       {closed ? (
         <StateMessage
           title="This listing has closed"

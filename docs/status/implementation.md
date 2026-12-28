@@ -356,6 +356,15 @@ This slice adds no authentication code and no session, cookie or credential hand
 | Web `/profile/connections`, mobile `connections`                                                | Prototype | Nothing can be requested, accepted, removed or followed                                    |
 | Saved searches on the account with alerts; requesting, accepting, removing, following, blocking | Planned   | Need member accounts (D7), and block, report and rate limits before connecting opens (R22) |
 
+## Slice 27: Phone parity (2026-12-28)
+
+| Component                                                       | Label     | Notes                                                                                   |
+| --------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------- |
+| Phone saved searches (Discover tab, `saved-searches`)           | Prototype | Same rules as the web (`saved-searches.ts`). Kept in memory while the app is open       |
+| Phone saved opportunities (listing page, `saved-opportunities`) | Prototype | Same rules as the web. Listings reload fresh; a removed listing is counted, not shown   |
+| Phone talent search (`workspace/talent`)                        | Prototype | Read-only. A seat without talent search triggers no search and no shortlist request     |
+| Saved lists that survive closing the app                        | Planned   | Arrive with member accounts (D7); nothing is written to the phone's storage before then |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

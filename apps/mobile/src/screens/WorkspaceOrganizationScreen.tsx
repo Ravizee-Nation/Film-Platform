@@ -1,6 +1,7 @@
 import {
   formatDeadline,
   inboxRuling,
+  talentRuling,
   listingRuling,
   listingStateLabels,
   opportunityKindLabel,
@@ -43,6 +44,7 @@ export function WorkspaceOrganizationScreen({
   onOpenOpportunity,
   onOpenApplicants,
   onOpenShortlists,
+  onOpenTalent,
   onOpenInbox,
 }: {
   id: string;
@@ -53,6 +55,8 @@ export function WorkspaceOrganizationScreen({
   onOpenApplicants: (listingId: string, as: SeatRole | undefined) => void;
   /** Opens the organization's shortlists, as the seat this screen is showing. */
   onOpenShortlists: (as: SeatRole | undefined) => void;
+  /** Opens talent search, as the seat this screen is showing. */
+  onOpenTalent: (as: SeatRole | undefined) => void;
   /** Opens the organization's inbox, as the seat this screen is showing. */
   onOpenInbox: (as: SeatRole | undefined) => void;
 }) {
@@ -184,6 +188,13 @@ export function WorkspaceOrganizationScreen({
         })
       )}
       <Button variant="secondary" label="Shortlists" onPress={() => onOpenShortlists(as)} />
+      {seatCan(viewingAs, 'talent.search') ? (
+        <Button variant="secondary" label="Talent search" onPress={() => onOpenTalent(as)} />
+      ) : (
+        <Text variant="small" muted>
+          {talentRuling(viewingAs).note}
+        </Text>
+      )}
       {seatCan(viewingAs, 'candidates.message') ? (
         <Button variant="secondary" label="Inbox" onPress={() => onOpenInbox(as)} />
       ) : (
@@ -192,8 +203,7 @@ export function WorkspaceOrganizationScreen({
         </Text>
       )}
       <Text variant="small" muted>
-        Talent search, reports, team seats, the organization profile and the plan are managed on the
-        web.
+        Reports, team seats, the organization profile and the plan are managed on the web.
       </Text>
 
       <Heading level="heading">See this workspace as another seat</Heading>

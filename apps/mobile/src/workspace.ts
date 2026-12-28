@@ -1,5 +1,8 @@
 import {
   createApiClient,
+  fetchDiscoverPage,
+  type DiscoverPageResult,
+  type DiscoverQuery,
   fetchSampleApplicant,
   fetchSampleApplicants,
   fetchSampleMemberships,
@@ -19,6 +22,7 @@ import {
   type SampleWorkspaceResult,
   type WorkspaceSeatRole,
 } from '@film/contracts';
+import type { DisciplineGroupKey } from '@film/domain';
 import { apiBaseUrl } from './api';
 
 export type MembershipsLoader = () => Promise<SampleMembershipsResult>;
@@ -55,6 +59,14 @@ export const loadShortlists: ShortlistsLoader = (organizationId, as) =>
   fetchSampleShortlists(client(), organizationId, as);
 export const loadShortlist: ShortlistLoader = (organizationId, shortlistId, as) =>
   fetchSampleShortlist(client(), organizationId, shortlistId, as);
+
+export type TalentLoader = (
+  filters: { q?: string; group?: DisciplineGroupKey; available?: 'true' },
+  cursor?: string,
+) => Promise<DiscoverPageResult>;
+/** Talent search reads the same public profiles as Discover: people only. */
+export const loadTalent: TalentLoader = (filters, cursor) =>
+  fetchDiscoverPage(client(), { ...filters, type: 'people', cursor, limit: 10 } as DiscoverQuery);
 
 export const SHORTLIST_PRIVACY_NOTE =
   'Shortlists are private to this organization. People are not told they are on one. Adding, removing and notes open with partner accounts; nothing can be changed here.';
