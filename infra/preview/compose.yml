@@ -1,0 +1,71 @@
+# The private owner preview on one small server: database, API, website and HTTPS.
+# Only the HTTPS front door is reachable from outside. See docs/runbooks/private-preview.md.
+name: film-preview
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: film
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/preview/.env}
+      POSTGRES_DB: film
+    volumes:
+      - preview-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U film -d film']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/preview/Dockerfile
+      target: api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # "staging": demonstration content is allowed here and refused in production.
+      APP_ENV: staging
+      DEMO_CONTENT: 'on'
+      DATABASE_URL: postgres://film:${POSTGRES_PASSWORD}@postgres:5432/film
+      PREVIEW_ACCESS_TOKEN: ${PREVIEW_ACCESS_TOKEN:?set PREVIEW_ACCESS_TOKEN in infra/preview/.env}
+      LOG_LEVEL: info
+    # No ports: only the website container can reach the API.
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/preview/Dockerfile
+      target: web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:4000
+      PREVIEW_ACCESS_TOKEN: ${PREVIEW_ACCESS_TOKEN}
+      PREVIEW_PASSWORD: ${PREVIEW_PASSWORD:?set PREVIEW_PASSWORD in infra/preview/.env}
+    # No ports: only the HTTPS front door can reach the website.
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      PREVIEW_DOMAIN: ${PREVIEW_DOMAIN:?set PREVIEW_DOMAIN in infra/preview/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - preview-caddy-data:/data
+      - preview-caddy-config:/config
+
+volumes:
+  preview-postgres:
+  preview-caddy-data:
+  preview-caddy-config:

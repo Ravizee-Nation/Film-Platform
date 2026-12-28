@@ -365,6 +365,17 @@ This slice adds no authentication code and no session, cookie or credential hand
 | Phone talent search (`workspace/talent`)                        | Prototype | Read-only. A seat without talent search triggers no search and no shortlist request     |
 | Saved lists that survive closing the app                        | Planned   | Arrive with member accounts (D7); nothing is written to the phone's storage before then |
 
+## Slice 28: Private preview groundwork (2026-12-28)
+
+| Component                                                                     | Label     | Notes                                                                                                                                     |
+| ----------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Website password gate (`apps/web/proxy.ts`, `packages/domain/src/preview.ts`) | Complete  | Off unless configured. Covers pages, data routes and files; fails closed when half-configured; marks every response "do not index"        |
+| API access token (`PREVIEW_ACCESS_TOKEN`)                                     | Complete  | With it set, only the website's server gets answers; `/health` stays open. Required at startup for demonstration content on a hosted copy |
+| Preview images and server files (`infra/preview/`)                            | Prototype | Both images build and run. The HTTPS front door and the compose file as a whole are untested without a real domain and server             |
+| Runbook (`docs/runbooks/private-preview.md`)                                  | Complete  | What the owner provides, the steps, the limits                                                                                            |
+| A deployed preview                                                            | Planned   | Needs the owner's domain details and approval of a server cost (D11). Nothing is deployed                                                 |
+| Agency Admin and phone app in the preview                                     | Planned   | Admin needs staff sign-in; an installable app needs developer accounts and member sign-in                                                 |
+
 ## Later phases
 
 Phases 1 to 9 are **Planned**. See the implementation roadmap. Nothing in Phase 0 implements

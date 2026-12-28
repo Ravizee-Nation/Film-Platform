@@ -1,4 +1,5 @@
 import { createApiClient } from '@film/contracts';
+import { PREVIEW_TOKEN_HEADER } from '@film/domain';
 
 export type ApiStatus = 'ok' | 'unavailable';
 
@@ -23,5 +24,10 @@ export async function fetchApiStatus(
 
 /** Server-only API client (API_URL never reaches the browser). */
 export function serverApiClient(fetchImpl: typeof fetch = fetch) {
-  return createApiClient(apiBaseUrl(), { fetch: fetchImpl });
+  const token = process.env.PREVIEW_ACCESS_TOKEN;
+  return createApiClient(apiBaseUrl(), {
+    fetch: fetchImpl,
+    // Private preview: the API answers only requests that carry this. Server-side only.
+    ...(token ? { headers: { [PREVIEW_TOKEN_HEADER]: token } } : {}),
+  });
 }
