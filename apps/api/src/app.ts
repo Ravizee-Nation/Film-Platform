@@ -11,7 +11,7 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 import type { AuditStore } from '@film/db';
-import type { ApiEnv } from '@film/domain';
+import { buildError, constantTimeEqual, PREVIEW_TOKEN_HEADER, type ApiEnv } from '@film/domain';
 import packageJson from '../package.json' with { type: 'json' };
 import { registerAccessPolicy } from './access';
 import { recordAudit } from './admin/audit';
@@ -39,7 +39,7 @@ export interface DatabaseHandle {
 
 export interface BuildAppOptions {
   env: Pick<ApiEnv, 'APP_ENV' | 'CORS_ORIGINS' | 'LOG_LEVEL' | 'MIN_CLIENT_VERSION'> &
-    Partial<Pick<ApiEnv, 'DEMO_CONTENT' | 'ADMIN_PREVIEW'>>;
+    Partial<Pick<ApiEnv, 'DEMO_CONTENT' | 'ADMIN_PREVIEW' | 'PREVIEW_ACCESS_TOKEN'>>;
   database: DatabaseHandle;
   /** Where staff actions are recorded. PostgreSQL in every deployed environment. */
   audit: AuditStore;
@@ -63,7 +63,12 @@ export async function buildApp({ env, database, audit, register }: BuildAppOptio
     },
     logger: {
       level: env.LOG_LEVEL,
-      redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+      redact: [
+        'req.headers.authorization',
+        'req.headers.cookie',
+        'req.headers["x-preview-token"]',
+        'res.headers["set-cookie"]',
+      ],
     },
   }).withTypeProvider<ZodTypeProvider>();
 
@@ -73,6 +78,20 @@ export async function buildApp({ env, database, audit, register }: BuildAppOptio
   app.addHook('onRequest', async (request, reply) => {
     reply.header('x-request-id', request.id);
   });
+  // Private preview: with a token configured, only the website's server gets answers.
+  // /health stays open so a host can check the process is up; it carries no content.
+  const previewToken = env.PREVIEW_ACCESS_TOKEN;
+  if (previewToken) {
+    app.addHook('onRequest', async (request, reply) => {
+      const path = request.url.split('?')[0];
+      if (path === '/health') return;
+      const given = request.headers[PREVIEW_TOKEN_HEADER];
+      if (typeof given === 'string' && constantTimeEqual(given, previewToken)) return;
+      return reply
+        .code(401)
+        .send(buildError('UNAUTHENTICATED', 'This preview is private.', request.id));
+    });
+  }
   app.addHook('onClose', async () => {
     await database.close();
   });

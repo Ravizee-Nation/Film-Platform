@@ -1,0 +1,9 @@
+# HTTPS for the preview address, with a certificate fetched automatically.
+{$PREVIEW_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex, nofollow, noarchive"
+	}
+	reverse_proxy web:3000
+}

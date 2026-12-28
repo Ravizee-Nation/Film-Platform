@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PREVIEW_TOKEN_MIN } from './preview';
 import { appEnvSchema } from './system';
 
 const commaList = z
@@ -39,6 +40,16 @@ export const apiEnvSchema = z
      * and is refused in staging and production. With it off every /admin route is 401.
      */
     ADMIN_PREVIEW: z.enum(['on', 'off']).optional(),
+    /**
+     * Private preview: a shared secret the website's server sends on every request.
+     * When set, the API answers nobody without it (except /health). Required whenever
+     * demonstration content is on outside local and test, so a hosted demonstration is
+     * never open to the public. It is a gate on a demonstration, not sign-in.
+     */
+    PREVIEW_ACCESS_TOKEN: z
+      .string()
+      .min(PREVIEW_TOKEN_MIN, `must be at least ${PREVIEW_TOKEN_MIN} characters`)
+      .optional(),
   })
   .transform((env, ctx) => {
     const local = env.APP_ENV === 'local' || env.APP_ENV === 'test';
@@ -49,6 +60,13 @@ export const apiEnvSchema = z
         code: 'custom',
         path: ['DEMO_CONTENT'],
         message: 'must be off in production',
+      });
+    }
+    if (!local && demoContent === 'on' && !env.PREVIEW_ACCESS_TOKEN) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['PREVIEW_ACCESS_TOKEN'],
+        message: 'is required when DEMO_CONTENT is on outside local and test',
       });
     }
     if (!local && adminPreview === 'on') {

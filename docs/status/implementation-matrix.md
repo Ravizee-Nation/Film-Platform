@@ -70,7 +70,8 @@ cannot be switched on in production.
 25. Slice 25: Admin appeals (decided by someone other than the original decider), partner status review, and a description of staff sign-in.
 26. Slice 26: Saved searches (this browser only) and connections (read-only sample). This is the last slice that can be built as a demonstration.
 27. **Slice 27 (this pull request):** Phone parity: saved searches, saved opportunities and talent search in the phone app.
-28. Next, once the owner decides: real accounts (D7), private file storage and uploads (STU-04), and the investor area's legal review (D12). Each needs a separate authorization.
+28. Slice 28: Private preview groundwork: a password gate, an API access token, preview images and a runbook. Nothing deployed.
+29. Next, once the owner decides: real accounts (D7), private file storage and uploads (STU-04), and the investor area's legal review (D12). Each needs a separate authorization.
 
 Database tables arrive with the first slice that stores real data. Until accounts are approved (D7),
 slices use synthetic data behind `DEMO_CONTENT` and never present mock sign-in as security.
