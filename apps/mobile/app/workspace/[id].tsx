@@ -20,6 +20,12 @@ export default function WorkspaceOrganizationRoute() {
           params: { org: id, ...(as ? { as } : {}) },
         })
       }
+      onOpenTalent={(as) =>
+        router.push({
+          pathname: '/workspace/talent',
+          params: { org: id, ...(as ? { as } : {}) },
+        })
+      }
       onOpenInbox={(as) =>
         router.push({
           pathname: '/workspace/inbox',

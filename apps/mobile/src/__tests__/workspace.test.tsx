@@ -121,6 +121,7 @@ describe('WorkspaceOrganizationScreen', () => {
     onOpenApplicants: jest.fn(),
     onOpenShortlists: jest.fn(),
     onOpenInbox: jest.fn(),
+    onOpenTalent: jest.fn(),
   };
   const load = jest.fn(async (_id: string, as?: SeatRole): Promise<SampleWorkspaceResult> => ({
     ok: true,

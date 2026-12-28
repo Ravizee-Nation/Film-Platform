@@ -8,6 +8,9 @@ import {
   type DiscoverType,
   type ListAction,
   type ListState,
+  canSaveSearch,
+  isSearchSaved,
+  SAVED_SEARCHES_MAX,
 } from '@film/domain';
 import { spacing } from '@film/ui';
 import { useRouter } from 'expo-router';
@@ -23,6 +26,7 @@ import {
   Text,
 } from '../components';
 import { loadDiscoverPage, type DiscoverFilters, type DiscoverLoader } from '../directory';
+import { useSavedSearches, type SavedSearchStore } from '../saved';
 import { usePalette } from '../theme';
 
 type State = ListState<DiscoverItem, DiscoverFilters>;
@@ -31,13 +35,26 @@ const reducer = (state: State, action: Action) => listReducer(state, action);
 const START: DiscoverFilters = { type: 'people' };
 
 /** Discover: search people, projects and organizations, with filters and every state. */
-export function DiscoverScreen({ load = loadDiscoverPage }: { load?: DiscoverLoader }) {
+export function DiscoverScreen({
+  load = loadDiscoverPage,
+  initial = START,
+  savedStore,
+  onOpenSaved,
+}: {
+  load?: DiscoverLoader;
+  /** The search to start with, e.g. one opened from the saved list. */
+  initial?: DiscoverFilters;
+  savedStore?: SavedSearchStore;
+  /** Opens the saved searches. Leave out to hide saving. */
+  onOpenSaved?: () => void;
+}) {
   const palette = usePalette();
   const router = useRouter();
   const [state, dispatch] = useReducer(reducer, undefined, () =>
-    initialListState<DiscoverItem, DiscoverFilters>(START),
+    initialListState<DiscoverItem, DiscoverFilters>(initial),
   );
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initial.q ?? '');
+  const { saved, save } = useSavedSearches(savedStore);
   const [locations, setLocations] = useState<string[]>([]);
   const request = useRef(0);
   const filters = state.query;
@@ -58,7 +75,8 @@ export function DiscoverScreen({ load = loadDiscoverPage }: { load?: DiscoverLoa
   );
 
   useEffect(() => {
-    void search(START);
+    void search(initial);
+    // The starting search is read once; the route remounts the screen for a new one.
   }, [search]);
 
   const loadMore = useCallback(async () => {
@@ -179,6 +197,29 @@ export function DiscoverScreen({ load = loadDiscoverPage }: { load?: DiscoverLoa
             : `${summary}: no results`}
         </Text>
       ) : null}
+      {onOpenSaved ? (
+        <View style={styles.saving}>
+          {canSaveSearch(filters) && (state.status === 'ready' || state.status === 'empty') ? (
+            isSearchSaved(saved, filters) ? (
+              <Text variant="small" muted accessibilityLiveRegion="polite">
+                This search is saved.
+              </Text>
+            ) : saved.length >= SAVED_SEARCHES_MAX ? (
+              <Text variant="small" muted>
+                You have {SAVED_SEARCHES_MAX} saved searches, the most that can be kept. Remove one
+                to save another.
+              </Text>
+            ) : (
+              <Button variant="secondary" label="Save this search" onPress={() => save(filters)} />
+            )
+          ) : null}
+          <Button
+            variant="secondary"
+            label={`Saved searches (${saved.length})`}
+            onPress={onOpenSaved}
+          />
+        </View>
+      ) : null}
       {state.status === 'loading' ? <LoadingState label="Searching" /> : null}
       {state.status === 'error' ? (
         <StateMessage
@@ -264,6 +305,7 @@ const styles = StyleSheet.create({
   header: { gap: spacing.md, marginBottom: spacing.md },
   banner: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 8, padding: spacing.sm },
   chips: { gap: spacing.sm, paddingRight: spacing.md },
+  saving: { gap: spacing.sm },
   separator: { height: spacing.md },
   footer: { marginTop: spacing.md, gap: spacing.md },
 });

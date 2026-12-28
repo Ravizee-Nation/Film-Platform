@@ -11,6 +11,7 @@ export default function OpportunityRoute() {
       onOpenOrganization={(organizationId) =>
         router.push({ pathname: '/organizations/[id]', params: { id: organizationId } })
       }
+      onOpenSaved={() => router.push('/saved-opportunities')}
       onApply={(listingId) =>
         router.push({ pathname: '/opportunity/[id]/apply', params: { id: listingId } })
       }

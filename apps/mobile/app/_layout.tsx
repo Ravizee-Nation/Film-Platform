@@ -23,6 +23,8 @@ export default function RootLayout() {
         <Stack.Screen name="messages/[id]" options={{ title: 'Conversation' }} />
         <Stack.Screen name="notification-settings" options={{ title: 'Notification settings' }} />
         <Stack.Screen name="connections" options={{ title: 'Connections' }} />
+        <Stack.Screen name="saved-searches" options={{ title: 'Saved searches' }} />
+        <Stack.Screen name="saved-opportunities" options={{ title: 'Saved opportunities' }} />
         <Stack.Screen name="investor/index" options={{ title: 'Project partnerships' }} />
         <Stack.Screen name="investor/[id]" options={{ title: 'Project' }} />
         <Stack.Screen name="settings/index" options={{ title: 'Settings' }} />
@@ -35,6 +37,7 @@ export default function RootLayout() {
         <Stack.Screen name="workspace/applicants" options={{ title: 'Applicants' }} />
         <Stack.Screen name="workspace/applicant" options={{ title: 'Application' }} />
         <Stack.Screen name="workspace/shortlists" options={{ title: 'Shortlists' }} />
+        <Stack.Screen name="workspace/talent" options={{ title: 'Talent search' }} />
         <Stack.Screen name="workspace/shortlist" options={{ title: 'Shortlist' }} />
         <Stack.Screen name="workspace/inbox" options={{ title: 'Organization inbox' }} />
         <Stack.Screen name="workspace/thread" options={{ title: 'Conversation' }} />
